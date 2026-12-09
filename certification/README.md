@@ -338,9 +338,7 @@ catalog still requires per-operation auth/cohort/global/current-candidate proof;
 protected styles cannot satisfy the frozen anonymous-public-v1 policy. Offline
 controls and historical source paths never qualify that boundary.
 
-The owned workflow provisions append-only Redis with an isolated persistent volume,
-`everysec` fsync and `noeviction`, and verifies CONFIG/INFO before startup. It uses
-the documented 2026.1 `Licensing__Mode=Disabled` deployment setting and a private
+The owned workflow uses the documented 2026.1 `Licensing__Mode=Disabled` deployment setting and a private
 operator certificate for the encrypted durable key ring. Startup requires an
 attested durable store; observed license mode and durable-job/proposal availability
 are checked before the journey. No product licensing policy or guardrail is changed.
@@ -358,7 +356,7 @@ historical-image diagnostic never qualifies the intended release candidate.
 
 The thin `publish-result-validation.mjs` consumer invokes the protected
 release-owned genuine worker result publication producer. All Console workflow
-setup, worker/spec/committed receipt correlation, independent SQL/Redis and
+setup, worker/spec/committed receipt correlation, independent SQL and
 geometry oracles, and restart mechanics remain in honua-release. Both actual
 installed clients consume the real result/artifact, publish it, and retain fresh
 public-resource/query and restart readback evidence. Partial setup and raw wire
@@ -438,7 +436,7 @@ vector records every source blob and preserves the original bootstrap bytes.
 
 The Ops health consumer uses a separate complete 18-file protected bundle through
 `npm run prepare:ops-health`. Both original operations run through the installed
-SDK and Inspector, retaining independent owned Postgres/Redis observations,
+SDK and Inspector, retaining independent owned Postgres observations,
 fresh authenticated and anonymous sessions, typed refusals, and same-container
 restart followed by live recomputation. The snapshot is computed on demand;
 this does not establish persisted health history or deployment success.

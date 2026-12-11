@@ -13,8 +13,8 @@
     },
     "kind": {
       "type": "string",
-      "description": "Deployed class (wire values such as app_package, published_service, process, pipeline).",
-      "enum": ["app_package", "published_service", "process", "pipeline"]
+      "description": "Deployed class (wire values such as map, app, published_service, process, pipeline).",
+      "enum": ["map", "app", "published_service", "process", "pipeline"]
     },
     "targetRef": {
       "type": "string",

@@ -199,12 +199,11 @@ current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
 The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacement.
 
-Reference-implementation advertised names (`honua_create_map_package`, …),
-resource URIs (`honua://map-packages/{map_package_id}`,
-`honua://app-packages/{app_package_id}`) and payload fields (`mapPackageId`,
-`appPackageId`, `packageFamily`, `packageId`, `packagePayload`) are wire
-literals the reference server owns; they keep their spelling until the server
-migrates them.
+The reference implementation advertises the standard names with a `honua_` prefix
+(`honua_create_map`, `honua_create_app`) and serves the standard resource URIs
+(`honua://maps/{mapId}`, `honua://apps/{appId}`) and identifiers (`mapId`, `appId`).
+Its lifecycle payload fields (`packageFamily`, `packageId`, `packagePayload`) are wire
+literals the reference server owns.
 
 ### Prompts
 

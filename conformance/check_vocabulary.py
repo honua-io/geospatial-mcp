@@ -7,10 +7,9 @@ docs/concepts/domain/README.md; shared policy: honua-server
 scripts/ci/retired-terms.v1.json). A finding names the file, line, rule and
 replacement.
 
-Wire literals the reference implementation still serves (for example
-``honua://map-packages/{map_package_id}``) are not findings; their rename
-follows the server migration. Renamed names are retired outright, with no
-aliases. The CHANGELOG rename list and historical records are declared in
+The reference implementation serves the Map and App names too, so their
+former resource URIs, identifiers, tool names and draft formats are findings
+everywhere. Renamed names are retired outright, with no aliases. The CHANGELOG rename list and historical records are declared in
 ``conformance/retired-terms-allowlist.json`` with a reason; an exception names
 the literal path, rule id and exact (stripped) line, so changing the line
 invalidates it.
@@ -42,6 +41,11 @@ RULES = [
     ("map-envelope", r"MapPackage(?![a-z])", "Map"),
     ("app-envelope", r"AppPackage(?![a-z])", "App"),
     ("studio-package-prose", r"(?i)\b(?:map|app)[ /-]packages?\b", "Map or App"),
+    ("map-app-identifier", r"\b(?:map|app)(?:Package(?:Id|Kind|Status)?\b|_package_id\b)|\bpackage(?:Kind|Status)\b",
+     "mapId, appId, kind or status"),
+    ("map-app-family", r"\b(?:map|app)_package\b", "map or app"),
+    ("map-app-wire-name", r"\bhonua_(?:create_)?(?:map|app)_package(?:\.v1)?\b",
+     "honua_create_map, honua_create_app, honua_map.v1 or honua_app.v1"),
     ("retired-tool-name",
      r"(?<![A-Za-z0-9_])(?:" + "|".join(RETIRED_TOOL_NAMES) + r")(?![A-Za-z0-9_])",
      "the current standard name (see the CHANGELOG rename list)"),
@@ -65,11 +69,6 @@ RULES = [
 ]
 COMPILED_RULES = [(rule_id, re.compile(pattern), replacement)
                   for rule_id, pattern, replacement in RULES]
-
-# Served wire literals (the resource URI segments), removed before matching so the
-# prose around them is still checked.
-WIRE_LITERALS = re.compile(r"(?:honua://)?\b(?:map|app)-packages\b")
-
 
 def load_allowlist(path=ALLOWLIST_PATH):
     with open(path, "r", encoding="utf-8") as fh:
@@ -101,11 +100,10 @@ def scan_text(path, text, allowlist):
                 for entry in allowlist.get("exceptions", []) if entry["path"] == path}
     findings = []
     for number, line in enumerate(text.splitlines(), start=1):
-        checked = WIRE_LITERALS.sub("", line)
         for rule_id, pattern, replacement in COMPILED_RULES:
             if rule_id == "composition-profile-value":
                 continue  # Profile declarations may span several JSON lines.
-            if (rule_id, line.strip()) not in excepted and pattern.search(checked):
+            if (rule_id, line.strip()) not in excepted and pattern.search(line):
                 findings.append((path, number, rule_id, replacement, line.strip()))
     for rule_id, pattern, replacement in COMPILED_RULES:
         if rule_id != "composition-profile-value":
@@ -145,7 +143,7 @@ def stale_exceptions(repo=REPO, allowlist=None):
                 lines = [line.strip() for line in fh.read().splitlines()]
         pattern = patterns.get(entry["rule"])
         if (entry["line"] not in lines or pattern is None
-                or not pattern.search(WIRE_LITERALS.sub("", entry["line"]))):
+                or not pattern.search(entry["line"])):
             stale.append(entry)
     return stale
 

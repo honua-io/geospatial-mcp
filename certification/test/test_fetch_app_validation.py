@@ -82,7 +82,7 @@ class AppSourceTests(unittest.TestCase):
         requirements = json.loads((Path(__file__).resolve().parents[1] / "requirements-pins.json").read_text())
         self.assertEqual(pins["sourceSha"], requirements["sourceSha"])
         self.assertEqual(pins["sha256"]["certification/installed-clients/mcp_fixed_client_launcher.mjs"],
-                         "26a363ae3b533e17a2071a47a7695569ee63ddb572818140f7116c1dfc3e05b3")
+                         "889405bfc29f65cff6c71bc55ecaf2085efdc382a1ee73697dad96747e8c4b87")
 
 
 if __name__ == "__main__":

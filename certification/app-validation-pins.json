@@ -1,12 +1,12 @@
 {
   "repository": "honua-io/honua-release",
-  "sourceSha": "ba67cb655a9d2fe67027642aa76bc6b6298b2d5d",
+  "sourceSha": "b473464603b6e200632d131d673409a5cec9d5d9",
   "sha256": {
     "certification/installed-clients/mcp_app_package_validation.mjs": "78d3634b0f61d8dd54fc14b9514009df151925dfb93b53bd1c5e7c5ec294b3d4",
     "certification/installed-clients/mcp_app_package_validation.py": "def41652ac5c5ab60f636aa8e0a4216f3032fd938e0c93d29573e1a9ceba6a88",
     "certification/installed-clients/mcp_execute_plan_validation.py": "1f5f38d7b8e67dad060b1029dc9fae9fa2fece41a0e4ddc2db5dc9ae2e992dd4",
     "certification/installed-clients/mcp_plan_validation.py": "facc6fbda42cad2997aeedb4e6d30dd6ef2a99ea6fd3cdbf2b2ef6a149d0c36c",
-    "certification/installed-clients/mcp_style_validation.py": "2405b1dc4f15b04b3ae330b26ef506930d634eb0c4166a9e56c2878fc4655cba",
+    "certification/installed-clients/mcp_style_validation.py": "a03e292b563e626e1ba2756fc4b1a0ce90af1ad5a619e079fe61fae58d17d59a",
     "certification/installed-clients/mcp_ingest_publish_validation.py": "0f093a2f4fce0decffd747a466620b1a82ab3ab5b954f704a63971bda5e621da",
     "certification/installed-clients/mcp_map_package_validation.py": "b15d3f3c4e33493402ce3c1e563f187623e3fc6b2e1bdd9e20d1621b7d2d65b7",
     "certification/installed-clients/mcp_render_validation.py": "97dfb1684f569e15d94998fb7179d86cdb238b8a35241510c02fda07c24b52a0",

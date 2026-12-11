@@ -62,8 +62,8 @@ env:
   # (certification/test/corpus-trees.test.mjs recomputes them).
   CONFORMANCE_CORPUS_TREE: "ccd3ae4e9ef4f61cd083f07121b477bd51aebc85"
   SPEC_TREE: "38df731bfc069c7597bc9b38c59092eb3433bee8"
-  PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:1eb5a482778bc8aeb349f4a32732580534e3b5b0067bbcc0060e9159bf07ed6b"
-  PINNED_SERVER_SOURCE_SHA: "de512e8123bdfbfbe20f692b236e37853b4f8294"
+  PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
+  PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 
 permissions:
   attestations: read

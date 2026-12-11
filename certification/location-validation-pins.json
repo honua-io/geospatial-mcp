@@ -1,6 +1,6 @@
 {
   "repository": "honua-io/honua-release",
-  "sourceSha": "ba67cb655a9d2fe67027642aa76bc6b6298b2d5d",
+  "sourceSha": "b473464603b6e200632d131d673409a5cec9d5d9",
   "sha256": {
     "certification/installed-clients/mcp_location_validation.mjs": "ab021426aaebf0c7c71a4ffaad5f20d76d0ef6a82c278b8394e3252e1603e8ed",
     "certification/installed-clients/mcp_location_validation.py": "2f38089c5b877d50b73ae278310e62637b10903f06dd141ec9004075741d43dd",

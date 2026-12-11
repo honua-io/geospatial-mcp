@@ -211,11 +211,12 @@ checks, including an unrelated public-table decoy beside the authored `honua`
 fixture. Harness controls never emit candidate certification rows and do not
 substitute for the SDK-to-Honua scenario. A positive candidate run requires an
 immutable attested server image containing honua-server#6325; the existing default
-image is the 2026.1 rc.2 candidate at source
-`de512e8123bdfbfbe20f692b236e37853b4f8294`, the attested multi-arch AOT index
-`sha256:1eb5a482778bc8aeb349f4a32732580534e3b5b0067bbcc0060e9159bf07ed6b`, which
+image is the nightly candidate at source
+`45d2e6e741a94d1091edd6ebb9bd62b872c00792`, the attested multi-arch AOT index
+`sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db`, which
 contains that runtime change, this server-owned harness and the `serviceLayerIndex`
-layer selector. Previous defaults `532565bc7215d4b9ce9657bc110cbd0366076e31` and
+layer selector, with its job, workflow and key stores in PostgreSQL. Previous defaults
+`de512e8123bdfbfbe20f692b236e37853b4f8294`, `532565bc7215d4b9ce9657bc110cbd0366076e31` and
 `8628668794df9f0c22a490e59cedaee409cc1bdd` preceded this candidate. Earlier defaults
 `a4bde4b8c5ee8cc3dec05ad8b3d4f84470c1ea6e`,
 `8cb074f77d01c0a00617ebe426460aa24c7d890b` and

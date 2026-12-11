@@ -47,19 +47,6 @@ The direct analysis verbs and `edit_features` keep `layerId` in their
 `LayerRef` until the reference server migrates those wire fields; the value
 is the same service-local index.
 
-### Map and App wire names
-
-The reference implementation now serves the Map and App names, so the standard
-drops its former wire spellings outright.
-
-| Former name | Current name | Kind |
-|---|---|---|
-| `honua://map-packages/{map_package_id}` | `honua://maps/{mapId}` | resource URI |
-| `honua://app-packages/{app_package_id}` | `honua://apps/{appId}` | resource URI |
-| `mapPackageId`, `appPackageId` | `mapId`, `appId` | identifier field |
-| `packageKind`, `packageStatus` | `kind`, `status` | resource view field |
-| `honua_map_package.v1`, `honua_app_package.v1` | `honua_map.v1`, `honua_app.v1` | draft format |
-| `resources/read:Map package`, `resources/read:App package` | `resources/read:Map`, `resources/read:App` | certification operation |
-
-The reference advertises `create_map` and `create_app` as `honua_create_map` and
-`honua_create_app`.
+Reference-implementation advertised names (for example
+`honua_create_map_package`), resource URIs and payload fields are wire literals
+the reference server owns; they change when the server migrates them.

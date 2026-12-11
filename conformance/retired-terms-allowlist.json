@@ -119,51 +119,9 @@
     },
     {
       "path": "docs/CHANGELOG.md",
-      "rule": "studio-package-prose",
-      "line": "| `honua://map-packages/{map_package_id}` | `honua://maps/{mapId}` | resource URI |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "map-app-identifier",
-      "line": "| `honua://map-packages/{map_package_id}` | `honua://maps/{mapId}` | resource URI |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "studio-package-prose",
-      "line": "| `honua://app-packages/{app_package_id}` | `honua://apps/{appId}` | resource URI |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "map-app-identifier",
-      "line": "| `honua://app-packages/{app_package_id}` | `honua://apps/{appId}` | resource URI |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "map-app-identifier",
-      "line": "| `mapPackageId`, `appPackageId` | `mapId`, `appId` | identifier field |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "map-app-identifier",
-      "line": "| `packageKind`, `packageStatus` | `kind`, `status` | resource view field |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
       "rule": "map-app-wire-name",
-      "line": "| `honua_map_package.v1`, `honua_app_package.v1` | `honua_map.v1`, `honua_app.v1` | draft format |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
-    },
-    {
-      "path": "docs/CHANGELOG.md",
-      "rule": "studio-package-prose",
-      "line": "| `resources/read:Map package`, `resources/read:App package` | `resources/read:Map`, `resources/read:App` | certification operation |",
-      "reason": "CHANGELOG rename list: names the former Map and App wire spelling it replaces."
+      "line": "`honua_create_map_package`), resource URIs and payload fields are wire literals",
+      "reason": "CHANGELOG is owned by release automation: historical note naming the former reference tool name."
     }
   ]
 }

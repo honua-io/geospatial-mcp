@@ -119,6 +119,31 @@
     {
       "skill": "publishing", "standardTool": "publish_result", "profile": "base",
       "requiredFields": ["sourceId"], "requiredProperties": ["targetKind", "visibility", "routePrefix"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "list_layers", "profile": "base",
+      "requiredFields": [], "requiredProperties": ["filter"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "search_stac_catalog", "profile": "eo-gpu", "fallbackTool": "list_layers",
+      "requiredFields": ["bbox", "datetime"], "requiredProperties": ["collections", "maxCloudCover", "catalogId", "limit"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "validate_plan", "profile": "base",
+      "requiredFields": ["plan"], "requiredProperties": ["plan"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "execute_plan", "profile": "base",
+      "requiredFields": ["plan"], "requiredProperties": ["plan", "idempotencyKey"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "start_process", "profile": "eo-gpu", "fallbackTool": "execute_plan",
+      "requiredFields": ["processId", "inputs"], "requiredProperties": ["processId", "inputs", "idempotencyKey"],
+      "forbiddenProperties": ["resourceHints"]
+    },
+    {
+      "skill": "honua-wildfire-burn-impact", "standardTool": "publish_result", "profile": "base",
+      "requiredFields": ["sourceId"], "requiredProperties": ["targetKind", "visibility", "routePrefix"]
     }
   ]
 }

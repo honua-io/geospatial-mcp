@@ -45,6 +45,25 @@
       "type": "array",
       "description": "Artifacts produced by this execution.",
       "items": { "type": "string" }
+    },
+    "releaseLockDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped SHA-256 digest of the active process release lock (ADR-0033)."
+    },
+    "runtimeImageDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped container image digest pinned by the release binding (ADR-0033)."
+    },
+    "weightsSha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped model checkpoint SHA-256 digest verified by the harness (ADR-0033)."
+    },
+    "computeDevice": {
+      "type": "string",
+      "description": "Observed compute backend/device string (for example 'cuda:0 (NVIDIA A10G)')."
     }
   }
 }

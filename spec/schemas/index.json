@@ -397,6 +397,22 @@
       "schema": "tools/list_capabilities.schema.json",
       "implementationStatus": "implemented",
       "notes": "Honua extension (#1949): self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension."
+    },
+    {
+      "standardName": "start_process",
+      "referenceToolName": "honua_start_process",
+      "family": "Geoprocessing (eo-gpu profile)",
+      "schema": "tools/start_process.schema.json",
+      "implementationStatus": "proposed",
+      "notes": "ADR-0033 optional eo-gpu profile: generic single-process async invocation with release-governed compute sizing (no caller resourceHints) and deterministic tile/GPU-minute estimation."
+    },
+    {
+      "standardName": "search_stac_catalog",
+      "referenceToolName": "honua_search_stac",
+      "family": "Discovery and grounding (eo-gpu profile)",
+      "schema": "tools/search_stac_catalog.schema.json",
+      "implementationStatus": "proposed",
+      "notes": "ADR-0033 optional eo-gpu profile: read-only, bounded (limit <= 20) STAC scene discovery over internal and operator-allowlisted STAC endpoints."
     }
   ],
   "resources": [

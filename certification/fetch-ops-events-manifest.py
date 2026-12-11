@@ -61,12 +61,10 @@ def check_candidate(raw, source, image):
 def check_nightly_advance_candidate(raw, source, image):
     """Validate an advancing nightly candidate against the protected manifest skew target."""
     server = _parse_manifest_server(raw, source, image)
-    if (not isinstance(server.get("awsLambdaImage"), str)
-            or not re.fullmatch(r"ghcr\.io/honua-io/honua-server:[A-Za-z0-9_.-]+", server["awsLambdaImage"])
-            or not isinstance(server.get("awsLambdaDigest"), str)
-            or not re.fullmatch(r"sha256:[a-f0-9]{64}", server["awsLambdaDigest"])
-            or server["digest"] == server["awsLambdaDigest"]
-            or image == "ghcr.io/honua-io/honua-server@" + server["awsLambdaDigest"]):
+    platforms = server.get("platformDigests")
+    skew = platforms.get("arm64") if isinstance(platforms, dict) else None
+    if (not isinstance(skew, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", skew)
+            or server["digest"] == skew or image == "ghcr.io/honua-io/honua-server@" + skew):
         raise ValueError("protected ops manifest does not match selected candidate source/image; align requirements_ref with server_source_sha/server_image")
 
 

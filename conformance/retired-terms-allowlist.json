@@ -122,6 +122,24 @@
       "rule": "map-app-wire-name",
       "line": "`honua_create_map_package`), resource URIs and payload fields are wire literals",
       "reason": "CHANGELOG is owned by release automation: historical note naming the former reference tool name."
+    },
+    {
+      "path": "spec/corpus.md",
+      "rule": "map-app-family",
+      "line": "the `app_package` / `preview` spellings used in the canonical",
+      "reason": "Quotes a historical upstream document's spelling verbatim."
+    },
+    {
+      "path": "spec/planning.md",
+      "rule": "map-app-family",
+      "line": "emit `app_package` and `preview`",
+      "reason": "Quotes a historical upstream document's spelling verbatim."
+    },
+    {
+      "path": "spec/resources.md",
+      "rule": "map-app-identifier",
+      "line": "(`bundleArtifactId` vs `bundleArtifactRef`, `mapPackageId` vs",
+      "reason": "Quotes a historical upstream document's spelling verbatim."
     }
   ]
 }

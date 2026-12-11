@@ -43,6 +43,7 @@ RULES = [
     ("studio-package-prose", r"(?i)\b(?:map|app)[ /-]packages?\b", "Map or App"),
     ("map-app-identifier", r"\b(?:map|app)(?:Package(?:Id|Kind|Status)?\b|_package_id\b)|\bpackage(?:Kind|Status)\b",
      "mapId, appId, kind or status"),
+    ("map-app-family", r"\b(?:map|app)_package\b", "map or app"),
     ("map-app-wire-name", r"\bhonua_(?:create_)?(?:map|app)_package(?:\.v1)?\b",
      "honua_create_map, honua_create_app, honua_map.v1 or honua_app.v1"),
     ("retired-tool-name",

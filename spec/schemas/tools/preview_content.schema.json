@@ -12,7 +12,7 @@
     },
     "packageFamily": {
       "type": "string",
-      "description": "Supported values are query, analysis_plan, map_package, dashboard_report, form, app_package, workflow, gp, and etl. Missing or unknown values are returned as canonical missing_package_family or unsupported_package_family findings rather than rejected by the schema."
+      "description": "Supported values are query, analysis_plan, map, dashboard_report, form, app, workflow, gp, and etl. Missing or unknown values are returned as canonical missing_package_family or unsupported_package_family findings rather than rejected by the schema."
     },
     "packageId": { "type": "string" },
     "requestedAction": { "type": "string" },

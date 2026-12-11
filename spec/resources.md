@@ -356,7 +356,7 @@ The canonical shape is finalizing in the packaging lifecycle; the
 and
 [`AI_OPERATOR_TECHNICAL_PLAN`](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md#apppackage)
 sections use different spellings in their final revisions for several properties
-(`bundleArtifactId` vs `bundleArtifactRef`, `mapId` vs
+(`bundleArtifactId` vs `bundleArtifactRef`, `mapPackageId` vs
 `mapPackageRef`, `deliveryHints` vs `deploymentHints`). To avoid
 freezing a draft variant, MCP describes the inspection projection by
 responsibility and by the canonical objects it references rather than
@@ -551,7 +551,7 @@ responsibility rather than by concrete field names.
 
 **Inspection responsibilities surfaced read-only:**
 
-- deployment kind (deployed class — for example `app_package`,
+- deployment kind (deployed class — for example `map`, `app`,
   `published_service`, `process`, `pipeline`);
 - target binding (`targetRef` resolves to `App`, `Map`,
   or `PublishedService` when the target has a defined MCP resource

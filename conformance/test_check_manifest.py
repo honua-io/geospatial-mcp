@@ -353,11 +353,11 @@ class RetiredVocabularyTest(unittest.TestCase):
     def test_former_wire_names_are_findings(self):
         text = ("Read honua://map-packages/{map_package_id} with mapPackageId.\n"
                 "The reference advertises honua_create_map_package.\n"
-                "Its view carries packageKind and format honua_app_package.v1.\n")
+                "Its view carries packageKind map_package and format honua_app_package.v1.\n")
         rules = {(number, rule) for _p, number, rule, _rep, _l in
                  cv.scan_text("spec/x.md", text, self.allowlist)}
         self.assertTrue({(1, "studio-package-prose"), (1, "map-app-identifier"),
-                         (3, "map-app-identifier"), (2, "map-app-wire-name"), (3, "map-app-wire-name")} <= rules)
+                         (3, "map-app-identifier"), (3, "map-app-family"), (2, "map-app-wire-name"), (3, "map-app-wire-name")} <= rules)
         self.assertEqual(cv.scan_text("spec/x.md", "Read honua://maps/{mapId} with mapId.\n",
                                       self.allowlist), [])
 

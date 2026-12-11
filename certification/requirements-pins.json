@@ -1,6 +1,6 @@
 {
   "repository": "honua-io/honua-release",
-  "sourceSha": "703f0ba4361ddf044ff4c8d8692a05bef0ed0c97",
+  "sourceSha": "7b786520f0fd74845f2d41def10064cf3eb9ea6f",
   "requirementsRevision": "2026-10-26-complete.27",
   "sha256": {
     "certification/protocol-certification-requirements.v1.json": "81131efd05b974043fffdaad2d4a005a5b037cd11c28feaec885834e0371a002",

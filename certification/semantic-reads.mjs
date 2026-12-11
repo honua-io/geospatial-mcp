@@ -9,7 +9,7 @@ const hash = (bytes) => `sha256:${createHash("sha256").update(bytes).digest("hex
 export function fixtureBinding(sql, allocated, sourceSha, candidateSha) {
   require(/^[0-9a-f]{40}$/.test(sourceSha ?? "") && sourceSha === candidateSha, "fixture source must equal the exact candidate source");
   const text = sql.toString("utf8");
-  require(text.includes("'test_service', 'Test Feature Service'") && text.includes("INSERT INTO features (layer_id, geometry, attributes)"), "fixture is not the maintained base-schema service/layer seed");
+  require(text.includes("'test_service', 'Test Feature Service'") && text.includes("INSERT INTO honua.features (layer_id, geometry, attributes)"), "fixture is not the maintained base-schema service/layer seed");
   const expected = [{ name: "alpha", count: 1, coordinates: [-122.49, 37.71] }, { name: "beta", count: 2, coordinates: [-122.475, 37.72] }];
   for (const row of expected) {
     const match = text.match(new RegExp(`\\('${row.name}',\\s*'[^']+',\\s*(\\d+),[^\\n]+?'POINT\\(([-\\d.]+) ([-\\d.]+)\\)'\\)`));

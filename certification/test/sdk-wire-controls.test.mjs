@@ -16,7 +16,7 @@ async function execute(mode, runner = "sdk") {
   const directory = await mkdtemp(join(tmpdir(), "mcp-wire-controls-"));
   const seedPath = join(directory, "seed.sql");
   const idsPath = join(directory, "ids.json");
-  await writeFile(seedPath, "'test_service', 'Test Feature Service'\nINSERT INTO features (layer_id, geometry, attributes)\n('alpha', 'active', 1, 1.25, true, 'POINT(-122.4900 37.7100)')\n('beta', 'inactive', 2, 2.50, false, 'POINT(-122.4750 37.7200)')");
+  await writeFile(seedPath, "'test_service', 'Test Feature Service'\nINSERT INTO honua.features (layer_id, geometry, attributes)\n('alpha', 'active', 1, 1.25, true, 'POINT(-122.4900 37.7100)')\n('beta', 'inactive', 2, 2.50, false, 'POINT(-122.4750 37.7200)')");
   await writeFile(idsPath, JSON.stringify([{ name: "alpha", id: 21 }, { name: "beta", id: 22 }]));
   const calls = [];
   const listener = createServer(async (request, response) => {

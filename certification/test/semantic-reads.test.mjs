@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fixtureBinding, readScenarios, verifyLayers, verifyQuery } from "../semantic-reads.mjs";
 const sql = Buffer.from(`'test_service', 'Test Feature Service'
-INSERT INTO features (layer_id, geometry, attributes)
+INSERT INTO honua.features (layer_id, geometry, attributes)
 ('alpha', 'active', 1, 1.25, true, 'POINT(-122.4900 37.7100)')
 ('beta', 'inactive', 2, 2.50, false, 'POINT(-122.4750 37.7200)')`);
 const ids = Buffer.from(JSON.stringify([{ name: "alpha", id: 21 }, { name: "beta", id: 22 }]));

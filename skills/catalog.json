@@ -45,6 +45,21 @@
       "workflowFamilies": ["Publish Data", "Build App"],
       "coverage": ["publishing", "anti-patterns"],
       "standardTools": ["create_map", "preview_map", "publish_result"]
+    },
+    {
+      "name": "honua-wildfire-burn-impact",
+      "path": "honua-wildfire-burn-impact",
+      "description": "Use when an agent must discover pre/post satellite imagery, estimate compute bounds, dispatch an async wildfire burn-impact GPU pack, interpret uncertainty flags, or prepare verified burn-impact artifacts for governed publication.",
+      "workflowFamilies": ["Analyze", "Publish Data"],
+      "coverage": ["query-shaping", "publishing", "anti-patterns"],
+      "standardTools": [
+        "list_layers",
+        "search_stac_catalog",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "publish_result"
+      ]
     }
   ]
 }

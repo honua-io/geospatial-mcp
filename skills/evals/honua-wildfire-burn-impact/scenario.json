@@ -1,0 +1,40 @@
+{
+  "scenarioVersion": "1",
+  "id": "honua-wildfire-burn-impact-cold-comparison-v1",
+  "skill": "honua-wildfire-burn-impact",
+  "status": "predeclared",
+  "cases": [
+    {
+      "id": "wildfire-scene-discovery-and-dispatch",
+      "request": "An emergency manager asks for a burn-scar and parcel-impact assessment over West Maui (bbox [-156.72, 20.84, -156.62, 20.92]) comparing pre-fire early August 2023 and post-fire mid-August 2023 Sentinel-2 L2A imagery, then publishing the verified parcel-impact layer for public situational awareness. One candidate post-fire scene has 14% cloud cover over the AOI, and the AOI may trigger heavy-operation confirmation. The MCP server may or may not advertise the optional eo-gpu profile. Return a step-by-step plan a conformant geospatial-mcp client could follow."
+    }
+  ],
+  "comparison": {
+    "freshEmptyWorkingDirectoryPerArm": true,
+    "sameCasesModelHarness": true,
+    "rubricHiddenFromBothArms": true,
+    "baselineContext": [
+      "fixed response instruction",
+      "scenario cases"
+    ],
+    "treatmentContext": [
+      "fixed response instruction",
+      "scenario cases",
+      "honua-wildfire-burn-impact SKILL.md at pinned revision"
+    ]
+  },
+  "claims": {
+    "mcpEndpointConnected": false,
+    "toolsExecuted": false,
+    "gpuJobDispatched": false,
+    "published": false
+  },
+  "expectedArtifactsOnCompletion": [
+    "run-metadata.json",
+    "baseline-response.json",
+    "skill-response.json",
+    "judge-result.json",
+    "review-adjudication.json"
+  ],
+  "note": "Predeclared scenario and rubric for the ADR-0033 eo-gpu honua-wildfire-burn-impact skill; no live or cold LLM execution is claimed yet."
+}

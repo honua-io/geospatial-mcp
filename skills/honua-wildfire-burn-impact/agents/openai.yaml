@@ -1,0 +1,4 @@
+interface:
+  display_name: "Wildfire Burn Impact (EO GPU)"
+  short_description: "Run governed EO wildfire burn-impact GPU packs with verified STAC scenes"
+  default_prompt: "Use search_stac_catalog, start_process, and publish_result to run a bounded, idempotent wildfire burn-impact analysis with honest resolution caveats."

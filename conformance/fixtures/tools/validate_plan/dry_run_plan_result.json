@@ -1,0 +1,18 @@
+{
+  "id": "dry_run_plan.result_eo_gpu",
+  "schemaRef": "tools/dry_run_plan.result.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "estimatedDurationSeconds": 240.0,
+    "durationEstimateAvailable": true,
+    "estimatedArtifacts": ["Raster", "FeatureLayer", "Report"],
+    "sideEffects": ["async-gpu-job"],
+    "estimatedTiles": 16,
+    "estimatedGpuMinutes": 4.2,
+    "requiresHeavyOperationConfirmation": false,
+    "selectedRuntime": "gpu-nvidia",
+    "routingReason": "Managed GPU pack release binding pinned to gpu-nvidia runtime profile."
+  },
+  "expected": "tool_result",
+  "canonicalRefs": ["AnalysisPlan"]
+}

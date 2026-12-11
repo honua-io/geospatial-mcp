@@ -1,0 +1,24 @@
+{
+  "id": "provenance.eo_gpu_stamped",
+  "schemaRef": "resources/provenance.schema.json",
+  "validates": "inputs",
+  "uri": "honua://jobs/job_eo_wildfire_001/results",
+  "inputs": {
+    "sources": [
+      { "sourceId": "S2A_4QGJ_20230801_0_L2A", "version": "L2A", "description": "Pre-fire Sentinel-2 L2A scene." },
+      { "sourceId": "S2B_4QGJ_20230816_0_L2A", "version": "L2A", "description": "Post-fire Sentinel-2 L2A scene." }
+    ],
+    "processDefinitions": ["honua.geoai.wildfire_burn_impact"],
+    "assumptions": ["10 m Sentinel-2 pixels; neighborhood- and parcel-scale burn change only."],
+    "clarificationsAsked": [],
+    "clarificationsAnswered": [],
+    "executedAt": "2026-12-10T18:34:12Z",
+    "generatedArtifactIds": ["artifact_burn_severity_cog", "artifact_parcel_impact_geojson"],
+    "releaseLockDigest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "runtimeImageDigest": "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789",
+    "weightsSha256": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+    "computeDevice": "cuda:0 (NVIDIA Tesla T4)"
+  },
+  "expected": "resource_projection",
+  "canonicalRefs": ["ProvenanceRecord"]
+}

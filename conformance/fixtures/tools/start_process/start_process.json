@@ -1,0 +1,16 @@
+{
+  "id": "start_process.wildfire_burn_impact",
+  "schemaRef": "tools/start_process.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "processId": "honua.geoai.wildfire_burn_impact",
+    "inputs": {
+      "pre_scene_stac_href": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_4QGJ_20230801_0_L2A",
+      "post_scene_stac_href": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_4QGJ_20230816_0_L2A",
+      "aoi_geojson": "{\"type\":\"Polygon\",\"coordinates\":[[[-156.69,20.86],[-156.66,20.86],[-156.66,20.89],[-156.69,20.89],[-156.69,20.86]]]}"
+    },
+    "idempotencyKey": "wildfire:S2A_20230801:S2B_20230816:maui-west"
+  },
+  "expected": "tool_call",
+  "canonicalRefs": ["ProcessDefinition", "ExecutionJob"]
+}

@@ -398,6 +398,17 @@ plan/execute analysis surface is unaffected. See
 [taxonomy.md §Direct Analysis Verbs (Analysis Profile)](taxonomy.md#direct-analysis-verbs-analysis-profile),
 [Conformance Profiles](../CONFORMANCE.md#conformance-profiles), and
 [docs/adr/0029-direct-geoprocessing-verbs.md](../docs/adr/0029-direct-geoprocessing-verbs.md).
+
+Earth Observation async GPU scenarios (`search_stac_catalog`, `start_process`,
+bounded tile/GPU-minute estimation, heavy-operation confirmation proposals, and
+server-stamped provenance fields `releaseLockDigest`, `runtimeImageDigest`,
+`weightsSha256`, `computeDevice`) are scored only under the opt-in `eo-gpu`
+conformance profile; `base`-only manifests remain FULL without advertising
+them. See
+[taxonomy.md §Earth Observation Async GPU Packs (EO-GPU Profile)](taxonomy.md#earth-observation-async-gpu-packs-eo-gpu-profile),
+[Conformance Profiles](../CONFORMANCE.md#conformance-profiles), and
+[docs/adr/0033-eo-async-gpu-and-skills-profile.md](../docs/adr/0033-eo-async-gpu-and-skills-profile.md).
+
 Any cell's coverage state (`v1`, `deferred`, `--`, `excluded`) is read
 from the taxonomy matrix; when coverage changes, the taxonomy matrix is
 the single edit point and this table's status references update by

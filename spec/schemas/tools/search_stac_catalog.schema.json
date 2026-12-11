@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/search_stac_catalog.schema.json",
+  "title": "search_stac_catalog inputSchema",
+  "description": "Argument shape for the search_stac_catalog tool (eo-gpu profile, read-only). Reference advertised name: honua_search_stac. Searches internal and operator-allowlisted STAC endpoints with bounded result counts. Response shape: search_stac_catalog.result.schema.json. See ADR-0033.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bbox", "datetime"],
+  "properties": {
+    "bbox": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number" },
+      "description": "WGS84 bounding box [minLon, minLat, maxLon, maxLat]."
+    },
+    "datetime": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 128,
+      "description": "RFC 3339 timestamp or start/end interval (for example '2023-08-01T00:00:00Z/2023-08-20T23:59:59Z')."
+    },
+    "collections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+      "description": "Optional STAC collection IDs (1..10 entries, for example ['sentinel-2-l2a'])."
+    },
+    "maxCloudCover": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Optional maximum cloud cover percentage (0..100), passed upstream against STAC eo:cloud_cover and verified on returned items (projected as cloudCover in search_stac_catalog.result.schema.json)."
+    },
+    "catalogId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+      "description": "Optional server-configured allowlisted STAC catalog identifier or allowlisted lowercase hostname (never a raw arbitrary URL)."
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "default": 10,
+      "description": "Maximum number of STAC items to return (hard cap: 20)."
+    }
+  }
+}

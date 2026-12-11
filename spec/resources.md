@@ -227,13 +227,26 @@ Projection of
 
 | Field | Role |
 |---|---|
-| `sources[]` | Dataset sources with version and description |
+| `sources[]` | Input data sources (`sourceId`, `version`, `description`; aligned with upstream `McpProvenanceSource`) |
 | `processDefinitions[]` | Process identifiers used |
 | `assumptions[]` | Assumptions recorded at execution time |
 | `clarificationsAsked[]` | Questions issued to the operator |
 | `clarificationsAnswered[]` | Resolved clarifications |
 | `executedAt` | Execution timestamp |
 | `generatedArtifactIds[]` | Artifacts produced by this execution |
+| `releaseLockDigest?` | Server-stamped SHA-256 digest of the active process release lock (`sha256:...`, optional; ADR-0033 `eo-gpu` profile) |
+| `runtimeImageDigest?` | Server-stamped container image digest pinned by the active release binding (`sha256:...`, optional; ADR-0033 `eo-gpu` profile) |
+| `weightsSha256?` | Server-stamped model checkpoint SHA-256 digest verified by the worker harness (`sha256:...`, optional; ADR-0033 `eo-gpu` profile) |
+| `computeDevice?` | Observed compute backend/device string (for example `cuda:0 (NVIDIA Tesla T4)`, optional; ADR-0033 `eo-gpu` profile) |
+
+**Reference-implementation URI reconciliation (ADR-0033):** `honua://results/{result_package_id}/provenance`
+is the normative standard resource URI (currently `known-gap` in
+[`spec/schemas/index.json`](schemas/index.json)). In the reference
+implementation, job outputs and this exact `ProvenanceRecord` projection
+(including the optional `eo-gpu` fields above) are surfaced inline on the
+job-keyed results view at `honua://jobs/{job_id}/results` (see
+§Resource URI Conventions above and
+[ADR-0033](../docs/adr/0033-eo-async-gpu-and-skills-profile.md)).
 
 ### Reserved `honua://results/{id}` — Publishing Result
 

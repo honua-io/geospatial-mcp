@@ -31,8 +31,9 @@
       "referenceToolName": "honua_validate_plan",
       "family": "Intent and planning",
       "schema": "tools/validate_plan.schema.json",
+      "dryRunResultSchema": "tools/dry_run_plan.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Reference also advertises honua_dry_run_plan with the same partial-plan input schema."
+      "notes": "Reference also advertises honua_dry_run_plan with the same partial-plan input schema; dry-run preview response schema: tools/dry_run_plan.result.schema.json."
     },
     {
       "standardName": "execute_plan",
@@ -397,6 +398,26 @@
       "schema": "tools/list_capabilities.schema.json",
       "implementationStatus": "implemented",
       "notes": "Honua extension (#1949): self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension."
+    },
+    {
+      "standardName": "start_process",
+      "referenceToolName": "honua_start_process",
+      "family": "Geoprocessing (eo-gpu profile)",
+      "schema": "tools/start_process.schema.json",
+      "resultSchema": "tools/start_process.result.schema.json",
+      "implementationStatus": "proposed",
+      "profile": "eo-gpu",
+      "notes": "ADR-0033 optional eo-gpu profile: generic single-process async invocation with release-governed compute sizing (no caller resourceHints) and deterministic tile/GPU-minute estimation. Required for FULL only when a manifest declares the eo-gpu profile. Result schema: tools/start_process.result.schema.json."
+    },
+    {
+      "standardName": "search_stac_catalog",
+      "referenceToolName": "honua_search_stac",
+      "family": "Discovery and grounding (eo-gpu profile)",
+      "schema": "tools/search_stac_catalog.schema.json",
+      "resultSchema": "tools/search_stac_catalog.result.schema.json",
+      "implementationStatus": "proposed",
+      "profile": "eo-gpu",
+      "notes": "ADR-0033 optional eo-gpu profile: read-only, bounded (limit <= 20) STAC scene discovery over internal and operator-allowlisted STAC endpoints. Required for FULL only when a manifest declares the eo-gpu profile. Result schema: tools/search_stac_catalog.result.schema.json."
     }
   ],
   "resources": [
@@ -422,7 +443,7 @@
       "schema": "resources/provenance.schema.json",
       "shapeFidelity": "concrete",
       "implementationStatus": "known-gap",
-      "notes": "Result-provenance sub-resource is not served as a stand-alone URI; provenance is inlined on the job results view. Known-gap."
+      "notes": "Result-provenance sub-resource is not served as a stand-alone URI; provenance (including ADR-0033 server-stamped releaseLockDigest, runtimeImageDigest, weightsSha256, and computeDevice) is inlined on the job results view at honua://jobs/{job_id}/results. Known-gap."
     },
     {
       "family": "Workspace",

@@ -1,0 +1,18 @@
+{
+  "id": "start_process.result_job_handle",
+  "schemaRef": "tools/start_process.result.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "jobId": "job_eo_wildfire_001",
+    "processId": "honua.geoai.wildfire_burn_impact",
+    "status": "Queued",
+    "createdAt": "2026-12-10T18:30:00Z",
+    "resourceUri": "honua://jobs/job_eo_wildfire_001",
+    "resultsUri": "honua://jobs/job_eo_wildfire_001/results",
+    "estimatedTiles": 12,
+    "estimatedGpuMinutes": 3.5,
+    "requiresHeavyOperationConfirmation": false
+  },
+  "expected": "tool_result",
+  "canonicalRefs": ["ExecutionJob"]
+}

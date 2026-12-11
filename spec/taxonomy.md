@@ -187,6 +187,11 @@ Geospatial tool families:
   declared in a Map or App document; presentation wiring only, never source
   records (ADR-0028 unaffected).
 - **Publishing** -- `publish_result`
+- **Earth Observation & async GPU packs (`eo-gpu` profile)** --
+  `search_stac_catalog` (read-only, bounded STAC scene discovery over
+  operator-allowlisted endpoints) and `start_process` (pack-agnostic async
+  single-process execution with release-governed compute sizing and no caller
+  `resourceHints`; ADR-0033).
 
 #### Renamed Names
 
@@ -343,6 +348,45 @@ The reference implementation does not ship the direct verbs yet: each is
 `known-gap` in [`spec/schemas/index.json`](schemas/index.json) and carries
 `profile: analysis`. Adding further verbs to the profile requires a new ADR.
 
+### Earth Observation Async GPU Packs (EO-GPU Profile)
+
+Foundation-model Earth Observation (EO) and GPU-accelerated raster workloads
+run inside release-pinned, digest-verified containers on bounded compute queues
+rather than in-memory vector handlers. To keep LLM tool tables compact while
+supporting bounded scene discovery and cost-governed async execution, the
+standard admits the opt-in **`eo-gpu` conformance profile**. Standard decision:
+[docs/adr/0033-eo-async-gpu-and-skills-profile.md](../docs/adr/0033-eo-async-gpu-and-skills-profile.md).
+
+Its members are `search_stac_catalog` (reference advertised name
+`honua_search_stac`) and `start_process` (reference advertised name
+`honua_start_process`):
+
+- **Bounded STAC discovery (`search_stac_catalog`).** Read-only scene search
+  capped at `limit <= 20` over internal or operator-allowlisted HTTPS STAC
+  endpoints (never arbitrary caller URLs). Returns normalized item summaries
+  (`id`, `collection`, `datetime`, `cloudCover`, `selfHref`, `bbox`,
+  `assetKeys`).
+- **Release-governed single-process dispatch (`start_process`).** Submits a
+  cataloged async `ProcessDefinition` by `processId` with `{ processId, inputs,
+  idempotencyKey? }` (`additionalProperties: false`). Callers never pass
+  `resourceHints`: GPU count, vCPU/memory, and timeout ceilings are pinned by
+  the active release binding.
+- **Deterministic bounds and confirmation.** Returns an `ExecutionJob` handle
+  with server-computed `estimatedTiles` and `estimatedGpuMinutes`, or a
+  structured approval/confirmation proposal receipt when
+  `requiresHeavyOperationConfirmation` triggers (also previewable on
+  `dry_run_plan`).
+- **Server-stamped provenance and governed publication.** Completed job results
+  (normative `honua://results/{result_package_id}/provenance`; inlined on
+  `honua://jobs/{job_id}/results` in the reference implementation) carry
+  server-stamped `releaseLockDigest`, `runtimeImageDigest`, `weightsSha256`,
+  and `computeDevice`. Outputs remain staged until promoted via
+  `publish_result`.
+- **Additive profile gating.** Both tools carry `"profile": "eo-gpu"` in
+  [`spec/schemas/index.json`](schemas/index.json). Base-only manifests remain
+  FULL without advertising them; implementations that declare `eo-gpu` must
+  advertise both once implemented.
+
 ## Canonical Concept Model
 
 These transport-neutral objects form the shared vocabulary between MCP and gRPC
@@ -441,6 +485,9 @@ not read `v1` in this matrix as "available in the reference".
 - **interactivity** -- available only under the opt-in `interactivity` conformance
   profile (declarative interaction and control authoring; see
   [`/CONFORMANCE.md` §Conformance Profiles](../CONFORMANCE.md#conformance-profiles))
+- **eo-gpu** -- available only under the opt-in `eo-gpu` conformance profile
+  (bounded STAC discovery and release-governed async GPU process invocation;
+  see [Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile))
 
 ### By Workflow Family
 
@@ -459,6 +506,7 @@ not read `v1` in this matrix as "available in the reference".
 | Declarative interactions and layout (interactivity profile) | -- | -- | interactivity | -- |
 | Shared exploration contexts (interactivity profile) | -- | -- | interactivity | -- |
 | Controls (`add_control`/`remove_control`, interactivity profile) | -- | -- | interactivity | -- |
+| Earth Observation async GPU packs (`search_stac_catalog`, `start_process`, eo-gpu profile) | eo-gpu | eo-gpu | -- | -- |
 | Autonomous source-data mutation | excluded | excluded | excluded | excluded |
 | Governed feature editing (`edit_features`, mutation profile) | mutation | mutation | mutation | mutation |
 
@@ -502,20 +550,25 @@ not read `v1` in this matrix as "available in the reference".
 | `remove_control` (interactivity profile) | -- | -- | interactivity |
 | `bind_interaction` (interactivity profile) | -- | -- | interactivity |
 | `remove_interaction` (interactivity profile) | -- | -- | interactivity |
+| `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
+| `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
 | `edit_features` (mutation profile) | mutation | mutation | mutation |
 
 Automate / Deploy tools are deferred and not listed. The direct geoprocessing
 verbs (`buffer_features` … `export_dataset`) are the members of the opt-in
-`analysis` conformance profile, and `edit_features` is the sole member of the
+`analysis` conformance profile, `search_stac_catalog` and `start_process` are
+the members of the opt-in `eo-gpu` conformance profile (ADR-0033), and
+`edit_features` is the sole member of the
 opt-in `mutation` conformance profile; each is `v1` only for implementations that
 declare its profile. `add_control`, `remove_control`, `bind_interaction`, `remove_interaction`,
 `create_exploration_context`, `remove_exploration_context`, and
 `bind_component_context` are the members of
 the opt-in `interactivity` conformance profile (ADR-0030) and follow the same rule: a
-cell reading `interactivity` means the tool is required for FULL conformance only when
+cell reading `interactivity` or `eo-gpu` means the tool is required for FULL conformance only when
 an implementation declares that profile, exactly as `analysis` and `mutation` behave
 elsewhere in this table (see
 [Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile),
+[Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile),
 [Edit Data (Mutation Profile)](#edit-data-mutation-profile), and
 [/CONFORMANCE.md §Conformance Profiles](../CONFORMANCE.md#conformance-profiles)).
 

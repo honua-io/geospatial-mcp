@@ -219,6 +219,128 @@ class AnalysisProfileGatingTest(unittest.TestCase):
         self.assertEqual(level, "FULL")
 
 
+class EoGpuProfileGatingTest(unittest.TestCase):
+    """Pins the `eo-gpu` conformance profile's gating (ADR-0033).
+
+    An additive profile must be non-breaking: tools tagged `profile: eo-gpu`
+    are required for FULL only when a manifest declares `eo-gpu`. Base-only
+    adopters stay FULL even once `start_process` and `search_stac_catalog`
+    become `implemented`.
+    """
+
+    EO_GPU_TOOLS = {"start_process", "search_stac_catalog"}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = cm.load_json(cm.INDEX_PATH)
+        cls.reference = cm.load_json(REFERENCE_MANIFEST)
+
+    def test_eo_gpu_tools_are_tagged_eo_gpu_profile_with_result_schemas(self):
+        by_name = {t["standardName"]: t for t in self.index.get("tools", [])}
+        for tool in self.EO_GPU_TOOLS:
+            self.assertIn(tool, by_name, f"index must define '{tool}'")
+            entry = by_name[tool]
+            self.assertEqual(entry.get("profile"), "eo-gpu")
+            self.assertEqual(entry.get("implementationStatus"), "proposed")
+            result_schema = entry.get("resultSchema")
+            self.assertEqual(result_schema, f"tools/{tool}.result.schema.json")
+            self.assertTrue(
+                os.path.isfile(os.path.join(cm.REPO, "spec", "schemas", result_schema)),
+                f"missing result schema file for '{tool}': {result_schema}",
+            )
+
+    def test_base_only_manifest_ignores_implemented_eo_gpu_tools(self):
+        """Flipping `eo-gpu` tools to `implemented` must never break base-only manifests."""
+        index = copy.deepcopy(self.index)
+        for t in index["tools"]:
+            if t["standardName"] in self.EO_GPU_TOOLS:
+                t["implementationStatus"] = "implemented"
+        manifest = copy.deepcopy(self.reference)
+        level, errors, warnings = _check(manifest, index, strict=True)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "FULL")
+        for tool in self.EO_GPU_TOOLS:
+            self.assertTrue(
+                any(tool in w and "eo-gpu" in w for w in warnings),
+                f"implemented undeclared eo-gpu tool '{tool}' should emit an informational note",
+            )
+
+    def test_declaring_eo_gpu_requires_both_tools(self):
+        """Declaring `eo-gpu` makes implemented profile tools load-bearing for FULL."""
+        index = copy.deepcopy(self.index)
+        for t in index["tools"]:
+            if t["standardName"] in self.EO_GPU_TOOLS:
+                t["implementationStatus"] = "implemented"
+        manifest = copy.deepcopy(self.reference)
+        manifest["implementation"]["profiles"] = ["base", "eo-gpu"]
+
+        level, errors, warnings = _check(manifest, index, strict=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "MAPPED")
+        for tool in self.EO_GPU_TOOLS:
+            self.assertTrue(any(tool in w for w in warnings))
+
+        level, errors, _warnings = _check(manifest, index, strict=True)
+        self.assertEqual(level, "FAIL")
+        self.assertEqual(len(errors), 2)
+
+        manifest["tools"].append({
+            "standardName": "search_stac_catalog",
+            "advertisedName": "honua_search_stac",
+            "workflowFamily": "Planning",
+        })
+        level, errors, _warnings = _check(manifest, index, strict=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "MAPPED")
+
+        manifest["tools"].append({
+            "standardName": "start_process",
+            "advertisedName": "honua_start_process",
+            "workflowFamily": "Execution",
+        })
+        level, errors, _warnings = _check(manifest, index, strict=True)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "FULL")
+
+    def test_eo_gpu_and_provenance_schema_contracts_align(self):
+        """Pin canonical ADR-0033 schema fields across tool, dry-run, and provenance schemas."""
+        start_schema = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "tools", "start_process.schema.json")
+        )
+        self.assertIs(start_schema.get("additionalProperties"), False)
+        self.assertNotIn("resourceHints", start_schema.get("properties", {}))
+
+        stac_result = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "tools", "search_stac_catalog.result.schema.json")
+        )
+        item_props = stac_result["$defs"]["stacItemSummary"]["properties"]
+        for field in ("id", "collection", "datetime", "cloudCover", "selfHref", "bbox"):
+            self.assertIn(field, item_props, f"missing STAC result field '{field}'")
+        self.assertNotIn("eo:cloud_cover", item_props)
+
+        dry_run_result = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "tools", "dry_run_plan.result.schema.json")
+        )
+        dry_run_props = dry_run_result["properties"]
+        for field in (
+            "estimatedTiles",
+            "estimatedGpuMinutes",
+            "requiresHeavyOperationConfirmation",
+            "selectedRuntime",
+            "routingReason",
+        ):
+            self.assertIn(field, dry_run_props, f"missing dry-run result field '{field}'")
+
+        provenance = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "resources", "provenance.schema.json")
+        )
+        source_props = provenance["properties"]["sources"]["items"]["properties"]
+        self.assertIn("sourceId", source_props)
+        self.assertNotIn("datasetId", source_props)
+        for field in ("releaseLockDigest", "runtimeImageDigest", "weightsSha256", "computeDevice"):
+            self.assertIn(field, provenance["properties"], f"missing provenance field '{field}'")
+
+
 class RetiredNameTest(unittest.TestCase):
     """Former standard names are renamed outright: no aliases, and the checker rejects them."""
 

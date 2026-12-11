@@ -2,18 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/resources/provenance.schema.json",
   "title": "Provenance resource payload",
-  "description": "Read-only projection of a ProvenanceRecord, addressable as honua://results/{result_package_id}/provenance. See resources.md §honua://results/{result_package_id}/provenance.",
+  "description": "Read-only projection of a ProvenanceRecord, addressable as honua://results/{result_package_id}/provenance in the standard resource grammar and inlined on honua://jobs/{job_id}/results in the reference implementation. See resources.md §honua://results/{result_package_id}/provenance and ADR-0033.",
   "type": "object",
   "additionalProperties": true,
   "properties": {
     "sources": {
       "type": "array",
-      "description": "Dataset sources with version and description.",
+      "description": "Input data sources with version and description (aligned with upstream honua-server McpProvenanceSource).",
       "items": {
         "type": "object",
         "additionalProperties": true,
         "properties": {
-          "datasetId": { "type": "string" },
+          "sourceId": {
+            "type": "string",
+            "description": "Canonical upstream source identifier (matches honua-server McpProvenanceSource.sourceId)."
+          },
           "version": { "type": "string" },
           "description": { "type": "string" }
         }
@@ -45,6 +48,25 @@
       "type": "array",
       "description": "Artifacts produced by this execution.",
       "items": { "type": "string" }
+    },
+    "releaseLockDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped SHA-256 digest of the active process release lock (ADR-0033)."
+    },
+    "runtimeImageDigest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped container image digest pinned by the release binding (ADR-0033)."
+    },
+    "weightsSha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Server-stamped model checkpoint SHA-256 digest verified by the harness (ADR-0033)."
+    },
+    "computeDevice": {
+      "type": "string",
+      "description": "Observed compute backend/device string (for example 'cuda:0 (NVIDIA A10G)')."
     }
   }
 }

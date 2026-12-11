@@ -65,22 +65,21 @@ class OpsManifestSourceTests(unittest.TestCase):
         original, responses, _, _ = fixtures()
         pinned_source = "c" * 40
         pinned_digest = "sha256:" + "d" * 64
-        lambda_digest = "sha256:" + "e" * 64
+        skew_digest = "sha256:" + "e" * 64
         new_source = "a" * 40
         new_image = "ghcr.io/honua-io/honua-server@sha256:" + "f" * 64
         manifest = {"candidate": {"ref": pinned_source, "refSource": "trunk"},
                     "components": {"honua-server": {"sha": pinned_source,
                         "image": "ghcr.io/honua-io/honua-server:nightly-candidate", "digest": pinned_digest,
-                        "awsLambdaImage": "ghcr.io/honua-io/honua-server:nightly-lambda",
-                        "awsLambdaDigest": lambda_digest}}}
-        for mutation in (None, "lambda_collision", "missing_lambda", "manifest_mismatch", "origin"):
+                        "platformDigests": {"amd64": "sha256:" + "9" * 64, "arm64": skew_digest}}}}
+        for mutation in (None, "skew_collision", "missing_skew", "manifest_mismatch", "origin"):
             with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as work:
                 value = deepcopy(manifest)
                 selected_image = new_image
-                if mutation == "lambda_collision":
-                    selected_image = "ghcr.io/honua-io/honua-server@" + lambda_digest
-                if mutation == "missing_lambda":
-                    del value["components"]["honua-server"]["awsLambdaDigest"]
+                if mutation == "skew_collision":
+                    selected_image = "ghcr.io/honua-io/honua-server@" + skew_digest
+                if mutation == "missing_skew":
+                    del value["components"]["honua-server"]["platformDigests"]["arm64"]
                 if mutation == "manifest_mismatch":
                     value["candidate"]["ref"] = "b" * 40
                 if mutation == "origin":

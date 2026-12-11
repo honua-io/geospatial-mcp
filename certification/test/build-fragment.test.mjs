@@ -363,7 +363,7 @@ test("offline Ops health joins all four original rows through protected semantic
         else if (mutation === "flag") proof.independentStores = false;
         else if (mutation === "session") proof.observations.calls[1].wire.initialize.response.sessionSha256 = proof.observations.calls[0].wire.initialize.response.sessionSha256;
         else if (mutation === "anonymous-credentials") proof.observations.calls.find(call => call.authenticated === false).wire.invocation.request.credentialPresent = true;
-        else if (mutation === "queue") proof.observations.calls[0].before.redis.jobs = [];
+        else if (mutation === "queue") proof.observations.calls[0].before.jobs = [];
         else proof.observations.runtimeRestarted.startedAt = proof.observations.runtimeBefore.startedAt;
         const row = selected(joined(broken)).find(item => item.operation === operation && item.canonical_client === CLIENTS[key].canonicalClient);
         assert.notEqual(row.result, "pass", `${key} ${operation} ${mutation}`);

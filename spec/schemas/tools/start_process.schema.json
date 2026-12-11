@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/start_process.schema.json",
   "title": "start_process inputSchema",
-  "description": "Argument shape for the start_process tool (eo-gpu profile). Reference advertised name: honua_start_process. Submits a single cataloged async process with release-governed compute sizing (no caller resourceHints). See ADR-0033.",
+  "description": "Argument shape for the start_process tool (eo-gpu profile). Reference advertised name: honua_start_process. Submits a single cataloged async process with release-governed compute sizing (no caller resourceHints). Response shape: start_process.result.schema.json. See ADR-0033.",
   "type": "object",
   "additionalProperties": false,
   "required": ["processId", "inputs"],
@@ -12,7 +12,7 @@
       "minLength": 1,
       "maxLength": 128,
       "pattern": "^[a-z][a-z0-9._-]{0,127}$",
-      "description": "Catalog process identifier (for example 'nvidia.geonemo.wildfire_burn_impact')."
+      "description": "Catalog process identifier (for example 'honua.geoai.wildfire_burn_impact')."
     },
     "inputs": {
       "type": "object",

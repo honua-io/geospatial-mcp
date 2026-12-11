@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/start_process.result.schema.json",
+  "title": "start_process result payload",
+  "description": "Response payload for the start_process tool (eo-gpu profile). Reference advertised name: honua_start_process. Returns either the canonical ExecutionJob submission handle with deterministic tile/GPU-minute estimates or an approval/confirmation proposal receipt when HeavyOperationConfirmation or operator approval is required. x-honua-reference-shape: this shape tracks the reference implementation (McpStartProcessOutput / McpApprovalProposalOutput). See ADR-0033.",
+  "x-honua-reference-shape": true,
+  "type": "object",
+  "additionalProperties": true,
+  "oneOf": [
+    {
+      "required": ["jobId", "processId", "status", "createdAt", "resourceUri", "resultsUri"]
+    },
+    {
+      "required": ["proposalId"]
+    }
+  ],
+  "properties": {
+    "jobId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Durable ExecutionJob operation identifier."
+    },
+    "processId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Catalog process identifier submitted for execution."
+    },
+    "status": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Job status (for example 'Queued' or 'Running') or proposal status (for example 'RequiresApproval')."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "UTC timestamp when the job was created."
+    },
+    "resourceUri": {
+      "type": "string",
+      "pattern": "^honua://",
+      "description": "Job status resource URI (for example 'honua://jobs/{jobId}')."
+    },
+    "resultsUri": {
+      "type": "string",
+      "pattern": "^honua://",
+      "description": "Job results resource URI carrying artifacts and server-stamped provenance (for example 'honua://jobs/{jobId}/results')."
+    },
+    "estimatedTiles": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Server-computed deterministic tile estimate for the admitted AOI."
+    },
+    "estimatedGpuMinutes": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Server-computed deterministic GPU-minute estimate for the admitted job."
+    },
+    "requiresHeavyOperationConfirmation": {
+      "type": ["boolean", "null"],
+      "description": "True when the estimated workload exceeds the automatic confirmation threshold."
+    },
+    "requiresApproval": {
+      "type": "boolean",
+      "description": "True when the server returned an approval/confirmation proposal instead of immediately dispatching execution."
+    },
+    "proposalId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Approval or heavy-operation confirmation proposal identifier."
+    },
+    "proposalUri": {
+      "type": "string",
+      "pattern": "^honua://",
+      "description": "Proposal resource URI (for example 'honua://proposals/{proposalId}')."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Human-readable proposal summary including process identifier and cost estimate."
+    },
+    "approval": {
+      "type": "string",
+      "description": "Instructions for human approval of the proposal."
+    },
+    "nextStep": {
+      "type": "string",
+      "description": "Next polling step once the proposal is resolved."
+    },
+    "policyRef": {
+      "type": ["string", "null"],
+      "description": "Governance policy reference that gated the submission."
+    }
+  }
+}

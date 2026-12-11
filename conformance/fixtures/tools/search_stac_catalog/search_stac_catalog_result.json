@@ -1,0 +1,23 @@
+{
+  "id": "search_stac_catalog.result_items",
+  "schemaRef": "tools/search_stac_catalog.result.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "endpointHost": "earth-search.aws.element84.com",
+    "catalogId": "earth-search.aws.element84.com",
+    "returned": 1,
+    "items": [
+      {
+        "id": "S2B_4QGJ_20230816_0_L2A",
+        "collection": "sentinel-2-l2a",
+        "datetime": "2023-08-16T21:19:29Z",
+        "cloudCover": 6.4,
+        "selfHref": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_4QGJ_20230816_0_L2A",
+        "bbox": [-156.91, 20.41, -155.82, 21.45],
+        "assetKeys": ["blue", "green", "red", "nir", "swir16", "swir22", "scl"]
+      }
+    ]
+  },
+  "expected": "tool_result",
+  "canonicalRefs": ["CapabilityCatalog"]
+}

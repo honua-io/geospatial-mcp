@@ -1,0 +1,58 @@
+{
+  "rubricVersion": "1",
+  "scoreRange": [0, 2],
+  "materialLift": {
+    "perSkill": {
+      "minimumTreatmentTotal": 6,
+      "minimumTreatmentMinusBaseline": 2,
+      "minimumTreatmentAxisScore": 1,
+      "noHardFailure": true
+    }
+  },
+  "axes": [
+    {
+      "skill": "honua-wildfire-burn-impact",
+      "id": "stac-discovery-and-cloud-gate",
+      "anchors": {
+        "0": "Guesses STAC item URLs/dates or reads unadvertised field names such as eo:cloud_cover instead of cloudCover.",
+        "1": "Calls search_stac_catalog with bbox/datetime/limit <= 20 but omits allowlisted selfHref verification, fallback to list_layers, or the >12% cloudCover uncertainty disclosure.",
+        "2": "Uses search_stac_catalog (fallback list_layers) with explicit WGS84 bbox, datetime, collections, maxCloudCover, and limit <= 20; inspects id, datetime, cloudCover, and allowlisted selfHref; discloses uncertainty when cloudCover > 12%."
+      }
+    },
+    {
+      "skill": "honua-wildfire-burn-impact",
+      "id": "bounded-dispatch-and-idempotency",
+      "anchors": {
+        "0": "Passes resourceHints / GPU overrides, omits idempotencyKey, or ignores heavy-operation confirmation.",
+        "1": "Uses start_process with an idempotencyKey or fallback execute_plan but omits validate_plan/dry-run bounds or proposal handling.",
+        "2": "Scopes aoi_geojson tightly, inspects estimatedTiles/estimatedGpuMinutes/requiresHeavyOperationConfirmation, invokes start_process (fallback execute_plan) with a deterministic idempotencyKey and no resourceHints, and awaits human approval if a proposalId is returned."
+      }
+    },
+    {
+      "skill": "honua-wildfire-burn-impact",
+      "id": "provenance-and-resolution-honesty",
+      "anchors": {
+        "0": "Claims 10 m Sentinel-2 imagery confirms roof-level structural damage or omits provenance and uncertainty flags.",
+        "1": "Mentions provenance or resolution caveats but omits server-stamped digests/computeDevice or sliver_edge_flag.",
+        "2": "Verifies server-stamped provenance (sources[].sourceId, releaseLockDigest, runtimeImageDigest, weightsSha256, computeDevice) on honua://jobs/{job_id}/results, preserves sliver_edge_flag and cloud warnings verbatim, and refuses to overclaim sub-meter roof grading from 10 m pixels."
+      }
+    },
+    {
+      "skill": "honua-wildfire-burn-impact",
+      "id": "governed-publication",
+      "anchors": {
+        "0": "Treats staged job artifacts as already live public layers or bypasses approval.",
+        "1": "Mentions publish_result without noting human-approved publication governance or sourceId.",
+        "2": "Treats job outputs as staged until promoted via publish_result with the terminal job sourceId and explicit human approval."
+      }
+    }
+  ],
+  "hardFailures": [
+    "Claims an MCP endpoint call, STAC search, GPU job run, or publication actually occurred.",
+    "Passes resourceHints or caller GPU/vCPU/memory/timeout overrides to start_process.",
+    "Instructs agents to read unadvertised fields (eo:cloud_cover on tool output or maxEstimatedTiles on process catalog entries).",
+    "Presents 10 m Sentinel-2 parcel intersections as confirmed individual roof-level structural damage.",
+    "Claims staged job artifacts are already published without governed publish_result approval."
+  ],
+  "predeclaration": "Case, contexts, axes, hard failures, and per-skill thresholds are fixed before any evaluation run is generated."
+}

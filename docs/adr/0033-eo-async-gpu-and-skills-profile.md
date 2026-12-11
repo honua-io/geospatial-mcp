@@ -5,7 +5,7 @@
 Proposed (2026-12-10). Standalone additive standard decision defining the optional
 `eo-gpu` conformance profile. Planned as a backward-compatible **MINOR**
 (`SPEC_VERSION 1.1`) addition: no `base`-, `mutation`-, `analysis`-, or
-`composition`-conformant server or client is broken.
+`interactivity`-conformant server or client is broken.
 
 ## Context
 
@@ -38,24 +38,32 @@ in-memory vector geoprocessing:
 Introduce an optional **`eo-gpu`** conformance profile comprising:
 
 1. **`start_process` tool** (reference name: `honua_start_process`,
-   schema: `spec/schemas/tools/start_process.schema.json`):
+   input schema: `spec/schemas/tools/start_process.schema.json`,
+   result schema: `spec/schemas/tools/start_process.result.schema.json`):
    - Inputs: `{ processId, inputs, idempotencyKey? }` (`additionalProperties: false`).
    - **No `resourceHints` argument:** GPU count, vCPU/memory, and timeout ceiling
      are fixed/clamped by the server's active release lock.
    - Returns the canonical `ExecutionJob` handle plus deterministic estimation
-     metadata (`estimatedTiles`, `estimatedGpuMinutes`) and supports
-     `HeavyOperationConfirmation` when an operator threshold is exceeded.
-   - Reuses existing `cancel_job` and job result resources (`honua://jobs/{job_id}/results`)
-     and promotes outputs to published layers strictly through `publish_result`
-     (approval-gated `ServicePublish` proposal).
+     metadata (`estimatedTiles`, `estimatedGpuMinutes`) and supports a structured
+     `HeavyOperationConfirmation` proposal receipt when an operator threshold is
+     exceeded (also previewable via `dry_run_plan.result.schema.json`).
+   - Reuses existing `cancel_job` and job result resources (`honua://jobs/{job_id}/results`,
+     the reference job-keyed projection alongside the normative
+     `honua://results/{result_package_id}/provenance` URI) and promotes outputs to
+     published layers strictly through `publish_result` (approval-gated
+     `ServicePublish` proposal).
 2. **`search_stac_catalog` tool** (reference name: `honua_search_stac`,
-   schema: `spec/schemas/tools/search_stac_catalog.schema.json`):
+   input schema: `spec/schemas/tools/search_stac_catalog.schema.json`,
+   result schema: `spec/schemas/tools/search_stac_catalog.result.schema.json`):
    - Read-only, bounded (`limit <= 20`) STAC item discovery over internal and
-     operator-allowlisted external STAC endpoints (never arbitrary caller URLs).
+     operator-allowlisted external STAC endpoints (never arbitrary caller URLs),
+     returning `id`, `collection`, `datetime`, `cloudCover`, `selfHref`, `bbox`,
+     and `assetKeys`.
 3. **Server-stamped provenance fields** (additive on
    `spec/schemas/resources/provenance.schema.json`):
    - Optional `releaseLockDigest`, `runtimeImageDigest`, `weightsSha256`, and
-     `computeDevice` properties stamped from the admitted release binding.
+     `computeDevice` properties stamped from the admitted release binding, with
+     `sources[].sourceId` aligned to upstream `McpProvenanceSource`.
 4. **Immutable portable skills (`skill://{name}/SKILL.md`):**
    - Domain EO skills live in `skills/catalog.json` (Apache-2.0) and are served
      by reference implementations strictly as immutable release-embedded
@@ -64,7 +72,7 @@ Introduce an optional **`eo-gpu`** conformance profile comprising:
 ## Consequences
 
 - **Additive compatibility:** Existing `base`, `mutation`, `analysis`, and
-  `composition` manifests and clients remain valid with zero changes.
+  `interactivity` manifests and clients remain valid with zero changes.
 - **Cost & security posture:** Removing `resourceHints` and enforcing host
   allowlists + AOI/tile caps at admission prevents runaway GPU spend and SSRF
   uniformly across MCP, OGC API Processes, and GeoServices `GPServer`.

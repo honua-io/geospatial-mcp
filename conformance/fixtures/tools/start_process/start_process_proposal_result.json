@@ -1,0 +1,20 @@
+{
+  "id": "start_process.result_heavy_confirmation_proposal",
+  "schemaRef": "tools/start_process.result.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "status": "RequiresApproval",
+    "requiresApproval": true,
+    "proposalId": "prop_eo_wildfire_002",
+    "proposalUri": "honua://proposals/prop_eo_wildfire_002",
+    "summary": "Start async process 'honua.geoai.wildfire_burn_impact' (est. 96 tiles, 28.00 GPU-minutes).",
+    "approval": "One person approves or rejects this proposal in Console Approvals.",
+    "nextStep": "Read honua://proposals/prop_eo_wildfire_002 until status is Succeeded; its executionOperationId is the jobId to poll with honua://jobs/{jobId}.",
+    "policyRef": "policy:gpu-heavy-operation-confirmation",
+    "estimatedTiles": 96,
+    "estimatedGpuMinutes": 28.0,
+    "requiresHeavyOperationConfirmation": true
+  },
+  "expected": "tool_result",
+  "canonicalRefs": ["ExecutionJob"]
+}

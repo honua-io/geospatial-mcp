@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/search_stac_catalog.result.schema.json",
+  "title": "search_stac_catalog result payload",
+  "description": "Response payload for the search_stac_catalog tool (eo-gpu profile, read-only). Reference advertised name: honua_search_stac. Returns bounded (limit <= 20) STAC item summaries from an operator-allowlisted endpoint. x-honua-reference-shape: this shape tracks the reference implementation (McpSearchStacOutput / McpStacItemSummary). See ADR-0033.",
+  "x-honua-reference-shape": true,
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["endpointHost", "returned", "items"],
+  "properties": {
+    "endpointHost": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Allowlisted STAC endpoint host that served the query."
+    },
+    "catalogId": {
+      "type": ["string", "null"],
+      "description": "Optional logical allowlisted catalog identifier resolved by the server."
+    },
+    "returned": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "description": "Number of STAC item summaries returned in items (bounded by the hard limit of 20)."
+    },
+    "items": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Bounded list of matching STAC item summaries.",
+      "items": {
+        "$ref": "#/$defs/stacItemSummary"
+      }
+    }
+  },
+  "$defs": {
+    "stacItemSummary": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "STAC item identifier."
+        },
+        "collection": {
+          "type": ["string", "null"],
+          "description": "STAC collection identifier (for example 'sentinel-2-l2a')."
+        },
+        "datetime": {
+          "type": ["string", "null"],
+          "description": "RFC 3339 acquisition timestamp from STAC properties.datetime."
+        },
+        "cloudCover": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Cloud cover percentage (0..100) projected from STAC properties['eo:cloud_cover']."
+        },
+        "selfHref": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "Allowlisted HTTPS STAC item self link validated against the server's STAC host allowlist."
+        },
+        "bbox": {
+          "type": ["array", "null"],
+          "minItems": 4,
+          "maxItems": 6,
+          "items": { "type": "number" },
+          "description": "Optional WGS84 bounding box [minLon, minLat, maxLon, maxLat] (or 3D 6-element bbox) of the STAC item."
+        },
+        "assetKeys": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Asset keys advertised on the STAC item (for example ['red', 'nir', 'swir22', 'scl'])."
+        }
+      }
+    }
+  }
+}

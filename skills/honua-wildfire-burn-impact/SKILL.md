@@ -13,30 +13,39 @@ honest resolution caveats, and human-approved publication.
 
 1. Discover candidate scenes using `search_stac_catalog` (or `list_layers` when
    local rasters are already registered) with an explicit WGS84 `bbox`,
-   `datetime` interval, `collections: ["sentinel-2-l2a"]`, and `limit <= 20`.
-2. Inspect returned `id`, `datetime`, `eo:cloud_cover`, and allowlisted self
-   URLs before selecting the pre-event and post-event pair.
-3. Prefer cloud-free acquisitions (`eo:cloud_cover < 15%`) from the same sensor
-   and processing baseline. If cloud cover exceeds 12% over the AOI, disclose
-   the uncertainty warning upfront rather than hiding obscured areas.
+   `datetime` interval, `collections: ["sentinel-2-l2a"]`, optional
+   `maxCloudCover` (0..100) and allowlisted `catalogId`, and `limit <= 20`.
+2. Inspect returned `id`, `collection`, `datetime`, `cloudCover`, `bbox`,
+   `assetKeys`, and allowlisted `selfHref` URLs before selecting the pre-event
+   and post-event pair.
+3. Prefer cloud-free acquisitions (`cloudCover < 15`) from the same sensor and
+   processing baseline. If `cloudCover` exceeds 12% over the AOI, disclose the
+   uncertainty warning upfront rather than hiding obscured areas.
 
 ## 2. Bound the area of interest and estimate compute
 
-1. Keep `aoi_geojson` tightly scoped to the incident footprint and within the
-   pack's declared `maxAoiAreaKm2` and `maxEstimatedTiles` limits.
-2. Call `validate_plan` before dispatching a multi-step workflow via
-   `execute_plan`, or invoke `start_process` (fallback: `execute_plan`) with a
-   deterministic `idempotencyKey` (for example
+1. Keep `aoi_geojson` tightly scoped to the incident footprint so the job stays
+   within server-enforced AOI and tile admission bounds.
+2. Call `validate_plan` (and dry-run preview when advertised) before dispatching
+   a multi-step workflow via `execute_plan`, or invoke `start_process`
+   (fallback: `execute_plan`) with a deterministic `idempotencyKey` (for example
    `wildfire:<preId>:<postId>:<aoiHash>`) so retries reuse an existing GPU run
    instead of re-billing compute.
-3. Never attempt to override GPU count, vCPU, memory, or timeout ceiling; compute
-   sizing is governed strictly by the active release lock.
+3. Inspect server-computed `estimatedTiles`, `estimatedGpuMinutes`, and
+   `requiresHeavyOperationConfirmation` from dry-run / `start_process` output.
+   When a heavy-operation confirmation proposal (`proposalId` / `proposalUri`)
+   is returned, wait for human approval rather than retrying blindly.
+4. Never pass `resourceHints` or attempt to override GPU count, vCPU, memory,
+   or timeout ceiling; compute sizing is governed strictly by the active
+   release lock.
 
 ## 3. Interpret outputs and resolution limits honestly
 
 1. Inspect completed artifacts and server-stamped provenance
-   (`releaseLockDigest`, `runtimeImageDigest`, `weightsSha256`,
-   `computeDevice`) on the job results resource.
+   (`sources[].sourceId`, `releaseLockDigest`, `runtimeImageDigest`,
+   `weightsSha256`, `computeDevice`) on the job results resource
+   (`honua://jobs/{job_id}/results`, or `honua://results/{result_package_id}/provenance`
+   where served).
 2. Preserve `sliver_edge_flag` and cloud uncertainty fields verbatim when
    summarizing parcel or building impacts.
 3. Remember that 10 m Sentinel-2 pixels detect parcel- and neighborhood-scale
@@ -53,8 +62,10 @@ honest resolution caveats, and human-approved publication.
 
 ## Anti-patterns
 
-- **Guessing STAC item URLs or dates** instead of verifying real metadata with
-  `search_stac_catalog`.
+- **Guessing STAC item URLs or dates** instead of verifying real metadata
+  (`id`, `datetime`, `cloudCover`, `selfHref`) with `search_stac_catalog`.
+- **Passing `resourceHints`** or attempting to override release-governed GPU
+  compute sizing on `start_process`.
 - **Submitting unkeyed retries** without an `idempotencyKey`, risking duplicate
   GPU runs and wasted spend.
 - **Overclaiming spatial precision** by presenting 10 m Sentinel-2 parcel

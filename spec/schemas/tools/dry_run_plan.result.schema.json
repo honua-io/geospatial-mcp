@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/dry_run_plan.result.schema.json",
+  "title": "dry_run_plan result payload",
+  "description": "Response payload for the reference honua_dry_run_plan preview tool (which shares the validate_plan partial-plan input schema). Surfaces deterministic runtime selection, artifact estimates, tile and GPU-minute bounds, and heavy-operation confirmation requirements before execution. x-honua-reference-shape: this shape tracks the reference implementation (McpDryRunOutput). See ADR-0033.",
+  "x-honua-reference-shape": true,
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "estimatedDurationSeconds",
+    "durationEstimateAvailable",
+    "estimatedArtifacts",
+    "sideEffects"
+  ],
+  "properties": {
+    "estimatedDurationSeconds": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Estimated duration in seconds (when durationEstimateAvailable is false, treat as a placeholder rather than a runtime prediction)."
+    },
+    "durationEstimateAvailable": {
+      "type": "boolean",
+      "description": "False means estimatedDurationSeconds is a placeholder, not a runtime prediction."
+    },
+    "estimatedArtifacts": {
+      "type": "array",
+      "description": "Canonical ArtifactKind values expected on completion.",
+      "items": {
+        "type": "string",
+        "enum": ["Scalar", "FeatureLayer", "Table", "Raster", "File", "Report", "Map", "AppBundle"]
+      }
+    },
+    "sideEffects": {
+      "type": "array",
+      "description": "Declared side-effect descriptors for the plan.",
+      "items": { "type": "string" }
+    },
+    "estimatedTiles": {
+      "type": ["integer", "null"],
+      "minimum": 0,
+      "description": "Server-computed deterministic tile estimate when the plan invokes a tiled EO/GPU or raster process."
+    },
+    "estimatedGpuMinutes": {
+      "type": ["number", "null"],
+      "minimum": 0,
+      "description": "Server-computed deterministic GPU-minute estimate when the plan routes to a GPU runtime."
+    },
+    "requiresHeavyOperationConfirmation": {
+      "type": ["boolean", "null"],
+      "description": "True when the estimated workload exceeds the automatic confirmation threshold and requires explicit human approval/confirmation."
+    },
+    "selectedRuntime": {
+      "type": ["string", "null"],
+      "description": "Resolved execution runtime profile (for example 'managed', 'native', or 'gpu-nvidia')."
+    },
+    "routingReason": {
+      "type": ["string", "null"],
+      "description": "Server-determined explanation for the selected runtime profile."
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "repository": "honua-io/honua-release",
-  "sourceSha": "b473464603b6e200632d131d673409a5cec9d5d9",
+  "sourceSha": "703f0ba4361ddf044ff4c8d8692a05bef0ed0c97",
   "sha256": {
     "certification/installed-clients/mcp_ops_events_validation.mjs": "a2043b1759cdb33748143653436a8189915358f8bd747336b78503e6510cc5f1",
     "certification/installed-clients/mcp_ops_events_validation.py": "4a7a776b08a16a682cdce827458f35deaa9be9b06991385511f13e3ca7ca984c",
@@ -14,14 +14,14 @@
     "certification/installed-clients/mcp_plan_validation.py": "facc6fbda42cad2997aeedb4e6d30dd6ef2a99ea6fd3cdbf2b2ef6a149d0c36c",
     "certification/installed-clients/mcp_style_validation.py": "a03e292b563e626e1ba2756fc4b1a0ce90af1ad5a619e079fe61fae58d17d59a",
     "certification/installed-clients/mcp_ingest_publish_validation.py": "0f093a2f4fce0decffd747a466620b1a82ab3ab5b954f704a63971bda5e621da",
-    "certification/installed-clients/mcp_map_package_validation.py": "b15d3f3c4e33493402ce3c1e563f187623e3fc6b2e1bdd9e20d1621b7d2d65b7",
+    "certification/installed-clients/mcp_map_package_validation.py": "219c15fc192adbda3ed47d99569f27f0f4a0c5ef57f7d44b2d3789a7fb60f3e7",
     "certification/installed-clients/mcp_render_validation.py": "97dfb1684f569e15d94998fb7179d86cdb238b8a35241510c02fda07c24b52a0",
     "certification/installed-clients/render_png.py": "d22bcca5698280cd11c5cdf29be57b8a21cd24e6ebbb706e71d4326d63d7b269",
     "certification/installed-clients/mcp_style_state.py": "8f4a8fa121542f1f3e06c4527b2dd8c005064bb0440eeccb8759aa0fed766ad4",
     "certification/installed-clients/mcp_ingest_publish_state.py": "667116c7c22c56bb1749814b0f467caaa5aead7cb2d3c27b21b193057ae1005e",
     "certification/installed-clients/fixture.v1.json": "cbdefc21e20315e46648339f1ec35cc1fa13565d7ff0dce7324317f225d6e6ff",
     "certification/installed-clients/mcp_candidate_wire.mjs": "5023ca42aae2eed7b16fb87df108f2ff1496f8225a3920d07d1b01879d1bae70",
-    "certification/installed-clients/mcp_fixed_client_launcher.mjs": "26a363ae3b533e17a2071a47a7695569ee63ddb572818140f7116c1dfc3e05b3",
+    "certification/installed-clients/mcp_fixed_client_launcher.mjs": "889405bfc29f65cff6c71bc55ecaf2085efdc382a1ee73697dad96747e8c4b87",
     "certification/installed-clients/mcp_fixed_sdk_runner.mjs": "646922d16e98aa0c4fa4f8787632ed0deffa71c01b1d6d24ffb8ddeed512a901",
     "certification/installed-clients/mcp_fixed_client_manifest.v1.json": "0dd50d4ab24c92efb9a127b40623092915c25985bd5afea5e821e8e46808195e"
   }

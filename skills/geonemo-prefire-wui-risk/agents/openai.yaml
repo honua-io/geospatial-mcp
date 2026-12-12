@@ -1,0 +1,4 @@
+interface:
+  display_name: "GeoNeMo Pre-Fire WUI Risk"
+  short_description: "Screen WUI communities for pre-fire loss risk with leak-free inputs"
+  default_prompt: "Use search_stac_catalog, the dry-run preview, and start_process to rank WUI clusters for mitigation with strict pre-ignition cutoffs, framed as community triage rather than parcel underwriting."

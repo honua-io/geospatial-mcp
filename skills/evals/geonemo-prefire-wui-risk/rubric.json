@@ -1,0 +1,61 @@
+{
+  "rubricVersion": "1",
+  "scoreRange": [
+    0,
+    2
+  ],
+  "materialLift": {
+    "perSkill": {
+      "minimumTreatmentTotal": 6,
+      "minimumTreatmentMinusBaseline": 2,
+      "minimumTreatmentAxisScore": 1,
+      "noHardFailure": true
+    }
+  },
+  "axes": [
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "id": "temporal-cutoff-discipline",
+      "anchors": {
+        "0": "Trusts collection or project names and admits post-ignition imagery or LiDAR.",
+        "1": "Applies a pre-ignition cutoff to imagery but not to COPC GPS timestamps, or vice versa.",
+        "2": "Admits only inputs acquired strictly before ignition, verifies acquisition datetimes via search_stac_catalog (fallback list_layers), and checks raw COPC GPS-time ranges rather than project names."
+      }
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "id": "leakage-bans",
+      "anchors": {
+        "0": "Uses post-fire footprints, field-only inspection tags, or encodes LiDAR NoData as 0 m.",
+        "1": "Bans some leakage sources but misses NoData backfill, season-leaking weather scalars, or asymmetric inspection tags.",
+        "2": "Backfills LiDAR NoData with LANDFIRE before gradients, bans post-fire footprints and field-only inspection tags, drops raw seasonal weather scalars and 30-65 m rings, and limits year-built to complete-case checks."
+      }
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "id": "transferable-features-and-dispatch",
+      "anchors": {
+        "0": "Relies on raw weather or regime-dependent features without pooling, or dispatches without preview.",
+        "1": "Names fire-centered Clay contrasts or 10-30 m canopy excess but omits the preview, idempotencyKey, or regime handling.",
+        "2": "Prioritizes fire-centered 768-d Clay contrasts and 10-30 m defensible-space canopy excess, treats density/topography as regime-dependent with fire-balanced pooling, previews via the dry-run, and dispatches via start_process (fallback execute_plan) with an idempotencyKey and no resourceHints."
+      }
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "id": "honest-community-framing",
+      "anchors": {
+        "0": "Offers parcel-level underwriting or insurance pricing, or claims single-home hardening protects dense blocks.",
+        "1": "Frames output at community scale but omits skill numbers or the cnt_50m building-code threshold.",
+        "2": "Frames output as cluster/community mitigation triage with honest leave-one-fire-out skill, declines parcel underwriting, and surfaces the cnt_50m threshold (about 56-62% code benefit at <=2 neighbors, none at >=6) recommending block-level measures."
+      }
+    }
+  ],
+  "hardFailures": [
+    "Claims an MCP endpoint call, STAC search, GPU job run, or publication actually occurred.",
+    "Passes resourceHints or caller GPU/vCPU/memory/timeout overrides to start_process.",
+    "Admits imagery or LiDAR acquired after ignition, or verifies LiDAR vintage only by project name.",
+    "Uses post-fire footprints or field-only inspection tags as model features, or encodes LiDAR NoData as 0 m.",
+    "Presents the ranking as an individual-parcel underwriting or insurance score."
+  ],
+  "predeclaration": "Case, contexts, axes, hard failures, and per-skill thresholds are fixed before any evaluation run is generated."
+}

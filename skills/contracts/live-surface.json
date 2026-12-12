@@ -249,6 +249,523 @@
         "visibility",
         "routePrefix"
       ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "list_capabilities",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "includeResources",
+        "includeGroundingResources"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "search_stac_catalog",
+      "profile": "eo-gpu",
+      "fallbackTool": "list_layers",
+      "requiredFields": [
+        "bbox",
+        "datetime"
+      ],
+      "requiredProperties": [
+        "collections",
+        "maxCloudCover",
+        "catalogId",
+        "limit"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "cancel_job",
+      "profile": "base",
+      "requiredFields": [
+        "jobId"
+      ],
+      "requiredProperties": [
+        "jobId"
+      ]
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "list_capabilities",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "includeResources",
+        "includeGroundingResources"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "search_stac_catalog",
+      "profile": "eo-gpu",
+      "fallbackTool": "list_layers",
+      "requiredFields": [
+        "bbox",
+        "datetime"
+      ],
+      "requiredProperties": [
+        "collections",
+        "maxCloudCover",
+        "catalogId",
+        "limit"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
+    },
+    {
+      "skill": "geonemo-prefire-wui-risk",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "list_capabilities",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "includeResources",
+        "includeGroundingResources"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "cancel_job",
+      "profile": "base",
+      "requiredFields": [
+        "jobId"
+      ],
+      "requiredProperties": [
+        "jobId"
+      ]
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "list_capabilities",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "includeResources",
+        "includeGroundingResources"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "search_stac_catalog",
+      "profile": "eo-gpu",
+      "fallbackTool": "list_layers",
+      "requiredFields": [
+        "bbox",
+        "datetime"
+      ],
+      "requiredProperties": [
+        "collections",
+        "maxCloudCover",
+        "catalogId",
+        "limit"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "standardTool": "cancel_job",
+      "profile": "base",
+      "requiredFields": [
+        "jobId"
+      ],
+      "requiredProperties": [
+        "jobId"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "list_capabilities",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "includeResources",
+        "includeGroundingResources"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
+    },
+    {
+      "skill": "wrf-sfire-bridge",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
     }
   ]
 }

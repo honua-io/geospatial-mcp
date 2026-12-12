@@ -1,0 +1,4 @@
+interface:
+  display_name: "WRF-SFIRE Bridge"
+  short_description: "Turn WRF-SFIRE output into honest isochrones and deduplicated exposure"
+  default_prompt: "Use validate_plan, execute_plan, and query_features to trim the WRF-SFIRE fire-mesh stagger, extract TIGN_G isochrones, and compute deduplicated structure and corridor exposure."

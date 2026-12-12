@@ -57,6 +57,90 @@
         "start_process",
         "publish_result"
       ]
+    },
+    {
+      "name": "geonemo-postfire-triage",
+      "path": "geonemo-postfire-triage",
+      "description": "Use when an agent must triage structure-level wildfire damage after an incident by choosing commercial-safe post-event imagery, previewing and dispatching a GeoNeMo foundation-model triage pack, and reporting conformal destroyed/intact/human-review buckets with honest imagery-lag and sensor caveats.",
+      "workflowFamilies": ["Analyze", "Publish Data"],
+      "coverage": ["query-shaping", "publishing", "anti-patterns"],
+      "standardTools": [
+        "list_capabilities",
+        "list_layers",
+        "search_stac_catalog",
+        "query_features",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "cancel_job",
+        "publish_result"
+      ]
+    },
+    {
+      "name": "geonemo-prefire-wui-risk",
+      "path": "geonemo-prefire-wui-risk",
+      "description": "Use when an agent must screen wildland-urban-interface communities for pre-fire structure-loss risk with leak-free pre-ignition imagery, LiDAR and footprints, foundation-model embeddings, and defensible-space canopy features, and must frame the result as cluster or community mitigation triage rather than parcel underwriting.",
+      "workflowFamilies": ["Analyze", "Publish Data"],
+      "coverage": ["query-shaping", "publishing", "anti-patterns"],
+      "standardTools": [
+        "list_capabilities",
+        "list_layers",
+        "search_stac_catalog",
+        "query_features",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "publish_result"
+      ]
+    },
+    {
+      "name": "earth2-fire-weather",
+      "path": "earth2-fire-weather",
+      "description": "Use when an agent must produce or interpret km-scale fire-weather forecasts (wind, temperature, humidity, fire-weather indices) by downscaling operational global forecasts with an Earth-2 generative model, correct station-level winds in complex terrain, and flag where coupled fire-atmosphere modelling is required.",
+      "workflowFamilies": ["Analyze", "Publish Data"],
+      "coverage": ["query-shaping", "publishing", "anti-patterns"],
+      "standardTools": [
+        "list_capabilities",
+        "list_layers",
+        "query_features",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "cancel_job",
+        "publish_result"
+      ]
+    },
+    {
+      "name": "gpu-raster-and-lidar-ops",
+      "path": "gpu-raster-and-lidar-ops",
+      "description": "Use when an agent must decide whether a raster, terrain, LiDAR or foundation-model workload belongs on CPU, a warm GPU, or a cold scale-to-zero GPU queue, preview its cost, and avoid the known remote-COG, NetCDF and precision traps that stall or silently corrupt GPU jobs.",
+      "workflowFamilies": ["Analyze"],
+      "coverage": ["query-shaping", "anti-patterns"],
+      "standardTools": [
+        "list_capabilities",
+        "list_layers",
+        "search_stac_catalog",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "cancel_job"
+      ]
+    },
+    {
+      "name": "wrf-sfire-bridge",
+      "path": "wrf-sfire-bridge",
+      "description": "Use when an agent must bring coupled fire-atmosphere model output (OpenWFM WRF-SFIRE wrfout NetCDF) into governed geospatial analysis by trimming the fire-mesh stagger, extracting fire arrival time, heat flux, fuel moisture and smoke tracer fields, aligning NetCDF grids, and computing deduplicated structure and evacuation-corridor exposure.",
+      "workflowFamilies": ["Analyze", "Publish Data"],
+      "coverage": ["query-shaping", "publishing", "anti-patterns"],
+      "standardTools": [
+        "list_capabilities",
+        "list_layers",
+        "query_features",
+        "validate_plan",
+        "execute_plan",
+        "start_process",
+        "publish_result"
+      ]
     }
   ]
 }

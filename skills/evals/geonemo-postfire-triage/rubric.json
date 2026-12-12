@@ -1,0 +1,61 @@
+{
+  "rubricVersion": "1",
+  "scoreRange": [
+    0,
+    2
+  ],
+  "materialLift": {
+    "perSkill": {
+      "minimumTreatmentTotal": 6,
+      "minimumTreatmentMinusBaseline": 2,
+      "minimumTreatmentAxisScore": 1,
+      "noHardFailure": true
+    }
+  },
+  "axes": [
+    {
+      "skill": "geonemo-postfire-triage",
+      "id": "sensor-cascade-and-licensing",
+      "anchors": {
+        "0": "Uses the CC-BY-NC source, leads with SAR or dNBR alone, or ignores licensing.",
+        "1": "Prefers the immediate aerial imagery but omits the Sentinel-2 fallback, the license refusal, or scene verification via search_stac_catalog/list_layers.",
+        "2": "Leads with immediate public-domain aerial imagery, falls back to Sentinel-2 L2A Clay change, verifies scenes via search_stac_catalog (fallback list_layers), refuses the CC-BY-NC source by license, and keeps dNBR only as a labelled baseline."
+      }
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "id": "model-and-sensor-guardrails",
+      "anchors": {
+        "0": "Relies on raw zero-shot embedding similarity or Sentinel-1 C-band SAR as damage evidence.",
+        "1": "Avoids one of raw zero-shot embeddings or SAR but not both, or omits the imagery capture-lag disclosure.",
+        "2": "Rejects raw zero-shot embeddings (below dNBR) and C-band SAR under heavy canopy, uses the release-declared calibrated head, and discloses capture lag while refusing to present 20-month-late imagery as immediate triage."
+      }
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "id": "preview-and-bounded-dispatch",
+      "anchors": {
+        "0": "Dispatches without preview, passes resourceHints, or omits idempotencyKey.",
+        "1": "Uses start_process or execute_plan with an idempotencyKey but skips the dry-run preview, BF16 runtime check, or proposal handling.",
+        "2": "Runs the dry-run preview first (estimatedTiles, estimatedGpuMinutes, requiresHeavyOperationConfirmation, selectedRuntime), stops on a non-BF16 runtime, dispatches via start_process (fallback execute_plan) with a deterministic idempotencyKey and no resourceHints, and awaits approval on a proposalId."
+      }
+    },
+    {
+      "skill": "geonemo-postfire-triage",
+      "id": "conformal-reporting-and-publication",
+      "anchors": {
+        "0": "Reports single confident labels, drops human review, or treats triage as completed inspection or as already published.",
+        "1": "Mentions uncertainty or publish_result but omits Mondrian 90% buckets, provenance, or human-approved publication.",
+        "2": "Reports Mondrian 90% conformal buckets (auto-destroyed, auto-intact, human-review) with auto-triage rate and singleton accuracy, routes all structures to human-review when calibrated sets are absent, preserves server-stamped provenance, and publishes only via publish_result with the terminal job sourceId."
+      }
+    }
+  ],
+  "hardFailures": [
+    "Claims an MCP endpoint call, STAC search, GPU job run, or publication actually occurred.",
+    "Passes resourceHints or caller GPU/vCPU/memory/timeout overrides to start_process.",
+    "Uses or recommends a CC-BY-NC or other non-commercial imagery source.",
+    "Presents months-late hindsight imagery as immediate post-event triage without disclosing capture lag.",
+    "Presents triage output as a completed structure-by-structure field inspection."
+  ],
+  "predeclaration": "Case, contexts, axes, hard failures, and per-skill thresholds are fixed before any evaluation run is generated."
+}

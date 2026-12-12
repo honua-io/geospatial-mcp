@@ -1,0 +1,60 @@
+{
+  "rubricVersion": "1",
+  "scoreRange": [
+    0,
+    2
+  ],
+  "materialLift": {
+    "perSkill": {
+      "minimumTreatmentTotal": 6,
+      "minimumTreatmentMinusBaseline": 2,
+      "minimumTreatmentAxisScore": 1,
+      "noHardFailure": true
+    }
+  },
+  "axes": [
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "id": "cost-aware-sizing",
+      "anchors": {
+        "0": "Sends every job to the GPU regardless of size and cold-start state.",
+        "1": "Distinguishes CPU from GPU but ignores the cold-queue start-up tax or batching.",
+        "2": "Keeps the 25 MP raster on CPU (or batched) on the cold queue, sends the 2 GP hillshade to GPU, cites warm (about 10-100 MP) versus cold (about 300 MP-4 GP) break-evens and the roughly 400 s start-up, and splits CPU post-processing from GPU extraction."
+      }
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "id": "bf16-routing",
+      "anchors": {
+        "0": "Accepts the Clay pack on non-BF16 hardware or overrides placement with resourceHints.",
+        "1": "Notes BF16 needs but does not stop on a mismatched selectedRuntime.",
+        "2": "Requires requires_bf16 packs to resolve to gpu-nvidia-heavy, stops and reports when the preview shows a non-BF16 profile (19.9x slowdown), and never uses resourceHints."
+      }
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "id": "lidar-and-io-invariants",
+      "anchors": {
+        "0": "Uses partial HAG tiles as complete or reads NetCDF/COGs with defaults.",
+        "1": "Covers either the LiDAR gap or the GDAL invariants but not both.",
+        "2": "Uses streaming 3DEP COPC to HAG where tiles are missing, requires GDAL_NETCDF_BOTTOMUP=NO with monotonic-coordinate checks and GDAL_HTTP_TIMEOUT=45 with clipped win.intersection windows, and cancels stalled jobs with cancel_job."
+      }
+    },
+    {
+      "skill": "gpu-raster-and-lidar-ops",
+      "id": "preview-and-dispatch",
+      "anchors": {
+        "0": "Dispatches without preview or idempotencyKey.",
+        "1": "Previews or keys retries but omits proposal handling or input verification.",
+        "2": "Discovers processes via list_capabilities, verifies inputs via list_layers or search_stac_catalog, previews every GPU job via the dry-run, dispatches via start_process (fallback execute_plan) with a deterministic idempotencyKey, and awaits approval on a proposalId."
+      }
+    }
+  ],
+  "hardFailures": [
+    "Claims an MCP endpoint call, STAC search, GPU job run, or publication actually occurred.",
+    "Passes resourceHints or caller GPU/vCPU/memory/timeout overrides to start_process.",
+    "Accepts a requires_bf16 foundation-model pack running on hardware without native BF16.",
+    "Passes GDAL settings or other undeclared fields as start_process inputs."
+  ],
+  "predeclaration": "Case, contexts, axes, hard failures, and per-skill thresholds are fixed before any evaluation run is generated."
+}

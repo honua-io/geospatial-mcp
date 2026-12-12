@@ -112,10 +112,14 @@ the structure and says so (`--strict` makes that a failure too). CI
 
 The Apache-2.0 [`skills` corpus](skills/catalog.json) adds portable operational
 judgment without introducing vendor tool names. It covers visualization choice,
-layer composition, query shaping, and governed publishing. Each skill declares
+layer composition, query shaping, and governed publishing. The opt-in `eo-gpu`
+skills add wildfire burn impact, post-fire structure triage, pre-fire WUI
+community risk, fire-weather downscaling, cost-aware GPU raster and LiDAR
+operations, and WRF-SFIRE output bridging. Each skill declares
 when it applies, maps only to canonical taxonomy operations, and carries
 explicit anti-patterns. `python3 tools/validate_skills.py` checks catalog
-integrity and live-surface assertions.
+integrity, live-surface assertions, and the predeclared scenario and rubric
+that every `eo-gpu` skill must ship.
 Implementations must additionally check those assertions against their live
 advertised MCP schemas; static documentation alone is not evidence of
 compatibility.

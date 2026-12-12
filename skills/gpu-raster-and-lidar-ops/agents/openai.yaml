@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPU Raster and LiDAR Ops"
+  short_description: "Route raster, LiDAR, and foundation-model work to the cheapest correct runtime"
+  default_prompt: "Use the dry-run preview, start_process, and cancel_job to size raster and LiDAR work, require native-BF16 routing for foundation-model packs, and catch remote-COG and NetCDF traps."

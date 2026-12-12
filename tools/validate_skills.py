@@ -13,6 +13,9 @@ REQUIRED_COVERAGE = {
 }
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
+PER_SKILL_LIFT = {"minimumTreatmentTotal": 6, "minimumTreatmentMinusBaseline": 2, "minimumTreatmentAxisScore": 1, "noHardFailure": True}
+EVAL_PROFILE = "eo-gpu"
+RUBRIC_ANCHORS = {"0", "1", "2"}
 
 
 def load_json(path: Path, errors: list[str]) -> object | None:
@@ -105,6 +108,72 @@ def frontmatter(path: Path, errors: list[str]) -> dict[str, str]:
     return values
 
 
+def predeclared_scenario_errors(skill: str, eval_root: Path, scenario: dict) -> list[str]:
+    """Check that a predeclared skill scenario claims no execution and holds no run output."""
+    prefix = f"skills/evals/{skill}/scenario.json"
+    errors: list[str] = []
+    if scenario.get("skill") != skill or not scenario.get("id"):
+        errors.append(f"{prefix}: must name skill {skill} and carry an id")
+    if scenario.get("status") != "predeclared":
+        errors.append(f"{prefix}: status must be predeclared")
+    cases = scenario.get("cases")
+    if not isinstance(cases, list) or not cases or any(not isinstance(case, dict) or not case.get("id") or not case.get("request") for case in cases):
+        errors.append(f"{prefix}: requires non-empty cases with id and request")
+    comparison = scenario.get("comparison", {})
+    treatment = comparison.get("treatmentContext", []) if isinstance(comparison, dict) else []
+    if f"{skill} SKILL.md at pinned revision" not in treatment or comparison.get("rubricHiddenFromBothArms") is not True:
+        errors.append(f"{prefix}: treatment must pin the skill and hide the rubric from both arms")
+    claims = scenario.get("claims")
+    if not isinstance(claims, dict) or not claims or any(value is not False for value in claims.values()):
+        errors.append(f"{prefix}: predeclared claims must all be false")
+    for relative in scenario.get("expectedArtifactsOnCompletion", []):
+        if (eval_root / str(relative)).exists():
+            errors.append(f"{prefix}: predeclared evaluation must not contain output artifact {relative}")
+    return errors
+
+
+def predeclared_rubric_errors(skill: str, rubric: dict) -> list[str]:
+    """Check that a predeclared skill rubric fixes axes, hard failures, and the shared lift gate."""
+    prefix = f"skills/evals/{skill}/rubric.json"
+    errors: list[str] = []
+    if rubric.get("scoreRange") != [0, 2]:
+        errors.append(f"{prefix}: scoreRange must be exactly [0, 2]")
+    if rubric.get("materialLift", {}).get("perSkill") != PER_SKILL_LIFT:
+        errors.append(f"{prefix}: per-skill lift threshold drifted")
+    axes = rubric.get("axes")
+    if not isinstance(axes, list) or not axes:
+        return errors + [f"{prefix}: requires rubric axes"]
+    axis_ids = [axis.get("id") for axis in axes if isinstance(axis, dict)]
+    if len(axis_ids) != len(axes) or len(set(axis_ids)) != len(axes):
+        errors.append(f"{prefix}: axis ids must be unique")
+    for axis in axes:
+        if not isinstance(axis, dict) or axis.get("skill") != skill or set(axis.get("anchors", {})) != RUBRIC_ANCHORS:
+            errors.append(f"{prefix}: every axis must belong to {skill} with explicit 0/1/2 anchors")
+    failures = rubric.get("hardFailures")
+    if not isinstance(failures, list) or not failures or any(not isinstance(value, str) or not value for value in failures):
+        errors.append(f"{prefix}: requires non-empty hardFailures")
+    if not rubric.get("predeclaration"):
+        errors.append(f"{prefix}: requires a predeclaration statement")
+    return errors
+
+
+def validate_predeclared_skill_evals(skills_root: Path, required: set[str]) -> list[str]:
+    """Validate skills/evals/<skill>/ predeclared evaluations; skills in required must ship one."""
+    errors: list[str] = []
+    for skill in sorted(required):
+        eval_root = skills_root / "evals" / skill
+        if not (eval_root / "scenario.json").is_file() or not (eval_root / "rubric.json").is_file():
+            errors.append(f"skills/evals/{skill}: {EVAL_PROFILE} skill requires a predeclared scenario.json and rubric.json")
+            continue
+        scenario = load_json(eval_root / "scenario.json", errors)
+        rubric = load_json(eval_root / "rubric.json", errors)
+        if isinstance(scenario, dict):
+            errors.extend(predeclared_scenario_errors(skill, eval_root, scenario))
+        if isinstance(rubric, dict):
+            errors.extend(predeclared_rubric_errors(skill, rubric))
+    return errors
+
+
 def validate(root: Path) -> list[str]:
     errors: list[str] = []
     skills_root = root / "skills"
@@ -166,6 +235,14 @@ def validate(root: Path) -> list[str]:
         metadata = frontmatter(skill_file, errors)
         if metadata.get("name") != name:
             errors.append(f"{skill_file}: frontmatter name must be {name}")
+
+    profiled_tools = {
+        tool.get("standardName") for tool in index.get("tools", [])
+        if isinstance(tool, dict) and tool.get("profile") == EVAL_PROFILE
+    }
+    errors.extend(validate_predeclared_skill_evals(
+        skills_root, {name for name, tools in declared_tools.items() if tools & profiled_tools}
+    ))
 
     missing_coverage = REQUIRED_COVERAGE - all_coverage
     if missing_coverage:

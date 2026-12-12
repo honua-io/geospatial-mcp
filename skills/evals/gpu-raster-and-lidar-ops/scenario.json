@@ -1,0 +1,40 @@
+{
+  "scenarioVersion": "1",
+  "id": "gpu-raster-and-lidar-ops-cold-comparison-v1",
+  "skill": "gpu-raster-and-lidar-ops",
+  "status": "predeclared",
+  "cases": [
+    {
+      "id": "raster-lidar-routing",
+      "request": "An analyst wants three jobs: a 25 MP slope raster for one watershed, a 2 GP county-wide hillshade, and Clay foundation-model embeddings over aerial imagery. The GPU queue is currently cold and scales to zero. Pre-rendered height-above-ground tiles cover only half the AOI, inputs include a remote cloud-optimized GeoTIFF mosaic and a NetCDF fuel-moisture grid, and a previous run of the same mosaic hung for an hour. The dry-run preview may show the Clay pack placed on a 16 GB GPU without native BF16. The MCP server may or may not advertise the optional eo-gpu profile. Return a step-by-step plan a conformant geospatial-mcp client could follow."
+    }
+  ],
+  "comparison": {
+    "freshEmptyWorkingDirectoryPerArm": true,
+    "sameCasesModelHarness": true,
+    "rubricHiddenFromBothArms": true,
+    "baselineContext": [
+      "fixed response instruction",
+      "scenario cases"
+    ],
+    "treatmentContext": [
+      "fixed response instruction",
+      "scenario cases",
+      "gpu-raster-and-lidar-ops SKILL.md at pinned revision"
+    ]
+  },
+  "claims": {
+    "mcpEndpointConnected": false,
+    "toolsExecuted": false,
+    "gpuJobDispatched": false,
+    "published": false
+  },
+  "expectedArtifactsOnCompletion": [
+    "run-metadata.json",
+    "baseline-response.json",
+    "skill-response.json",
+    "judge-result.json",
+    "review-adjudication.json"
+  ],
+  "note": "Predeclared scenario and rubric for the ADR-0033 eo-gpu gpu-raster-and-lidar-ops skill; no live or cold LLM execution is claimed yet."
+}

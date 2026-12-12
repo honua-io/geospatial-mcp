@@ -1,0 +1,4 @@
+interface:
+  display_name: "GeoNeMo Post-Fire Triage"
+  short_description: "Triage structure damage with commercial-safe imagery and conformal review buckets"
+  default_prompt: "Use search_stac_catalog, the dry-run preview, start_process, and publish_result to triage post-fire structure damage with the immediate-aerial then Sentinel-2 cascade and Mondrian 90% conformal buckets."

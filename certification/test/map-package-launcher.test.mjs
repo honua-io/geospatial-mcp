@@ -55,7 +55,7 @@ for (const [runner, invoke] of [["sdk", invokeClient("sdk")], ["inspector", invo
         } else {
           const session = incoming.headers["mcp-session-id"];
           assert.equal(sessions.has(session), true);
-          if (message.method === "tools/list") result = { tools: [{ name: "honua_create_map_package",
+          if (message.method === "tools/list") result = { tools: [{ name: "honua_create_map",
             inputSchema: { type: "object", additionalProperties: true } }] };
           else if (message.method === "tools/call") {
             assert.deepEqual(message.params.arguments, authored, "all five nested JSON arguments must reach the actual peer unchanged");
@@ -79,12 +79,12 @@ for (const [runner, invoke] of [["sdk", invokeClient("sdk")], ["inspector", invo
     try {
       await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
       const endpoint = `http://127.0.0.1:${server.address().port}/mcp`;
-      const created = await invoke("tools/call", { name: "honua_create_map_package", arguments: authored },
+      const created = await invoke("tools/call", { name: "honua_create_map", arguments: authored },
         { endpoint, authenticated: true }, credential);
-      const anonymousTool = await invoke("tools/call", { name: "honua_create_map_package", arguments: authored },
+      const anonymousTool = await invoke("tools/call", { name: "honua_create_map", arguments: authored },
         { endpoint, authenticated: false }, credential);
-      const unknown = await invoke("resources/read", { uri: "honua://map-packages/map_missing" }, { endpoint, authenticated: true }, credential);
-      const anonymous = await invoke("resources/read", { uri: "honua://map-packages/map_missing" }, { endpoint, authenticated: false }, credential);
+      const unknown = await invoke("resources/read", { uri: "honua://maps/map_missing" }, { endpoint, authenticated: true }, credential);
+      const anonymous = await invoke("resources/read", { uri: "honua://maps/map_missing" }, { endpoint, authenticated: false }, credential);
       assert.equal(initializations.length, 4);
       assert.equal(new Set(initializations.map((item) => item.session)).size, 4);
       assert.deepEqual(initializations.map((item) => item.authenticated), [true, false, true, false]);

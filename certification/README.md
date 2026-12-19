@@ -414,13 +414,13 @@ candidate credit. The untouched execute-plan proof from run 39284007212 remains
 an archived rejection control: its original helper and fixture cannot qualify
 through the current oracle. No historical helper fallback is loaded.
 
-### App package source consumer
+### App source consumer
 
 The app consumer fetches a separate complete 14-file protected release bundle
 with `npm run prepare:app`. Its source commit matches the live render pin.
 Retained execute proof 39284007212 is archived and rejected by the current helper.
 The release-owned journey composes an actual
-map package and execution artifact into an app draft, then checks draft resource
+Map and execution artifact into an App draft, then checks draft resource
 reads and generic declared-requirements validation and preview. Authority checks
 include the actual review calls and anonymous refusals.
 

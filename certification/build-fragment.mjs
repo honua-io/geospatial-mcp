@@ -140,7 +140,7 @@ export function buildFragment({ identity, results, requirements, authPolicy, exe
       const planPassed = !planSemantic || verifyPlanProof(proof, identity.sourceSha);
       const renderSemantic = operation === "tools/call:render_map";
       const renderPassed = !renderSemantic || verifyRenderProof(proof, identity.sourceSha, identity.imageDigest);
-      const mapPackageSemantic = ["tools/call:create_map_package", "resources/read:Map package"].includes(operation);
+      const mapPackageSemantic = ["tools/call:create_map", "resources/read:Map"].includes(operation);
       const mapPackagePassed = !mapPackageSemantic || verifyMapPackageProof(proof, identity.sourceSha, identity.imageDigest,
         operation, client.canonicalClient, client.version);
       const ingestPublishSemantic = ["tools/call:ingest_dataset", "tools/call:publish_service", "resources/read:Published service"].includes(operation);
@@ -176,7 +176,7 @@ export function buildFragment({ identity, results, requirements, authPolicy, exe
       const opsHealthSemantic = ["tools/call:ops_health", "resources/read:Ops health"].includes(operation);
       const opsHealthPassed = !opsHealthSemantic || verifyOpsHealthProof(proof, identity.sourceSha, identity.imageDigest,
         operation, client.canonicalClient, client.version);
-      const appPackageSemantic = ["tools/call:create_app_package", "resources/read:App package", "tools/call:validate_package", "tools/call:preview_package"].includes(operation);
+      const appPackageSemantic = ["tools/call:create_app", "resources/read:App", "tools/call:validate_package", "tools/call:preview_package"].includes(operation);
       const appPackagePassed = !appPackageSemantic || verifyAppPackageProof(proof, identity.sourceSha, identity.imageDigest,
         operation, client.canonicalClient, client.version);
       const executable = semantic || planSemantic || renderSemantic || mapPackageSemantic || ingestPublishSemantic || styleSemantic || executeSemantic || publishResultSemantic || appPackageSemantic || locationSemantic || opsHealthSemantic || opsEventsSemantic || groundingStatusSemantic || planningSemantic || deploymentWorkspaceSemantic || directCancelSemantic || ["initialize", "ping", "tools/list", "resources/templates/list"].includes(operation);

@@ -42,8 +42,8 @@ export function authorityDecisions(policy, requirements) {
 }
 
 export function verifyProtectedAuthority(proof, identity, operation, client) {
-  const verifier = ["tools/call:create_app_package", "resources/read:App package", "tools/call:validate_package", "tools/call:preview_package"].includes(operation) ? verifyAppPackageProof
-    : ["tools/call:create_map_package", "resources/read:Map package"].includes(operation) ? verifyMapPackageProof
+  const verifier = ["tools/call:create_app", "resources/read:App", "tools/call:validate_package", "tools/call:preview_package"].includes(operation) ? verifyAppPackageProof
+    : ["tools/call:create_map", "resources/read:Map"].includes(operation) ? verifyMapPackageProof
     : ["tools/call:ingest_dataset", "tools/call:publish_service", "resources/read:Published service"].includes(operation) ? verifyIngestPublishProof
     : ["tools/call:get_style", "tools/call:apply_style_preset"].includes(operation) ? verifyStyleProof
     : operation === "tools/call:cancel_job" ? verifyDirectCancelProof

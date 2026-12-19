@@ -1086,7 +1086,7 @@ test("complete offline app oracle joins all four primary operations, review auth
   assert.match(vector.meaning, /offline.*no.*candidate/i);
   const proof = vector.proof;
   const selectedIdentity = { ...identity, sourceSha: proof.candidateSourceSha, imageDigest: proof.candidateImage.split("@").at(-1) };
-  const operations = ["tools/call:create_app_package", "resources/read:App package", "tools/call:validate_package", "tools/call:preview_package"];
+  const operations = ["tools/call:create_app", "resources/read:App", "tools/call:validate_package", "tools/call:preview_package"];
   const checks = { ...passing("sdk"), "behavior/cancellation": { result: "pass", value: {
     ...syntheticCancellationProof(), fixtureSourceSha: selectedIdentity.sourceSha } },
   ...Object.fromEntries(operations.map(operation => [operation, { result: "pass", value: proof }])) };
@@ -1117,7 +1117,7 @@ test("complete offline app oracle joins all four primary operations, review auth
       else if (mutation === "review-session") changed.observations.reviews[0].wire.initialize.response.sessionSha256 =
         changed.observations.cases[0].wire.initialize.response.sessionSha256;
       else if (mutation === "wrong-review-tool") changed.observations.reviews[0].wire.expectedParams.name = "honua_preview_package";
-      else if (mutation === "fake-map") changed.observations.prerequisites.map.result.structuredContent.package.mapPackageId = "map_uncreated";
+      else if (mutation === "fake-map") changed.observations.prerequisites.map.result.structuredContent.map.mapId = "map_uncreated";
       else if (mutation === "fake-artifact") changed.observations.prerequisites.execution.snapshots.completed.results = [];
       else if (mutation === "no-raw") delete changed.observations;
       else if (mutation === "no-cancellation") delete broken["behavior/cancellation"];

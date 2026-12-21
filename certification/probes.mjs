@@ -18,9 +18,9 @@ export function toolOutput(result) {
   return parse(text[0].text);
 }
 
-// A server may keep the JSON-RPC message in its own words and carry the request's text in data.detail.
-const namesMissingTool = (failure) => [failure.message, failure.data?.detail]
-  .some((text) => typeof text === "string" && text.includes(MISSING_TOOL));
+// A server may keep the JSON-RPC message in its own words and carry the request's text in marked data.detail.
+const namesMissingTool = (failure) => (typeof failure.message === "string" && failure.message.includes(MISSING_TOOL))
+  || (failure.data?.dataTrust === DATA_TRUST && typeof failure.data.detail === "string" && failure.data.detail.includes(MISSING_TOOL));
 
 export async function missingTool(client) {
   let failure;
@@ -101,7 +101,9 @@ export async function authenticationDenial(client) {
         ["kind", "message"].includes(key) ? typeof value !== "string" : !["stepId", "violations"].includes(key) || value !== null))) {
     throw new Error("anonymous refusal returned unexpected nested error data");
   }
-  const { framed, content, parse } = unframeToolResult(result);
+  const { framed, serverNotice, content, parse } = unframeToolResult(result);
+  // The notice line is the one framed text no other assertion reads, so the refusal admits only the reference wording.
+  if (framed && !serverNotice) throw new Error("anonymous refusal carries an unrecognised notice");
   const frameMetadata = framed ? ["dataTrust", "boundary"] : [];
   if (Object.keys(result).some((key) => !["isError", "structuredContent", "content", "_meta"].includes(key))
       || (result._meta != null && (typeof result._meta !== "object" || Object.keys(result._meta).some((key) => !frameMetadata.includes(key))))

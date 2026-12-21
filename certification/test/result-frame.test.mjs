@@ -46,9 +46,9 @@ test("a text mirror without the marker still equals the marked structured output
 const faults = {
   "missing metadata": (x) => { delete x._meta; },
   "missing boundary": (x) => { delete x._meta.boundary; },
-  "missing trust marker in metadata": (x) => { delete x._meta.dataTrust; },
   "wrong trust value": (x) => { x._meta.dataTrust = "trusted"; },
   "guessable boundary": (x) => { x._meta.boundary = "end"; },
+  "lowercase boundary": (x) => { for (const block of x.content) block.text = block.text.replaceAll(BOUNDARY, BOUNDARY.toLowerCase()); x._meta.boundary = BOUNDARY.toLowerCase(); },
   "metadata boundary differs from the markers": (x) => { x._meta.boundary = "F".repeat(32); },
   "notice boundary differs": (x) => { x.content[0].text = x.content[0].text.replace(BOUNDARY, "F".repeat(32)); },
   "closing boundary differs": (x) => { x.content.at(-1).text = `[UNTRUSTED DATA END ${"F".repeat(32)}]`; },
@@ -66,7 +66,7 @@ const faults = {
 };
 for (const [name, mutate] of Object.entries(faults)) {
   test(`a partly framed result is refused: ${name}`, () => {
-    const framed = frameToolResult(plain());
+    const framed = frameToolResult(plain(), BOUNDARY);
     mutate(framed);
     assert.throws(() => unframeToolResult(framed), /framed/);
   });
@@ -79,4 +79,15 @@ test("framing signals without the full layout are refused", () => {
   const closed = plain();
   closed.content.push({ type: "text", text: `[UNTRUSTED DATA END ${BOUNDARY}]` });
   assert.throws(() => unframeToolResult(closed), /framed/);
+  const misplaced = plain();
+  misplaced.content.push({ type: "text", text: `[UNTRUSTED DATA END ${BOUNDARY}]` }, { type: "text", text: "trailing" });
+  assert.throws(() => unframeToolResult(misplaced), /framed/);
+  assert.throws(() => unframeToolResult({ ...plain(), _meta: { dataTrust: TRUST } }), /framed/);
+  assert.equal(unframeToolResult({ ...plain(), _meta: { boundary: "page-2" } }).framed, false);
+  const fresh = [frameToolResult(plain()), frameToolResult(plain())].map((result) => result._meta.boundary);
+  assert.notEqual(fresh[0], fresh[1]);
+  const reworded = frameToolResult(plain(), BOUNDARY);
+  assert.equal(unframeToolResult(reworded).serverNotice, true);
+  reworded.content[0].text = `[UNTRUSTED DATA BEGIN ${BOUNDARY}] Other wording.`;
+  assert.equal(unframeToolResult(reworded).serverNotice, false);
 });

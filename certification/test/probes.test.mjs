@@ -23,7 +23,7 @@ test("unknown tool accepts a server-worded message that carries the name in mark
   assert.deepEqual(await missingTool(failure({ code: "invalid_argument", detail, dataTrust: TRUST })),
     { rejected: true, protocolCode: -32602, code: "invalid_argument" });
   for (const data of [{ code: "invalid_argument", detail: "other argument", dataTrust: TRUST },
-    { code: "invalid_argument", detail: [MISSING_TOOL] }, { code: "invalid_argument", detail, dataTrust: "trusted" },
+    { code: "invalid_argument", detail: [MISSING_TOOL] }, { code: "invalid_argument", detail }, { code: "invalid_argument", detail, dataTrust: "trusted" },
     { code: "internal", detail, dataTrust: TRUST }]) {
     await assert.rejects(missingTool(failure(data)));
   }
@@ -120,10 +120,11 @@ test("auth refusal cannot conceal data in nested, secondary or metadata channels
 test("framed auth refusal is accepted and still cannot conceal data", async () => {
   const output = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true,
     resourceUri: null, error: { kind: "unauthenticated", message: "Authentication required", stepId: null, violations: null } };
-  const valid = frameToolResult({ isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] });
+  const valid = frameToolResult({ isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] }, BOUNDARY);
   assert.deepEqual(await authenticationDenial(call(valid)), { rejected: true, code: "unauthenticated", requiresReauthentication: true });
   assert.equal((await authenticationDenial(call(frameToolResult({ isError: true, structuredContent: output })))).rejected, true);
   for (const mutate of [(x) => { x.structuredContent.layers = [{ id: 1 }]; },
+    (x) => { x.content[0].text = `[UNTRUSTED DATA BEGIN ${BOUNDARY}] private data`; },
     (x) => { x._meta.privateData = [1]; }, (x) => { x._meta.boundary = "F".repeat(32); }, (x) => { delete x._meta; },
     (x) => { x.content.splice(1, 0, { type: "text", text: "private data" }); },
     (x) => { x.content[0].text += "\nprivate data"; },

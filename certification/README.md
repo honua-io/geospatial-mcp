@@ -269,8 +269,10 @@ structured object carries the same `dataTrust` marker. `result-frame.mjs`
 checks the notice, the marker, the boundary and the metadata together, then
 hands the enclosed blocks to the same assertions as a plain result. A result
 that carries a marker block or the trust metadata without the rest is refused.
-The unknown-tool proof also accepts a server-worded JSON-RPC message when
-`error.data.detail` names the tool.
+The anonymous refusal additionally admits only the reference notice wording,
+because no other assertion reads that line. The unknown-tool proof also accepts
+a server-worded JSON-RPC message when a marked `error.data.detail` names the
+tool.
 
 Entity grounding calls `honua_resolve_entity` through each installed canonical
 client using the candidate-bound authored service name and ID. Exact identity,

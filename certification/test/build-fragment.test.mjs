@@ -1074,11 +1074,38 @@ test("current execute oracle joins full authority, global behavior and tier cont
 
 test("source controls run independently of frozen catalog and candidate qualification", () => {
   const workflow=readFileSync(new URL("../../.github/workflows/mcp-producer-source-controls.yml",import.meta.url),"utf8");
+  const certWorkflow=readFileSync(new URL("../../.github/workflows/protocol-certification.yml",import.meta.url),"utf8");
   for (const expected of ["pull_request:","npm ci --ignore-scripts","npm run prepare:plan","npm run prepare:render",
-    "module.immutable_files",'digest != pins["sha256"][path]',"HONUA_RELEASE_CHECKER=", "python3 -m unittest discover", "npm test"])
+    "module.immutable_files",'digest != pins["sha256"][path]',"HONUA_RELEASE_CHECKER=",
+    "python3 -m unittest discover -s test -p 'test_*.py'", "npm test"])
     assert.ok(workflow.includes(expected),expected);
-  for (const absent of ["requirements_ref:","--requirements-revision","continue-on-error:","docker run","train_apply"])
+  for (const absent of ["requirements_ref:","--requirements-revision","continue-on-error:","docker run","train_apply",
+    "-p 'test_fetch*.py'"])
     assert.equal(workflow.includes(absent),false,absent);
+  for (const [name, content] of [["mcp-producer-source-controls.yml", workflow], ["protocol-certification.yml", certWorkflow]]) {
+    const discoverLines = content.split("\n").filter((line) => line.includes("python3 -m unittest discover"));
+    assert.ok(discoverLines.length > 0, `${name} must run python3 -m unittest discover`);
+    for (const line of discoverLines) {
+      assert.match(line, /-p ['"]test_\*\.py['"]/, `${name} must not restrict unittest discovery: ${line.trim()}`);
+      assert.doesNotMatch(line, /test_fetch/, `${name} must not filter out non-fetch Python tests: ${line.trim()}`);
+    }
+  }
+  const enforce = certWorkflow.split("- name: Enforce MCP certification failure semantics")[1];
+  assert.ok(enforce, "protocol-certification.yml must retain its final enforcement step");
+  const stepBlocks = certWorkflow.split("\n      - name: ").slice(1);
+  const coeIds = stepBlocks
+    .filter((block) => /^\s+continue-on-error:\s*true\b/m.test(block))
+    .map((block) => {
+      const match = block.match(/^\s+id:\s*([a-z0-9-]+)\b/m);
+      assert.ok(match, `continue-on-error step must declare an id: ${block.split("\n")[0]}`);
+      return match[1];
+    });
+  assert.ok(coeIds.length > 0, "expected continue-on-error steps in protocol-certification.yml");
+  assert.equal(enforce.includes('== "failure"'), false, "enforcement step must use != \"success\", not == \"failure\"");
+  for (const id of coeIds) {
+    assert.ok(enforce.includes(`steps.${id}.outcome }}" != "success"`),
+      `enforcement step must fail closed for ${id} (!= "success")`);
+  }
 });
 
 test("complete offline deployment cohort joins all eight original semantic and authority rows", () => {

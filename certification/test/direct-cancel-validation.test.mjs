@@ -68,7 +68,7 @@ test("direct cancellation stays before restarts and retains failures and origina
     assert.ok(body.includes("certification/.direct-cancel-validation/source-binding.json"));
     assert.ok(body.includes("certification/direct-cancel-validation-pins.json"));
   }
-  assert.ok(workflow.includes('steps.direct-cancel.outcome }}" == "failure"'));
+  assert.ok(workflow.includes('steps.direct-cancel.outcome }}" != "success"'));
   assert.ok(workflow.includes("certification/artifacts/*.direct-cancel.raw.json"));
   for (const expected of ['["sdk", "Official MCP TypeScript SDK"', '["inspector", "MCP Inspector"',
     'await readFile(results, "utf8")', 'name.split("/")', 'result: "fail"', 'await writeFile(results', 'if (failed) process.exitCode = 1'])

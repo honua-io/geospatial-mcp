@@ -204,11 +204,9 @@ current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
 The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacement.
 
-The reference implementation advertises the standard names with a `honua_` prefix
-(`honua_create_map`, `honua_create_app`) and serves the standard resource URIs
-(`honua://maps/{mapId}`, `honua://apps/{appId}`) and identifiers (`mapId`, `appId`).
-Its lifecycle payload fields (`packageFamily`, `packageId`, `packagePayload`) are wire
-literals the reference server owns.
+The reference implementation does not serve the Map and App composition tools or
+their draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server
+ADR-0081 removed them from MCP, so `index.json` marks them `known-gap`.
 
 ### Prompts
 

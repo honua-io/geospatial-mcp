@@ -60,8 +60,8 @@ env:
   # Content-addressed corpus pins: git tree hashes of conformance/ and spec/.
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
-  CONFORMANCE_CORPUS_TREE: "0977222489a05d401573c3f4f683bc11f8124eaa"
-  SPEC_TREE: "3b9331d671d7a7b10f31e1fbe95fb48aed67ebba"
+  CONFORMANCE_CORPUS_TREE: "5ce1db90610919769cf96379e9defbcdd544cba6"
+  SPEC_TREE: "b195e09435093162f1905ecd879808a61a678d19"
   PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
   PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 
@@ -192,7 +192,7 @@ jobs:
           fi
           python3 fetch-ops-events-manifest.py "${manifest_args[@]}"
 
-      - name: Fetch immutable protected separate app workflow and oracle bundle
+      - name: Fetch immutable protected execute-plan oracle bundle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: certification
@@ -203,7 +203,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: certification
         run: |
-          python3 generate-offline-app-vector.py
+          python3 generate-offline-execute-plan-vector.py
           python3 generate-offline-location-vector.py
           python3 generate-offline-planning-vector.py
           python3 generate-offline-direct-cancel-vector.py
@@ -704,7 +704,6 @@ jobs:
             certification/artifacts/server-harness-source-binding.json
             certification/artifacts/*.plan-validation.raw.json
             certification/artifacts/*.render-validation.raw.json
-            certification/artifacts/*.map-package.raw.json
             certification/artifacts/*.ingest-publish.raw.json
             certification/artifacts/*.canonical-style.raw.json
             certification/artifacts/*.canonical-execute-plan.raw.json
@@ -722,7 +721,6 @@ jobs:
             certification/artifacts/ops-events-manifest-binding.json
             certification/artifacts/ops-events-declaration.json
             certification/artifacts/owned-authorization-declaration.json
-            certification/artifacts/*.app-package.raw.json
             certification/artifacts/*.canonical-publish-result.raw.json
             certification/artifacts/*.canonical-publish-result.setup.json
             certification/artifacts/*.canonical-style.raw.json.setup.json
@@ -751,7 +749,6 @@ jobs:
             certification/ops-events-validation-pins.json
             certification/.grounding-status-validation/source-binding.json
             certification/grounding-status-validation-pins.json
-            certification/test/fixtures/offline-app-oracle-vector.json
             certification/test/fixtures/offline-execute-plan-oracle-vector.json
             certification/test/fixtures/offline-location-oracle-vector.json
             certification/test/fixtures/offline-ops-health-oracle-vector.json

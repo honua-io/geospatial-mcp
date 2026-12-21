@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/validate_content.schema.json",
   "title": "validate_content inputSchema",
-  "description": "Argument shape for the read-only Map and App review tool (advertised name honua_validate_package). Inspects the requirement coverage of a Map or App (data bindings, permissions, schema, CRS, capabilities, dependencies, approvals) and returns canonical findings without mutating server state. x-honua-reference-shape: tracks the reference implementation; the bare taxonomy models package review as a CapabilityCatalog + resource read.",
+  "description": "Argument shape for the read-only Map and App review tool. Inspects the requirement coverage of a Map or App (data bindings, permissions, schema, CRS, capabilities, dependencies, approvals) and returns canonical findings without mutating server state. x-honua-reference-shape: tracks the reference implementation; the bare taxonomy models package review as a CapabilityCatalog + resource read.",
   "x-honua-reference-shape": true,
   "type": "object",
   "properties": {

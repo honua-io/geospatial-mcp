@@ -44,11 +44,11 @@
     },
     {
       "standardName": "create_map",
-      "referenceToolName": "honua_create_map",
+      "referenceToolName": null,
       "family": "Map composition",
       "schema": "tools/create_map.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Reference implementation (honua-server#3255): deterministic draft-creation entry point. It builds a draft Map directly from the structured inputs defined in this schema (template, source bindings, style/theme selection, initial view) and returns its stable Map identifier; no server-side model inference runs. Model reasoning is owned by the client agent, and the draft is then refined through the fine-grained authoring operations."
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
     },
     {
       "standardName": "refine_map",
@@ -88,11 +88,11 @@
     },
     {
       "standardName": "create_app",
-      "referenceToolName": "honua_create_app",
+      "referenceToolName": null,
       "family": "App composition",
       "schema": "tools/create_app.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Reference implementation (honua-server#3255): deterministic draft-creation entry point. It builds a draft App directly from the structured inputs defined in this schema (app template, target SDK, bound Map and artifacts, runtime config) and returns its stable App identifier; no server-side model inference runs. Model reasoning is owned by the client agent, and the draft is then refined through the fine-grained authoring operations."
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
     },
     {
       "standardName": "preview_app",
@@ -369,19 +369,19 @@
     },
     {
       "standardName": "validate_content",
-      "referenceToolName": "honua_validate_package",
+      "referenceToolName": null,
       "family": "Map and App review (reference shape)",
       "schema": "tools/validate_content.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Reference-shape review tool: read-only inspection of the requirement coverage of a Map or App."
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
     },
     {
       "standardName": "preview_content",
-      "referenceToolName": "honua_preview_package",
+      "referenceToolName": null,
       "family": "Map and App review (reference shape)",
       "schema": "tools/preview_content.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Reference-shape review tool: read-only preview plan for a Map or App before publishing."
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
     },
     {
       "standardName": "resolve_entity",
@@ -465,14 +465,16 @@
       "uriForm": "honua://maps/{mapId}",
       "schema": "resources/map.schema.json",
       "shapeFidelity": "responsibility-level",
-      "implementationStatus": "implemented"
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
     },
     {
       "family": "App",
       "uriForm": "honua://apps/{appId}",
       "schema": "resources/app.schema.json",
       "shapeFidelity": "responsibility-level",
-      "implementationStatus": "implemented"
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
     },
     {
       "family": "Style",

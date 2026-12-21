@@ -3,8 +3,6 @@ import { verifyDeploymentWorkspaceProof } from "./deployment-workspace-validatio
 import { verifyPlanningProof } from "./planning-validation.mjs";
 // Authority credit requires retained actual client/wire proof adjudicated by the
 // protected release-owned oracle. Policy declarations alone grant no credit.
-import { verifyAppPackageProof } from "./app-package-validation.mjs";
-import { verifyMapPackageProof } from "./map-package-validation.mjs";
 import { verifyIngestPublishProof } from "./ingest-publish-validation.mjs";
 import { verifyStyleProof } from "./style-validation.mjs";
 import { verifyExecutePlanProof } from "./execute-plan-validation.mjs";
@@ -42,9 +40,7 @@ export function authorityDecisions(policy, requirements) {
 }
 
 export function verifyProtectedAuthority(proof, identity, operation, client) {
-  const verifier = ["tools/call:create_app_package", "resources/read:App package", "tools/call:validate_package", "tools/call:preview_package"].includes(operation) ? verifyAppPackageProof
-    : ["tools/call:create_map_package", "resources/read:Map package"].includes(operation) ? verifyMapPackageProof
-    : ["tools/call:ingest_dataset", "tools/call:publish_service", "resources/read:Published service"].includes(operation) ? verifyIngestPublishProof
+  const verifier = ["tools/call:ingest_dataset", "tools/call:publish_service", "resources/read:Published service"].includes(operation) ? verifyIngestPublishProof
     : ["tools/call:get_style", "tools/call:apply_style_preset"].includes(operation) ? verifyStyleProof
     : operation === "tools/call:cancel_job" ? verifyDirectCancelProof
     : ["tools/call:deploy_operations", "tools/call:propose_rollback", "resources/read:Deployment", "resources/read:Workspace"].includes(operation) ? verifyDeploymentWorkspaceProof

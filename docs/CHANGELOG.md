@@ -6,6 +6,14 @@ renames take effect outright, with no deprecated aliases.
 
 ## Unreleased
 
+### Reference implementation status
+
+honua-server ADR-0081 removed the Map and App composition tools and their draft
+resources from the reference implementation's MCP surface. `spec/schemas/index.json`
+now marks `create_map`, `create_app`, `validate_content`, `preview_content` and the
+`Map` and `App` resource families `known-gap`. The standard names and schemas are
+unchanged.
+
 ### Renamed
 
 Standard names adopt the Honua vocabulary

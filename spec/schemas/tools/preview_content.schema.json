@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/preview_content.schema.json",
   "title": "preview_content inputSchema",
-  "description": "Argument shape for the read-only Map and App review tool (advertised name honua_preview_package). Computes a read-only preview plan for a Map or App before publishing, in addition to the requirement-coverage review; it never mutates server state. x-honua-reference-shape: tracks the reference implementation; the bare taxonomy models package preview as a CapabilityCatalog + resource read.",
+  "description": "Argument shape for the read-only Map and App review tool. Computes a read-only preview plan for a Map or App before publishing, in addition to the requirement-coverage review; it never mutates server state. x-honua-reference-shape: tracks the reference implementation; the bare taxonomy models package preview as a CapabilityCatalog + resource read.",
   "x-honua-reference-shape": true,
   "type": "object",
   "properties": {

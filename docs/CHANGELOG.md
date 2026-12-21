@@ -6,33 +6,6 @@ renames take effect outright, with no deprecated aliases.
 
 ## Unreleased
 
-### Removed
-
-The standard drops the Map and App creation tools and the `interactivity` profile
-so that it matches what the reference server serves (honua-server ADR-0081
-removed Map and App composition from MCP).
-The standard is in Draft, so `SPEC_VERSION` stays `1.0`; under the released
-compatibility policy in `spec/taxonomy.md` this would be a MAJOR change.
-
-- Tools `create_map` and `create_app`, with their schemas and fixtures.
-- The `interactivity` conformance profile and all of its tools:
-  `bind_interaction`, `remove_interaction`, `add_control`, `remove_control`,
-  `create_exploration_context`, `remove_exploration_context` and
-  `bind_component_context`, with their schemas and fixtures.
-- The shared `common/controls.schema.json`, `common/interactions.schema.json` and
-  `common/exploration.schema.json` schemas, and the `controls`,
-  `explorationContexts`, `interactions` and `layout` properties of the `Map` and
-  `App` resource schemas. ADR-0030, ADR-0031 and ADR-0032 are withdrawn.
-
-A manifest that names a removed tool fails as unknown, and a manifest that
-declares the `interactivity` profile claims no profile.
-
-### Reference implementation status
-
-`spec/schemas/index.json` marks `validate_content`, `preview_content` and the
-`Map` and `App` resource families `known-gap`: the reference implementation no
-longer serves them.
-
 ### Renamed
 
 Standard names adopt the Honua vocabulary

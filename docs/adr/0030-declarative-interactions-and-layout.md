@@ -4,8 +4,8 @@
 
 **Withdrawn (2026-12-21).** The standard dropped the `interactivity` profile and this
 record's tools and schemas so that it matches what the reference server serves
-(honua-server ADR-0081 removed Map and App composition from MCP). See the
-[CHANGELOG](../CHANGELOG.md). The text below is kept as history only.
+(honua-server ADR-0081 removed Map and App composition from MCP). The text
+below is kept as history only.
 
 Proposed (2026-08-11). Standalone standard decision (the reference
 implementation phase is tracked in honua-server; see

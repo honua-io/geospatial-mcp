@@ -195,8 +195,7 @@ The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacemen
 The reference implementation does not serve the Map and App review tools or the
 draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server
 ADR-0081 removed them from MCP, so `index.json` marks them `known-gap`. The
-standard dropped `create_map` and `create_app` for the same reason (see the
-[CHANGELOG](../docs/CHANGELOG.md)).
+standard dropped `create_map` and `create_app` for the same reason.
 
 ### Prompts
 

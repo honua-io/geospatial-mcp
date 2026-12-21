@@ -80,14 +80,8 @@ const MALFORMED_CASES = [
   },
 ];
 
-async function runMalformed(runner, framingCase) {
-  const directory = await mkdtemp(join(tmpdir(), "mcp-framing-"));
-  const seedPath = join(directory, "seed.sql");
-  const idsPath = join(directory, "ids.json");
-  await writeFile(seedPath, "'test_service', 'Test Feature Service'\n");
-  await writeFile(idsPath, JSON.stringify([{ name: "alpha", id: 21 }]));
-  const received = [];
-  const listener = createServer(async (request, response) => {
+function createFramingServer(framingCase, received) {
+  return createServer(async (request, response) => {
     if (request.method !== "POST") {
       response.writeHead(405).end();
       return;
@@ -99,50 +93,69 @@ async function runMalformed(runner, framingCase) {
     received.push({ method: body.method, hasKey: request.headers["x-api-key"] === CREDENTIAL });
     framingCase.handle(body, response);
   });
+}
+
+async function readResults(destination) {
+  try {
+    const raw = await readFile(destination, "utf8");
+    return { raw, result: JSON.parse(raw) };
+  } catch (error) {
+    if (error.code === "ENOENT") return { raw: null, result: null };
+    throw error;
+  }
+}
+
+async function runRunnerChild(runner, env) {
+  const child = spawn(process.execPath, [new URL(`../run-${runner}.mjs`, import.meta.url).pathname], {
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let stdout = "";
+  let stderr = "";
+  child.stdout.on("data", (chunk) => { stdout += chunk; });
+  child.stderr.on("data", (chunk) => { stderr += chunk; });
+  let killedByWatchdog = false;
+  const timeout = setTimeout(() => {
+    killedByWatchdog = true;
+    child.kill("SIGKILL");
+  }, 15_000);
+  const [code, signal] = await new Promise((resolve) => child.on("close", (c, s) => resolve([c, s])));
+  clearTimeout(timeout);
+  return { code, signal, killedByWatchdog, stdout, stderr };
+}
+
+async function runMalformed(runner, framingCase) {
+  const directory = await mkdtemp(join(tmpdir(), "mcp-framing-"));
+  const seedPath = join(directory, "seed.sql");
+  const idsPath = join(directory, "ids.json");
+  await writeFile(seedPath, "'test_service', 'Test Feature Service'\n");
+  await writeFile(idsPath, JSON.stringify([{ name: "alpha", id: 21 }]));
+  const received = [];
+  const listener = createFramingServer(framingCase, received);
   try {
     await new Promise((resolve, reject) => {
       listener.once("error", reject);
       listener.listen(0, "127.0.0.1", resolve);
     });
     const destination = join(directory, "results.json");
-    const child = spawn(process.execPath, [new URL(`../run-${runner}.mjs`, import.meta.url).pathname], {
-      env: {
-        PATH: process.env.PATH,
-        MCP_AUTO_OPEN_ENABLED: "false",
-        MCP_STORAGE_DIR: directory,
-        MCP_CATALOG_PATH: join(directory, "catalog.json"),
-        MCP_INSPECTOR_SECRET_STORE: "file",
-        MCP_INSPECTOR_SECRET_FILE: join(directory, "secrets.json"),
-        HONUA_MCP_SEED_SQL: seedPath,
-        HONUA_MCP_FIXTURE_IDS: idsPath,
-        HONUA_MCP_SEED_SOURCE_SHA: "a".repeat(40),
-        HONUA_MCP_SERVER_SOURCE_SHA: "a".repeat(40),
-        HONUA_MCP_URL: `http://127.0.0.1:${listener.address().port}/mcp`,
-        HONUA_MCP_API_KEY: CREDENTIAL,
-        CERT_RESULTS: destination,
-      },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    let stdout = "";
-    let stderr = "";
-    child.stdout.on("data", (chunk) => { stdout += chunk; });
-    child.stderr.on("data", (chunk) => { stderr += chunk; });
-    let killedByWatchdog = false;
-    const timeout = setTimeout(() => {
-      killedByWatchdog = true;
-      child.kill("SIGKILL");
-    }, 15_000);
-    const [code, signal] = await new Promise((resolve) => child.on("close", (c, s) => resolve([c, s])));
-    clearTimeout(timeout);
-    let raw = null;
-    let result = null;
-    try {
-      raw = await readFile(destination, "utf8");
-      result = JSON.parse(raw);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-    return { code, signal, killedByWatchdog, stdout, stderr, raw, result, received };
+    const env = {
+      PATH: process.env.PATH,
+      MCP_AUTO_OPEN_ENABLED: "false",
+      MCP_STORAGE_DIR: directory,
+      MCP_CATALOG_PATH: join(directory, "catalog.json"),
+      MCP_INSPECTOR_SECRET_STORE: "file",
+      MCP_INSPECTOR_SECRET_FILE: join(directory, "secrets.json"),
+      HONUA_MCP_SEED_SQL: seedPath,
+      HONUA_MCP_FIXTURE_IDS: idsPath,
+      HONUA_MCP_SEED_SOURCE_SHA: "a".repeat(40),
+      HONUA_MCP_SERVER_SOURCE_SHA: "a".repeat(40),
+      HONUA_MCP_URL: `http://127.0.0.1:${listener.address().port}/mcp`,
+      HONUA_MCP_API_KEY: CREDENTIAL,
+      CERT_RESULTS: destination,
+    };
+    const processOutcome = await runRunnerChild(runner, env);
+    const { raw, result } = await readResults(destination);
+    return { ...processOutcome, raw, result, received };
   } finally {
     listener.closeAllConnections();
     await new Promise((resolve) => listener.close(resolve));

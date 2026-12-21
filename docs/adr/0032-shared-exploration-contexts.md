@@ -2,6 +2,11 @@
 
 ## Status
 
+**Withdrawn (2026-12-21).** The standard dropped the `interactivity` profile and this
+record's tools and schemas so that it matches what the reference server serves
+(honua-server ADR-0081 removed Map and App composition from MCP). See the
+[CHANGELOG](../CHANGELOG.md). The text below is kept as history only.
+
 Proposed (2026-08-15). Standalone standard decision that **amends
 [ADR-0030](0030-declarative-interactions-and-layout.md) and
 [ADR-0031](0031-composition-controls.md)**: it replaces
@@ -99,7 +104,7 @@ is the right shape for those and the wrong shape for everything else.
 
 Composition documents gain a fourth standard-owned optional block —
 **`explorationContexts`** — defined in
-[`common/exploration.schema.json`](../../spec/schemas/common/exploration.schema.json)
+`common/exploration.schema.json`
 and referenced from both the map-package and app-package resource schemas.
 Components gain an optional binding to a context. Shared-state interaction
 becomes context membership; `interactions` is retained and narrowed to

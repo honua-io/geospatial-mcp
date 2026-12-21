@@ -177,9 +177,9 @@ tool refusal.
 The producer certifies 35 operations per client, 70 rows in total. The retired
 `propose_operation` is a known gap in the published vocabulary and is absent from
 the governed catalog. honua-server ADR-0081 removed the Map and App composition
-tools (`create_map`, `create_app`, `validate_content`, `preview_content`) and the
-`Map` and `App` draft resources, so they are known gaps too and the producer has no
-rows for them. The governed catalog must drop the same twelve rows before a live
+tools and draft resources: the standard dropped `create_map` and `create_app`, and
+`validate_content`, `preview_content` and the `Map` and `App` resources are known
+gaps, so the producer has no rows for any of them. The governed catalog must drop the same twelve rows before a live
 run can join it. Tests construct their expected catalog independently from the
 published vocabulary, so a stale producer entry cannot validate itself.
 Most tool/resource workflows still

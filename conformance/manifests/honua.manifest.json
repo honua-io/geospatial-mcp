@@ -137,26 +137,6 @@
       "workflowFamily": "Execution"
     },
     {
-      "standardName": "add_control",
-      "advertisedName": "honua_studio_add_control",
-      "workflowFamily": "Execution"
-    },
-    {
-      "standardName": "bind_interaction",
-      "advertisedName": "honua_studio_bind_interaction",
-      "workflowFamily": "Execution"
-    },
-    {
-      "standardName": "remove_control",
-      "advertisedName": "honua_studio_remove_control",
-      "workflowFamily": "Execution"
-    },
-    {
-      "standardName": "remove_interaction",
-      "advertisedName": "honua_studio_remove_interaction",
-      "workflowFamily": "Execution"
-    },
-    {
       "standardName": "validate_plan",
       "advertisedName": "honua_validate_plan",
       "workflowFamily": "Planning"

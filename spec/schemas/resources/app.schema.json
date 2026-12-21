@@ -15,22 +15,6 @@
     "targetSdk": { "type": "string" },
     "mapId": { "type": "string" },
     "bundleArtifactId": { "type": "string" },
-    "boundArtifactIds": { "type": "array", "items": { "type": "string" } },
-    "controls": {
-      "$ref": "../common/controls.schema.json#/properties/controls",
-      "description": "Standard-owned input affordances; the collection `control:{id}` references resolve against (ADR-0031)."
-    },
-    "explorationContexts": {
-      "$ref": "../common/exploration.schema.json#/properties/explorationContexts",
-      "description": "Standard-owned units of shared interaction state; the primary interaction model, which components join by naming a context (ADR-0032)."
-    },
-    "interactions": {
-      "$ref": "../common/interactions.schema.json#/properties/interactions",
-      "description": "Standard-owned declarative event→action bindings, narrowed by ADR-0032 to one-shot gestures (ADR-0030)."
-    },
-    "layout": {
-      "$ref": "../common/interactions.schema.json#/properties/layout",
-      "description": "Standard-owned grid placement for widgets (ADR-0030)."
-    }
+    "boundArtifactIds": { "type": "array", "items": { "type": "string" } }
   }
 }

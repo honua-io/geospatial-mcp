@@ -164,7 +164,7 @@ Geospatial tool families:
   `StyleRef` — style_id / title / encodings — from the server OGC API – Styles
   surface, or lists available styles; see
   [`honua://styles/{style_id}`](resources.md#honuastylesstyle_id))
-- **Map composition** -- `create_map`, `refine_map`,
+- **Map composition** -- `refine_map`,
   `apply_style_preset`, `compose_mixed_protocol_map`, `preview_map`.
   The reference implementation ships `apply_style_preset` as an
   `x-honua-reference-shape` tool (advertised `honua_apply_style_preset`): it
@@ -173,19 +173,7 @@ Geospatial tool families:
   authoring surface (ADR-0048) so subsequent `render_map` calls reflect it. It
   authors presentation metadata on the hosted service and never edits feature
   records (ADR-0028).
-- **App composition** -- `create_app`, `preview_app`
-- **Exploration contexts (interactivity profile)** --
-  `create_exploration_context`, `remove_exploration_context`,
-  `bind_component_context`. Named units of shared interaction state that
-  components join by id, making cross-filtering context membership rather than
-  an event->action edge (ADR-0032).
-- **Controls (interactivity profile)** -- `add_control`,
-  `remove_control`. The closed input-affordance vocabulary that `control:{id}`
-  interaction references resolve against; presentation only (ADR-0031).
-- **Interactions (interactivity profile)** -- `bind_interaction`,
-  `remove_interaction`. Declarative event->action bindings over components already
-  declared in a Map or App document; presentation wiring only, never source
-  records (ADR-0028 unaffected).
+- **App composition** -- `preview_app`
 - **Publishing** -- `publish_result`
 - **Earth Observation & async GPU packs (`eo-gpu` profile)** --
   `search_stac_catalog` (read-only, bounded STAC scene discovery over
@@ -204,9 +192,11 @@ current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
 The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacement.
 
-The reference implementation does not serve the Map and App composition tools or
-their draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server
-ADR-0081 removed them from MCP, so `index.json` marks them `known-gap`.
+The reference implementation does not serve the Map and App review tools or the
+draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server
+ADR-0081 removed them from MCP, so `index.json` marks them `known-gap`. The
+standard dropped `create_map` and `create_app` for the same reason (see the
+[CHANGELOG](../docs/CHANGELOG.md)).
 
 ### Prompts
 
@@ -480,9 +470,6 @@ not read `v1` in this matrix as "available in the reference".
 - **analysis** -- available only under the opt-in `analysis` conformance
   profile (direct geoprocessing verbs; see
   [Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile))
-- **interactivity** -- available only under the opt-in `interactivity` conformance
-  profile (declarative interaction and control authoring; see
-  [`/CONFORMANCE.md` §Conformance Profiles](../CONFORMANCE.md#conformance-profiles))
 - **eo-gpu** -- available only under the opt-in `eo-gpu` conformance profile
   (bounded STAC discovery and release-governed async GPU process invocation;
   see [Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile))
@@ -501,9 +488,6 @@ not read `v1` in this matrix as "available in the reference".
 | Artifact publishing | v1 | v1 | v1 | deferred |
 | Deployment orchestration | -- | -- | -- | deferred |
 | Direct geoprocessing verbs (analysis profile) | analysis | analysis | -- | -- |
-| Declarative interactions and layout (interactivity profile) | -- | -- | interactivity | -- |
-| Shared exploration contexts (interactivity profile) | -- | -- | interactivity | -- |
-| Controls (`add_control`/`remove_control`, interactivity profile) | -- | -- | interactivity | -- |
 | Earth Observation async GPU packs (`search_stac_catalog`, `start_process`, eo-gpu profile) | eo-gpu | eo-gpu | -- | -- |
 | Autonomous source-data mutation | excluded | excluded | excluded | excluded |
 | Governed feature editing (`edit_features`, mutation profile) | mutation | mutation | mutation | mutation |
@@ -526,13 +510,11 @@ not read `v1` in this matrix as "available in the reference".
 | `clarify_intent` | v1 | v1 | v1 |
 | `validate_plan` | v1 | v1 | v1 |
 | `execute_plan` | v1 | v1 | -- |
-| `create_map` | v1 | -- | v1 |
 | `refine_map` | v1 | -- | v1 |
 | `get_style` | v1 | v1 | v1 |
 | `apply_style_preset` | v1 | -- | v1 |
 | `compose_mixed_protocol_map` | v1 | -- | v1 |
 | `preview_map` | v1 | -- | v1 |
-| `create_app` | -- | -- | v1 |
 | `preview_app` | -- | -- | v1 |
 | `publish_result` | v1 | v1 | v1 |
 | `buffer_features` (analysis profile) | analysis | analysis | -- |
@@ -541,13 +523,6 @@ not read `v1` in this matrix as "available in the reference".
 | `reproject_features` (analysis profile) | analysis | analysis | -- |
 | `join_features` (analysis profile) | analysis | analysis | -- |
 | `export_dataset` (analysis profile) | analysis | analysis | -- |
-| `create_exploration_context` (interactivity profile) | -- | -- | interactivity |
-| `remove_exploration_context` (interactivity profile) | -- | -- | interactivity |
-| `bind_component_context` (interactivity profile) | -- | -- | interactivity |
-| `add_control` (interactivity profile) | -- | -- | interactivity |
-| `remove_control` (interactivity profile) | -- | -- | interactivity |
-| `bind_interaction` (interactivity profile) | -- | -- | interactivity |
-| `remove_interaction` (interactivity profile) | -- | -- | interactivity |
 | `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
 | `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
 | `edit_features` (mutation profile) | mutation | mutation | mutation |
@@ -558,11 +533,7 @@ verbs (`buffer_features` … `export_dataset`) are the members of the opt-in
 the members of the opt-in `eo-gpu` conformance profile (ADR-0033), and
 `edit_features` is the sole member of the
 opt-in `mutation` conformance profile; each is `v1` only for implementations that
-declare its profile. `add_control`, `remove_control`, `bind_interaction`, `remove_interaction`,
-`create_exploration_context`, `remove_exploration_context`, and
-`bind_component_context` are the members of
-the opt-in `interactivity` conformance profile (ADR-0030) and follow the same rule: a
-cell reading `interactivity` or `eo-gpu` means the tool is required for FULL conformance only when
+declare its profile: a cell reading `eo-gpu` means the tool is required for FULL conformance only when
 an implementation declares that profile, exactly as `analysis` and `mutation` behave
 elsewhere in this table (see
 [Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile),

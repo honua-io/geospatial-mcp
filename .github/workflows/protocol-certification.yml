@@ -60,8 +60,8 @@ env:
   # Content-addressed corpus pins: git tree hashes of conformance/ and spec/.
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
-  CONFORMANCE_CORPUS_TREE: "0977222489a05d401573c3f4f683bc11f8124eaa"
-  SPEC_TREE: "3b9331d671d7a7b10f31e1fbe95fb48aed67ebba"
+  CONFORMANCE_CORPUS_TREE: "66477724430aef4a904fc4e9ecfd5787af17be9f"
+  SPEC_TREE: "1094067811a4a9fb4bacd8c5bd1a9ff2ac64b965"
   PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
   PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 
@@ -192,7 +192,7 @@ jobs:
           fi
           python3 fetch-ops-events-manifest.py "${manifest_args[@]}"
 
-      - name: Fetch immutable protected separate app workflow and oracle bundle
+      - name: Fetch immutable protected execute-plan oracle bundle
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: certification
@@ -203,7 +203,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: certification
         run: |
-          python3 generate-offline-app-vector.py
+          python3 generate-offline-execute-plan-vector.py
           python3 generate-offline-location-vector.py
           python3 generate-offline-planning-vector.py
           python3 generate-offline-direct-cancel-vector.py
@@ -387,28 +387,25 @@ jobs:
       - name: Start exact Honua server image
         env:
           SERVER_IMAGE: ${{ steps.identity.outputs.image }}
+          SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           key="$(head -c 32 /dev/urandom | base64)"
           salt="$(head -c 16 /dev/urandom | base64)"
-          # Production durable operations encrypt their key ring with
-          # a separately mounted operator certificate. Keep its private material
-          # outside the workspace and every uploaded receipt.
-          keyring_dir="${RUNNER_TEMP}/mcp-operation-keyring"
-          mkdir -m 700 "${keyring_dir}"
-          export HONUA_CERT_KEYRING_PASSWORD="$(openssl rand -hex 24)"
-          echo "::add-mask::${HONUA_CERT_KEYRING_PASSWORD}"
-          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=mcp-canonical-keyring" \
-            -keyout "${keyring_dir}/private.key" -out "${keyring_dir}/certificate.crt" 2>/dev/null
-          openssl pkcs12 -export -out "${keyring_dir}/operation-keyring.pfx" \
-            -inkey "${keyring_dir}/private.key" -in "${keyring_dir}/certificate.crt" -passout env:HONUA_CERT_KEYRING_PASSWORD
-          rm "${keyring_dir}/private.key" "${keyring_dir}/certificate.crt"
-          chmod 444 "${keyring_dir}/operation-keyring.pfx"
-          chmod 755 "${keyring_dir}"
+          # Production durable operations wrap their key ring and saved connections with managed
+          # keys. Use the candidate's own disposable KMS test service, fetched at its exact source.
+          kms_script="${RUNNER_TEMP}/start-test-kms.sh"
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/honua-io/honua-server/contents/scripts/ci/start-test-kms.sh?ref=${SERVER_SOURCE_SHA}" > "${kms_script}"
+          kms_env="${RUNNER_TEMP}/honua-test-kms.env"
+          bash "${kms_script}" honua-test-kms > "${kms_env}"
           # Boot against the extension-only database so the server's own migrations own the
           # schema; the seed is applied afterwards (as honua-server's setup-honua-server does).
-          docker run -d --name honua-server --network host             -e ASPNETCORE_ENVIRONMENT=Production             -e Licensing__Mode=Disabled             -e Operations__SecretChannel__KeyRingCertificatePath=/keyring/operation-keyring.pfx             -e Operations__SecretChannel__KeyRingCertificatePassword="${HONUA_CERT_KEYRING_PASSWORD}"             --mount "type=bind,source=${keyring_dir},target=/keyring,readonly"             -e Jobs__RequireDurableStore=true             -e ConnectionStrings__DefaultConnection="Host=localhost;Database=honua_test;Username=honua;Password=${HONUA_CERT_DB_PASSWORD};Application Name=honua-mcp-cert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"             -e Security__ConnectionEncryption__MasterKey="${key}"             -e Security__ConnectionEncryption__Salt="${salt}"             -e HONUA_ADMIN_PASSWORD="Ci-Protocol-Api-Key-2026!"             -e Kestrel__Endpoints__Http__Url="http://+:8080"             -e Kestrel__Endpoints__Http__Protocols="Http1"             --env-file "${HONUA_MCP_OPS_ENV_FILE}" --env-file "${HONUA_MCP_LOCATION_ENV_FILE}" "${SERVER_IMAGE}"
+          # The corpus proves anonymous handshake, empty anonymous catalog and per-call refusal, so
+          # run the documented open-discovery mode rather than the Production 401-at-initialize default.
+          docker run -d --name honua-server --network host             -e ASPNETCORE_ENVIRONMENT=Production             -e Licensing__Mode=Disabled             -e Mcp__RequireAuthForDiscovery=false             --env-file "${kms_env}"             -e Jobs__RequireDurableStore=true             -e ConnectionStrings__DefaultConnection="Host=localhost;Database=honua_test;Username=honua;Password=${HONUA_CERT_DB_PASSWORD};Application Name=honua-mcp-cert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"             -e Security__ConnectionEncryption__MasterKey="${key}"             -e Security__ConnectionEncryption__Salt="${salt}"             -e HONUA_ADMIN_PASSWORD="Ci-Protocol-Api-Key-2026!"             -e Kestrel__Endpoints__Http__Url="http://+:8080"             -e Kestrel__Endpoints__Http__Protocols="Http1"             --env-file "${HONUA_MCP_OPS_ENV_FILE}" --env-file "${HONUA_MCP_LOCATION_ENV_FILE}" "${SERVER_IMAGE}"
           for i in $(seq 1 60); do
             [[ "$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://localhost:8080/healthz/ready || true)" == 200 ]] && exit 0
             if [[ "$(docker inspect -f '{{.State.Running}}' honua-server 2>/dev/null || true)" != true ]]; then
@@ -667,7 +664,8 @@ jobs:
           fi
 
       - name: Emit normalized digest-bound fragment
-        if: always()
+        # Both client lanes must have run; an earlier failure already fails the job.
+        if: always() && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
         env:
           EXECUTED_TIER: ${{ steps.identity.outputs.tier }}
           SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
@@ -707,7 +705,6 @@ jobs:
             certification/artifacts/server-harness-source-binding.json
             certification/artifacts/*.plan-validation.raw.json
             certification/artifacts/*.render-validation.raw.json
-            certification/artifacts/*.map-package.raw.json
             certification/artifacts/*.ingest-publish.raw.json
             certification/artifacts/*.canonical-style.raw.json
             certification/artifacts/*.canonical-execute-plan.raw.json
@@ -725,7 +722,6 @@ jobs:
             certification/artifacts/ops-events-manifest-binding.json
             certification/artifacts/ops-events-declaration.json
             certification/artifacts/owned-authorization-declaration.json
-            certification/artifacts/*.app-package.raw.json
             certification/artifacts/*.canonical-publish-result.raw.json
             certification/artifacts/*.canonical-publish-result.setup.json
             certification/artifacts/*.canonical-style.raw.json.setup.json
@@ -754,7 +750,6 @@ jobs:
             certification/ops-events-validation-pins.json
             certification/.grounding-status-validation/source-binding.json
             certification/grounding-status-validation-pins.json
-            certification/test/fixtures/offline-app-oracle-vector.json
             certification/test/fixtures/offline-execute-plan-oracle-vector.json
             certification/test/fixtures/offline-location-oracle-vector.json
             certification/test/fixtures/offline-ops-health-oracle-vector.json

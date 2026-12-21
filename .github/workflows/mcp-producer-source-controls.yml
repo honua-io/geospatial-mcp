@@ -47,7 +47,7 @@ jobs:
           npm run prepare:plan
           npm run prepare:render
           npm run prepare:app
-          python3 generate-offline-app-vector.py
+          python3 generate-offline-execute-plan-vector.py
           npm run prepare:location
           npm run prepare:planning
           npm run prepare:direct-cancel
@@ -146,7 +146,6 @@ jobs:
             certification/test/fixtures/offline-grounding-status-oracle-vector.json
             certification/.app-validation/source-binding.json
             certification/app-validation-pins.json
-            certification/test/fixtures/offline-app-oracle-vector.json
             certification/test/fixtures/offline-execute-plan-oracle-vector.json
             certification/.source-controls/check_protocol_certification.py
             certification/.source-controls/digests.py

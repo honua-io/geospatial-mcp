@@ -2,6 +2,11 @@
 
 ## Status
 
+**Withdrawn (2026-12-21).** The standard dropped the `interactivity` profile and this
+record's tools and schemas so that it matches what the reference server serves
+(honua-server ADR-0081 removed Map and App composition from MCP). The text
+below is kept as history only.
+
 Proposed (2026-08-12). Standalone standard decision, and the direct follow-up
 to [ADR-0030](0030-declarative-interactions-and-layout.md) (the reference
 implementation phase is tracked in honua-server; see
@@ -47,7 +52,7 @@ interaction wiring.
 
 Composition documents gain a third standard-owned optional block —
 **`controls`** — defined in
-[`common/controls.schema.json`](../../spec/schemas/common/controls.schema.json)
+`common/controls.schema.json`
 and referenced from both the map-package and app-package resource schemas. Two
 new tools — **`add_control`** and **`remove_control`** — mutate it, joining the
 additive **`composition` conformance profile** ADR-0030 introduced.
@@ -155,9 +160,9 @@ computes on the client without persisting geometry anywhere.
 ### Schema placement
 
 `controls` is defined in a **new sibling** `common/` schema
-([`common/controls.schema.json`](../../spec/schemas/common/controls.schema.json))
+(`common/controls.schema.json`)
 rather than as a third block inside
-[`common/interactions.schema.json`](../../spec/schemas/common/interactions.schema.json).
+`common/interactions.schema.json`.
 The two files then split along the concept boundary they actually have:
 `controls.schema.json` declares *components that exist* in a document, and
 `interactions.schema.json` declares *wiring between components* — including its

@@ -351,6 +351,7 @@ class RetiredNameTest(unittest.TestCase):
         "preview_package": "preview_content",
     }
     RENAMED_FAMILIES = {"Map package": "Map", "App package": "App"}
+    REMOVED_TOOLS = {"create_map", "create_app"}
 
     @classmethod
     def setUpClass(cls):
@@ -363,7 +364,8 @@ class RetiredNameTest(unittest.TestCase):
     def test_index_carries_only_current_names_and_no_alias_fields(self):
         tools = {t["standardName"] for t in self.index["tools"]}
         families = {r["family"] for r in self.index["resources"]}
-        self.assertLessEqual(set(self.RENAMED_TOOLS.values()), tools)
+        self.assertLessEqual(set(self.RENAMED_TOOLS.values()) - self.REMOVED_TOOLS, tools)
+        self.assertFalse(tools & self.REMOVED_TOOLS)
         self.assertLessEqual(set(self.RENAMED_FAMILIES.values()), families)
         self.assertFalse(tools & set(self.RENAMED_TOOLS))
         self.assertFalse(families & set(self.RENAMED_FAMILIES))
@@ -391,9 +393,8 @@ class RetiredNameTest(unittest.TestCase):
     def test_former_family_name_is_rejected(self):
         for former, current in self.RENAMED_FAMILIES.items():
             manifest = copy.deepcopy(self.reference)
-            for res in manifest["resources"]:
-                if res["family"] == current:
-                    res["family"] = former
+            uri_form = next(r["uriForm"] for r in self.index["resources"] if r["family"] == current)
+            manifest["resources"].append({"family": former, "uriForm": uri_form})
             level, errors, _warnings = _check(manifest, self.index)
             self.assertEqual(level, "FAIL", former)
             self.assertTrue(any(f"'{former}' is not a standard family" in e for e in errors), former)
@@ -401,14 +402,14 @@ class RetiredNameTest(unittest.TestCase):
     def test_former_profile_name_claims_no_profile(self):
         index = copy.deepcopy(self.index)
         for t in index["tools"]:
-            if t["standardName"] == "bind_component_context":
+            if t["standardName"] == "edit_features":
                 t["implementationStatus"] = "implemented"
         manifest = copy.deepcopy(self.reference)
         manifest["implementation"]["profiles"] = ["base", "composition"]
         level, errors, warnings = _check(manifest, index, strict=True)
         self.assertEqual(errors, [])
         self.assertEqual(level, "FULL")
-        self.assertTrue(any("'bind_component_context' belongs to the 'interactivity' conformance "
+        self.assertTrue(any("'edit_features' belongs to the 'mutation' conformance "
                             "profile, which this manifest does not declare" in w for w in warnings))
 
 
@@ -465,7 +466,7 @@ class RetiredVocabularyTest(unittest.TestCase):
                 self.assertEqual([(n, rule) for _p, n, rule, _r, _l in findings],
                                  [(2, "composition-profile-value")])
         self.assertEqual(cv.scan_text("spec/x.json", json.dumps(
-            {"profiles": ["base", "interactivity"]}, indent=2), self.allowlist), [])
+            {"profiles": ["base", "mutation"]}, indent=2), self.allowlist), [])
 
     def test_stale_exception_is_reported(self):
         allowlist = {"exceptions": [{"path": "AGENTS.md", "rule": "hosted-layer",

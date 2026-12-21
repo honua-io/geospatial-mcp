@@ -1,4 +1,3 @@
-import { mapPackageScenarios } from "./map-package-validation.mjs";
 import { locationScenarios } from "./location-validation.mjs";
 import { CLIENTS } from "./requirements.mjs";
 import { certificationFailed } from "./semantic-verdict.mjs";
@@ -56,7 +55,6 @@ if (checks.initialize.result === "pass") {
   await readScenarios((name, arguments_) => client.callTool({ name, arguments: arguments_ }), record);
   await planScenarios((name, arguments_) => client.callTool({ name, arguments: arguments_ }), record);
   await renderScenarios((name, arguments_) => client.callTool({ name, arguments: arguments_ }), record);
-  await mapPackageScenarios(record, CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version);
   // Location binds the exact bootstrap runtime (including its start time), so it runs
   // here, before any journey restarts the disposable candidate.
   await locationScenarios(record, CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version,

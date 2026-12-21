@@ -111,7 +111,7 @@ jobs:
           echo "HONUA_RELEASE_CHECKER=${GITHUB_WORKSPACE}/certification/.source-controls/check_protocol_certification.py" >> "${GITHUB_ENV}"
       - name: Verify complete source controls without candidate admission
         run: |
-          python3 -m unittest discover -s test -p 'test_fetch*.py' -v
+          python3 -m unittest discover -s test -p 'test_*.py' -v
           npm test
       - name: Retain source-only control provenance
         if: always()

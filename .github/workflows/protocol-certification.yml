@@ -215,7 +215,7 @@ jobs:
       - name: Verify pinned clients and corpus
         run: |
           npm ci --ignore-scripts
-          python3 -m unittest discover -s test -p 'test_fetch*.py' -v
+          python3 -m unittest discover -s test -p 'test_*.py' -v
           npm test
           test "$(node -p "require('./node_modules/@modelcontextprotocol/sdk/package.json').version")" = "${MCP_SDK_VERSION}"
           test "$(node -p "require('./node_modules/@modelcontextprotocol/inspector/package.json').version")" = "${MCP_INSPECTOR_VERSION}"
@@ -770,7 +770,7 @@ jobs:
       - name: Enforce MCP certification failure semantics
         if: always()
         run: |
-          if [[ "${{ steps.deployment-workspace.outcome }}" == "failure" || "${{ steps.cancellation-harness.outcome }}" == "failure" || "${{ steps.render-bootstrap.outcome }}" == "failure" || "${{ steps.sdk.outcome }}" == "failure" || "${{ steps.inspector.outcome }}" == "failure" || "${{ steps.planning.outcome }}" == "failure" || "${{ steps.direct-cancel.outcome }}" == "failure" || "${{ steps.ingest-publish.outcome }}" == "failure" || "${{ steps.canonical-style.outcome }}" == "failure" || "${{ steps.execute-plan.outcome }}" == "failure" || "${{ steps.ops-events-setup.outcome }}" == "failure" || "${{ steps.ops-events.outcome }}" == "failure" || "${{ steps.grounding-status.outcome }}" == "failure" || "${{ steps.publish-result.outcome }}" == "failure" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
+          if [[ "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
             echo "MCP certification runner step(s) failed; downstream workflows must not pass this lane as green."
             exit 1
           fi

@@ -6,7 +6,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs",
+    "test": "node --test 'test/**/*.test.mjs'",
     "run:sdk": "node run-sdk.mjs",
     "prepare:plan": "python3 fetch-plan-validation.py --destination .plan-validation",
     "prepare:planning": "python3 fetch-planning-validation.py --destination .planning-validation",

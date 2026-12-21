@@ -320,13 +320,13 @@ container/image/source restart. This first path requires Completed; queued or
 approval-pending outcomes remain nonpass and async publication stays open under
 release699. This adds no large-cloud-import or hidden-side-effect-exclusion claim.
 The protected per-operation auth/cohort policy remains an explicit unmet global
-prerequisite; all82 rows and previous behavior requirements remain mandatory.
+prerequisite; all 70 rows and previous behavior requirements remain mandatory.
 
 Canonical style consumption is tracked in #114 and release705. The thin consumer
 invokes release-owned authenticated `get_style` / `apply_style_preset` scenarios,
 original installed-client wire evidence, independent committed-state census,
 authored PNG color/geometry and exact owned-container restart. All executable
-setup/scenario/oracle/state code belongs to honua-release. The unchanged82-row
+setup/scenario/oracle/state code belongs to honua-release. The unchanged 70-row
 catalog still requires per-operation auth/cohort/global/current-candidate proof;
 protected styles cannot satisfy the frozen anonymous-public-v1 policy. Offline
 controls and historical source paths never qualify that boundary.
@@ -358,7 +358,7 @@ is accepted; all27 source bytes are verified before import/setup/calls/rejudging
 The protected source pin is adopted only after normal release producer landing.
 
 This source adapter does not qualify the historical selected image, current
-client-cohort mismatch, unresolved authenticated requirement adoption, or all82
+client-cohort mismatch, unresolved authenticated requirement adoption, or all 70
 rows. Actual two-client execution remains required; pending/denied/failed
 publication and Inspector local discovery refusal retain nonpass outcomes.
 
@@ -505,7 +505,7 @@ original release obligations remain separate. Private managed keys stay in
 local temporary files; public raw and partial outcomes remain in artifacts.
 The offline generator supplies synthetic regression controls only. Receipt
 creation still requires the protected oracle plus the unchanged authorization,
-client, source, image, global behavior, required tier and complete82-row gates.
+client, source, image, global behavior, required tier and complete 70-row gates.
 
 ## Deployment and workspace proof
 

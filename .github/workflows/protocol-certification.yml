@@ -664,7 +664,8 @@ jobs:
           fi
 
       - name: Emit normalized digest-bound fragment
-        if: always()
+        # Both client lanes must have run; an earlier failure already fails the job.
+        if: always() && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
         env:
           EXECUTED_TIER: ${{ steps.identity.outputs.tier }}
           SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}

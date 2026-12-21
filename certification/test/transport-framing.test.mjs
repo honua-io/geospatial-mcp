@@ -49,14 +49,6 @@ const MALFORMED_CASES = [
     },
   },
   {
-    name: "partial-sse-stream",
-    handle(_body, response) {
-      response.writeHead(200, { "content-type": "text/event-stream" });
-      response.write('event: message\ndata: {"jsonrpc":"2.0","id":1,"res');
-      response.destroy();
-    },
-  },
-  {
     name: "protocol-version-mismatch",
     handle(body, response) {
       response.writeHead(200, { "content-type": "application/json" });
@@ -181,50 +173,63 @@ for (const runner of ["sdk", "inspector"]) {
   }
 }
 
-test("sdk rejects mismatched JSON-RPC response id without accepting initialize or leaking credentials", async () => {
-  const received = [];
-  const listener = createServer(async (request, response) => {
-    if (request.method !== "POST") {
-      response.writeHead(405).end();
-      return;
+const TIMEOUT_BOUNDED_SDK_CASES = [
+  {
+    name: "mismatched JSON-RPC response id",
+    handle(body, response) {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({
+        jsonrpc: "2.0",
+        id: typeof body.id === "number" ? body.id + 999 : "wrong-id",
+        result: {
+          protocolVersion: "2025-06-18",
+          capabilities: { tools: {} },
+          serverInfo: { name: "malformed-peer", version: "0.0.0" },
+        },
+      }));
+    },
+  },
+  {
+    name: "partial SSE stream (flushed headers and truncated frame)",
+    handle(_body, response) {
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.flushHeaders();
+      response.write('event: message\ndata: {"jsonrpc":"2.0","id":1,"res', () => {
+        response.destroy();
+      });
+    },
+  },
+];
+
+// Streamable HTTP drops unmatched ids and truncated SSE frames rather than failing
+// synchronously, so bound client.connect() to 1s instead of waiting for the 60s default.
+for (const framingCase of TIMEOUT_BOUNDED_SDK_CASES) {
+  test(`sdk rejects ${framingCase.name} without accepting initialize or leaking credentials`, async () => {
+    const received = [];
+    const listener = createFramingServer(framingCase, received);
+    const client = new Client({ name: "geospatial-mcp-framing-control", version: "1.0.0" });
+    try {
+      await new Promise((resolve, reject) => {
+        listener.once("error", reject);
+        listener.listen(0, "127.0.0.1", resolve);
+      });
+      const transport = new StreamableHTTPClientTransport(
+        new URL(`http://127.0.0.1:${listener.address().port}/mcp`),
+        { requestInit: { headers: { "X-API-Key": CREDENTIAL } } },
+      );
+      await assert.rejects(
+        () => client.connect(transport, { timeout: 1_000 }),
+        (error) => {
+          assert.equal(String(error).includes(CREDENTIAL), false, "error leaked credential");
+          assert.match(String(error), /timed out/i);
+          return true;
+        },
+      );
+      assert.ok(received.some((entry) => entry.method === "initialize"));
+    } finally {
+      await client.close().catch(() => {});
+      listener.closeAllConnections();
+      await new Promise((resolve) => listener.close(resolve));
     }
-    const chunks = [];
-    for await (const chunk of request) chunks.push(chunk);
-    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    received.push({ method: body.method, id: body.id });
-    response.writeHead(200, { "content-type": "application/json" });
-    response.end(JSON.stringify({
-      jsonrpc: "2.0",
-      id: typeof body.id === "number" ? body.id + 999 : "wrong-id",
-      result: {
-        protocolVersion: "2025-06-18",
-        capabilities: { tools: {} },
-        serverInfo: { name: "malformed-peer", version: "0.0.0" },
-      },
-    }));
   });
-  const client = new Client({ name: "geospatial-mcp-framing-control", version: "1.0.0" });
-  try {
-    await new Promise((resolve, reject) => {
-      listener.once("error", reject);
-      listener.listen(0, "127.0.0.1", resolve);
-    });
-    const transport = new StreamableHTTPClientTransport(
-      new URL(`http://127.0.0.1:${listener.address().port}/mcp`),
-      { requestInit: { headers: { "X-API-Key": CREDENTIAL } } },
-    );
-    await assert.rejects(
-      () => client.connect(transport, { timeout: 1_000 }),
-      (error) => {
-        assert.equal(String(error).includes(CREDENTIAL), false, "error leaked credential");
-        assert.match(String(error), /timed out/i);
-        return true;
-      },
-    );
-    assert.ok(received.some((entry) => entry.method === "initialize"));
-  } finally {
-    await client.close().catch(() => {});
-    listener.closeAllConnections();
-    await new Promise((resolve) => listener.close(resolve));
-  }
-});
+}

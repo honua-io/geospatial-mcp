@@ -13,6 +13,14 @@ import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, ListResources
 
 const manifest = JSON.parse(await readFile(new URL("../../conformance/manifests/honua.manifest.json", import.meta.url), "utf8"));
 
+function unknownTool(mode, name) {
+  const text = `Unknown MCP tool '${name}'.`;
+  return mode === "framed"
+    ? new McpError(ErrorCode.InvalidParams, "The request failed (invalid_argument).",
+      { code: "invalid_argument", detail: text, dataTrust: "untrusted_external_data" })
+    : new McpError(ErrorCode.InvalidParams, text, { code: "invalid_argument" });
+}
+
 async function execute(mode, runner = "sdk") {
   const directory = await mkdtemp(join(tmpdir(), "mcp-wire-controls-"));
   const seedPath = join(directory, "seed.sql");
@@ -102,11 +110,7 @@ async function execute(mode, runner = "sdk") {
         return { structuredContent: output, content: [{ type: "text", text: JSON.stringify(text) }] };
       }
       if (mode === "unknown-success") return { structuredContent: { accepted: true }, content: [] };
-      if (mode === "framed") {
-        throw new McpError(ErrorCode.InvalidParams, "The request failed (invalid_argument).",
-          { code: "invalid_argument", detail: `Unknown MCP tool '${value.params.name}'.`, dataTrust: "untrusted_external_data" });
-      }
-      throw new McpError(ErrorCode.InvalidParams, `Unknown MCP tool '${value.params.name}'.`, { code: "invalid_argument" });
+      throw unknownTool(mode, value.params.name);
     };
     server.setRequestHandler(CallToolRequestSchema, async (value) => {
       const result = await callTool(value);

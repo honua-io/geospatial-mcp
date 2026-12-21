@@ -1,5 +1,6 @@
 // Assertions shared by real certification drivers and deliberately broken-client controls.
 import { isDeepStrictEqual } from "node:util";
+import { DATA_TRUST, unframeToolResult } from "./result-frame.mjs";
 
 export const MISSING_TOOL = "__certification_missing_tool__";
 // Inspector 2.10.1 resolves --tool-name against tools/list and never sends
@@ -10,11 +11,16 @@ export function toolOutput(result) {
   if (!result || typeof result !== "object" || (result.isError !== undefined && typeof result.isError !== "boolean")) {
     throw new Error("malformed MCP tool result");
   }
-  if (result.structuredContent && typeof result.structuredContent === "object") return result.structuredContent;
-  const text = result.content?.filter((item) => item.type === "text");
+  const { structuredContent, content, parse } = unframeToolResult(result);
+  if (structuredContent && typeof structuredContent === "object") return structuredContent;
+  const text = content?.filter((item) => item.type === "text");
   if (text?.length !== 1) throw new Error("missing unique structured tool output");
-  return JSON.parse(text[0].text);
+  return parse(text[0].text);
 }
+
+// A server may keep the JSON-RPC message in its own words and carry the request's text in data.detail.
+const namesMissingTool = (failure) => [failure.message, failure.data?.detail]
+  .some((text) => typeof text === "string" && text.includes(MISSING_TOOL));
 
 export async function missingTool(client) {
   let failure;
@@ -22,8 +28,10 @@ export async function missingTool(client) {
   try { result = await client.callTool({ name: MISSING_TOOL, arguments: {} }); }
   catch (error) { failure = error; }
   if (failure) {
-    if (failure.code !== -32602 || failure.data?.code !== "invalid_argument"
-        || !String(failure.message).includes(MISSING_TOOL)) throw new Error("missing tool did not produce typed unknown-tool error");
+    if (failure.code !== -32602 || failure.data?.code !== "invalid_argument" || !namesMissingTool(failure)
+        || (failure.data.dataTrust !== undefined && failure.data.dataTrust !== DATA_TRUST)) {
+      throw new Error("missing tool did not produce typed unknown-tool error");
+    }
     return { rejected: true, protocolCode: failure.code, code: failure.data.code };
   }
   const output = toolOutput(result);
@@ -63,8 +71,9 @@ export function inspectorServerToolError({ exitCode, stdout, stderr }) {
       || output.features || output.layers || output.resourceUri) {
     throw new Error("server did not reject the incomplete feature query");
   }
-  const text = result.content?.filter((item) => item.type === "text");
-  if (text?.length !== 1 || !isDeepStrictEqual(JSON.parse(text[0].text), output)) {
+  const { content, parse } = unframeToolResult(result);
+  const text = content?.filter((item) => item.type === "text");
+  if (text?.length !== 1 || !isDeepStrictEqual(parse(text[0].text), output)) {
     throw new Error("server tool error text did not match structured content");
   }
   return { rejected: true, code: "invalid_argument", tool: INSPECTOR_SERVER_ERROR_TOOL, serverOrigin: true };
@@ -92,11 +101,13 @@ export async function authenticationDenial(client) {
         ["kind", "message"].includes(key) ? typeof value !== "string" : !["stepId", "violations"].includes(key) || value !== null))) {
     throw new Error("anonymous refusal returned unexpected nested error data");
   }
+  const { framed, content, parse } = unframeToolResult(result);
+  const frameMetadata = framed ? ["dataTrust", "boundary"] : [];
   if (Object.keys(result).some((key) => !["isError", "structuredContent", "content", "_meta"].includes(key))
-      || (result._meta != null && (typeof result._meta !== "object" || Object.keys(result._meta).length !== 0))
-      || (result.content !== undefined && (!Array.isArray(result.content) || result.content.length > 1
-        || result.content.some((item) => item.type !== "text" || Object.keys(item).some((key) => !["type", "text"].includes(key))
-          || !isDeepStrictEqual(JSON.parse(item.text), output))))) {
+      || (result._meta != null && (typeof result._meta !== "object" || Object.keys(result._meta).some((key) => !frameMetadata.includes(key))))
+      || (content !== undefined && (!Array.isArray(content) || content.length > 1
+        || content.some((item) => item.type !== "text" || Object.keys(item).some((key) => !["type", "text"].includes(key))
+          || !isDeepStrictEqual(parse(item.text), output))))) {
     throw new Error("anonymous refusal returned secondary content or metadata");
   }
   return { rejected: true, code: output.code, requiresReauthentication: true };

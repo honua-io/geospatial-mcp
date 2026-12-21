@@ -261,6 +261,17 @@ invalid-WKB rejection. `build-fragment.mjs` reruns that same oracle and checks i
 source, fixture and candidate binding before admitting this one operation. All
 82 governed rows and existing authentication/error/cancellation/pagination gates
 remain required; this producer does not submit a GP job or qualify missing rows.
+The probes and the entity oracle read a tool result in either of two layouts.
+A plain result is read as it stands. A framed result opens with a notice block
+and ends with a closing marker block; both carry one per-response boundary,
+which `_meta` repeats beside `"dataTrust": "untrusted_external_data"`, and a
+structured object carries the same `dataTrust` marker. `result-frame.mjs`
+checks the notice, the marker, the boundary and the metadata together, then
+hands the enclosed blocks to the same assertions as a plain result. A result
+that carries a marker block or the trust metadata without the rest is refused.
+The unknown-tool proof also accepts a server-worded JSON-RPC message when
+`error.data.detail` names the tool.
+
 Entity grounding calls `honua_resolve_entity` through each installed canonical
 client using the candidate-bound authored service name and ID. Exact identity,
 ranking, count and JSON representations must agree. A missing name must return

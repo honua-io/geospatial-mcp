@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { frameToolResult } from "./frame-fixture.mjs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, ListResourcesRequestSchema,
@@ -46,7 +47,7 @@ async function execute(mode, runner = "sdk") {
     });
     server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [] }));
     server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
-    server.setRequestHandler(CallToolRequestSchema, async (value) => {
+    const callTool = async (value) => {
       if (request.headers["x-api-key"] !== "control-key") {
         return mode === "auth-success" ? { structuredContent: { layers: [{ name: "leaked" }] }, content: [] }
           : { isError: true, structuredContent: { status: "error", code: "unauthenticated", requiresReauthentication: true }, content: [] };
@@ -101,7 +102,15 @@ async function execute(mode, runner = "sdk") {
         return { structuredContent: output, content: [{ type: "text", text: JSON.stringify(text) }] };
       }
       if (mode === "unknown-success") return { structuredContent: { accepted: true }, content: [] };
+      if (mode === "framed") {
+        throw new McpError(ErrorCode.InvalidParams, "The request failed (invalid_argument).",
+          { code: "invalid_argument", detail: `Unknown MCP tool '${value.params.name}'.`, dataTrust: "untrusted_external_data" });
+      }
       throw new McpError(ErrorCode.InvalidParams, `Unknown MCP tool '${value.params.name}'.`, { code: "invalid_argument" });
+    };
+    server.setRequestHandler(CallToolRequestSchema, async (value) => {
+      const result = await callTool(value);
+      return mode === "framed" ? frameToolResult(result) : result;
     });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     response.on("close", () => { void transport.close(); void server.close(); });
@@ -230,5 +239,18 @@ for (const runner of ["sdk", "inspector"]) {
       ]);
       assert.equal(result.checks["behavior/cancellation"].result, "skip");
     }
+  });
+}
+
+for (const runner of ["sdk", "inspector"]) {
+  test(`real ${runner} certifies the same semantics when every tool result is framed`, async () => {
+    const { result, calls, rawEntity } = await execute("framed", runner);
+    // The plan oracle is pinned from the release source and judges its own retained observations.
+    for (const name of ["behavior/auth", "behavior/error", "tools/call:list_capabilities", "tools/call:list_layers",
+      "tools/call:query_features", "tools/call:resolve_entity"]) {
+      assert.equal(result.checks[name].result, "pass", JSON.stringify(result.checks[name]));
+    }
+    assert.ok(rawEntity.every((row) => row.result._meta?.dataTrust === "untrusted_external_data"), "raw framed responses are retained");
+    assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
   });
 }

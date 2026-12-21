@@ -4,8 +4,8 @@
 
 Proposed (2026-12-10). Standalone additive standard decision defining the optional
 `eo-gpu` conformance profile. Planned as a backward-compatible **MINOR**
-(`SPEC_VERSION 1.1`) addition: no `base`-, `mutation`-, `analysis`-, or
-`interactivity`-conformant server or client is broken.
+(`SPEC_VERSION 1.1`) addition: no `base`-, `mutation`- or `analysis`-conformant
+server or client is broken.
 
 ## Context
 
@@ -71,8 +71,8 @@ Introduce an optional **`eo-gpu`** conformance profile comprising:
 
 ## Consequences
 
-- **Additive compatibility:** Existing `base`, `mutation`, `analysis`, and
-  `interactivity` manifests and clients remain valid with zero changes.
+- **Additive compatibility:** Existing `base`, `mutation` and `analysis`
+  manifests and clients remain valid with zero changes.
 - **Cost & security posture:** Removing `resourceHints` and enforcing host
   allowlists + AOI/tile caps at admission prevents runaway GPU spend and SSRF
   uniformly across MCP, OGC API Processes, and GeoServices `GPServer`.

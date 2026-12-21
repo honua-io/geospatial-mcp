@@ -19,7 +19,7 @@ npm run prepare:ops-events
 npm run prepare:grounding-status
 python3 fetch-certification-requirements.py --destination ../.certification
 python3 fetch-ops-events-manifest.py --governance-binding ../.certification/source-binding.json --destination artifacts
-python3 generate-offline-app-vector.py
+python3 generate-offline-execute-plan-vector.py
 python3 generate-offline-location-vector.py
 python3 generate-offline-planning-vector.py
 python3 generate-offline-direct-cancel-vector.py
@@ -174,10 +174,13 @@ A local `tool_not_found` refusal is not that proof. Its protected-tool
 authentication probe uses an anonymous session and validates the actual typed
 tool refusal.
 
-The producer matches the existing governed catalog: 41 operations per client,
-82 rows in total. The retired `propose_operation` is a known gap in the published
-vocabulary and is already absent from that catalog; it is not a required runtime
-operation. Tests construct their expected catalog independently from the
+The producer certifies 35 operations per client, 70 rows in total. The retired
+`propose_operation` is a known gap in the published vocabulary and is absent from
+the governed catalog. honua-server ADR-0081 removed the Map and App composition
+tools and draft resources: the standard dropped `create_map` and `create_app`, and
+`validate_content`, `preview_content` and the `Map` and `App` resources are known
+gaps, so the producer has no rows for any of them. The governed catalog must drop the same twelve rows before a live
+run can join it. Tests construct their expected catalog independently from the
 published vocabulary, so a stale producer entry cannot validate itself.
 Most tool/resource workflows still
 need executable semantic scenarios and candidate evidence under geospatial-mcp#95
@@ -259,7 +262,7 @@ and a copy with only WKB corrupted. Both raw outputs survive oracle failure in
 validation output schema, executable/no-approval success and actionable typed
 invalid-WKB rejection. `build-fragment.mjs` reruns that same oracle and checks its
 source, fixture and candidate binding before admitting this one operation. All
-82 governed rows and existing authentication/error/cancellation/pagination gates
+70 governed rows and existing authentication/error/cancellation/pagination gates
 remain required; this producer does not submit a GP job or qualify missing rows.
 The probes and the entity oracle read a tool result in either of two layouts.
 A plain result is read as it stands. A framed result opens with a notice block
@@ -282,9 +285,10 @@ raw request/response pairs are retained, including failed or partial attempts.
 The fragment builder rejudges those observations and still requires the same
 candidate, seed and global behavior evidence before admitting either row.
 
-The map-package journey consumes the same authenticated `npm run prepare:render`
+The fixed-launcher journeys (ingest/publication, canonical style, plan execution
+and worker result publication) consume the same authenticated `npm run prepare:render`
 path, extended to twenty-three files from one protected immutable release revision
-(the eight render/setup dependencies plus map-package Python/JavaScript, the
+(the eight render/setup dependencies plus the shared Python/JavaScript helpers, the
 transparent wire observer, fixed launcher/SDK runner, package-file manifest and
 three ingest/publication execution/state/oracle files and three canonical-style
 execution/state/oracle files plus three canonical plan-execution files). Hashes bind the complete set before import/setup
@@ -297,19 +301,7 @@ anonymous credentials. Original CLI diagnostics remain separate from original
 server wire bytes; numeric errors discarded by Inspector are observer evidence.
 Only credential fingerprints (salted scrypt) and session hashes are retained.
 
-This journey checks explicit source selectors/filter/metadata and independently
-authored extent, two typed invalid selectors, fresh identifier/lifecycle readback,
-unknown URI and fresh anonymous creation/resource refusals. A local Inspector
-catalog refusal without the actual tool wire request remains nonpass. The current draft store is bounded per-replica
-scratch; restart/another replica may lose it. This does not prove durable save,
-full saved-body readback, deployment, catalog/style resolution or live-model
-composition. Its raw adapter proof cannot mint an anonymous-public-v1 receipt:
-the historical frozen anonymous catalog conflicts with authenticated package reads and
-remains explicitly nonpassing. All 82 governed rows, installed-versus-selected
-client-version mismatch and existing global behavior/cancellation gates remain
-required. A historical image run adds adapter evidence only.
-
-Map-package calls and fresh reads use the protected release-owned fixed launcher,
+Fixed-launcher calls and fresh reads use the protected release-owned fixed launcher,
 SDK child runner and authenticated npm package-file manifest. This producer
 supplies only its installed `node_modules` root and private expected credential;
 no raw callback implementation or client-reported identity is selectable. The
@@ -341,13 +333,13 @@ container/image/source restart. This first path requires Completed; queued or
 approval-pending outcomes remain nonpass and async publication stays open under
 release699. This adds no large-cloud-import or hidden-side-effect-exclusion claim.
 The protected per-operation auth/cohort policy remains an explicit unmet global
-prerequisite; all82 rows and previous behavior requirements remain mandatory.
+prerequisite; all 70 rows and previous behavior requirements remain mandatory.
 
 Canonical style consumption is tracked in #114 and release705. The thin consumer
 invokes release-owned authenticated `get_style` / `apply_style_preset` scenarios,
 original installed-client wire evidence, independent committed-state census,
 authored PNG color/geometry and exact owned-container restart. All executable
-setup/scenario/oracle/state code belongs to honua-release. The unchanged82-row
+setup/scenario/oracle/state code belongs to honua-release. The unchanged 70-row
 catalog still requires per-operation auth/cohort/global/current-candidate proof;
 protected styles cannot satisfy the frozen anonymous-public-v1 policy. Offline
 controls and historical source paths never qualify that boundary.
@@ -365,7 +357,7 @@ server restart. Geometry, mutation, persistence and restart mechanics remain in
 honua-release; this repository only wires verified invocation, results and proof
 rejudging. Full partial raw wire and original client diagnostics are uploaded on
 failure. No fixture planner, cancellation or worker-cessation credit is implied.
-All 82 rows and current auth/cohort/global prerequisites remain required; a failed
+All 70 rows and current auth/cohort/global prerequisites remain required; a failed
 historical-image diagnostic never qualifies the intended release candidate.
 
 The thin `publish-result-validation.mjs` consumer invokes the protected
@@ -379,7 +371,7 @@ is accepted; all27 source bytes are verified before import/setup/calls/rejudging
 The protected source pin is adopted only after normal release producer landing.
 
 This source adapter does not qualify the historical selected image, current
-client-cohort mismatch, unresolved authenticated requirement adoption, or all82
+client-cohort mismatch, unresolved authenticated requirement adoption, or all 70
 rows. Actual two-client execution remains required; pending/denied/failed
 publication and Inspector local discovery refusal retain nonpass outcomes.
 
@@ -411,7 +403,7 @@ qualification evidence.
 Refs [release695](https://github.com/honua-io/honua-release/issues/695) and
 [issue120](https://github.com/honua-io/geospatial-mcp/issues/120): matching cohort
 preparation, actual selected-candidate authority execution and missing primary
-journeys remain. All 82 candidate rows remain unqualified; the currently authored
+journeys remain. All 70 candidate rows remain unqualified; the currently authored
 35 primary paths and at least 47 missing primary flows receive no new execution
 credit from this source change. The historical style/worker failures and old
 selected image/cohort rejection remain retained.
@@ -421,32 +413,20 @@ of selected-catalog or candidate startup. It authenticates the unchanged pinned
 oracle dependencies and existing reviewed receipt checker; it cannot satisfy or
 replace the required actual `certify` verdict. The admission regression uses
 a complete current-source synthetic execute-plan
-proof and bootstrap produced by `generate-offline-app-vector.py`, with global
+proof and bootstrap produced by `generate-offline-execute-plan-vector.py`, with global
 behavior, authority, tier and raw-wire mutation checks. It supplies no actual
 candidate credit. The untouched execute-plan proof from run 39284007212 remains
 an archived rejection control: its original helper and fixture cannot qualify
 through the current oracle. No historical helper fallback is loaded.
 
-### App package source consumer
+### Execute-plan source bundle
 
-The app consumer fetches a separate complete 14-file protected release bundle
-with `npm run prepare:app`. Its source commit matches the live render pin.
-Retained execute proof 39284007212 is archived and rejected by the current helper.
-The release-owned journey composes an actual
-map package and execution artifact into an app draft, then checks draft resource
-reads and generic declared-requirements validation and preview. Authority checks
-include the actual review calls and anonymous refusals.
-
-Fresh-session draft reads do not prove restart durability. Generic review does
-not resolve or execute opaque package payloads; preview proves the returned plan,
-not an independent database mutation census. Offline oracle vectors and source
-controls grant no installed-client or candidate qualification. All original
-qualification requirements remain in force.
-
-Source controls generate their explicitly offline vector with
-`python3 generate-offline-app-vector.py`, fetching the complete protected
-production and control dependencies at the same reviewed source. The retained
-vector records every source blob and preserves the original bootstrap bytes.
+`npm run prepare:app` fetches the complete 14-file protected release bundle that the
+offline execute-plan controls need. Its source commit matches the live render pin.
+`python3 generate-offline-execute-plan-vector.py` authenticates the same reviewed
+source and records every source blob and the original bootstrap bytes. Offline
+oracle vectors and source controls grant no installed-client or candidate
+qualification.
 
 The Ops health consumer uses a separate complete 18-file protected bundle through
 `npm run prepare:ops-health`. Both original operations run through the installed
@@ -459,7 +439,7 @@ this does not establish persisted health history or deployment success.
 bundle and its complete control dependencies from one protected source. Its
 explicitly offline SDK and Inspector vectors retain every source blob and the
 original bootstrap bytes. These controls grant no installed-client or candidate
-qualification and preserve all 82 original rows and existing admission gates.
+qualification and preserve all 70 original rows and existing admission gates.
 
 ## Findings and durable event reads
 
@@ -468,7 +448,7 @@ bundle, including its configuration, single-use SQL setup, managed-caller
 fixture and independent observer/oracle dependencies. Its four primary keys are
 `tools/call:ops_findings`, `tools/call:alert_events`, `tools/call:operate_events`
 and `resources/read:Ops findings`. Both installed canonical clients must exercise
-them; the original 82-row denominator, authority policy, global behavior and tier
+them; the original 70-row denominator, authority policy, global behavior and tier
 requirements are preserved.
 
 The workflow retains `platform-manifest.yaml` from the same authenticated release
@@ -509,7 +489,7 @@ judgment for each of the six original operation/client rows.
 Declared release status is a configuration projection. These checks do not
 establish deployed health, a live model, or an exact candidate pass from an
 offline vector or source-only workflow. Actual candidate execution and the
-original 82-row gates remain separate. Refs #127 and honua-io/honua-release#728.
+original 70-row gates remain separate. Refs #127 and honua-io/honua-release#728.
 
 ## Planning disclosure and validation handoff
 
@@ -538,7 +518,7 @@ original release obligations remain separate. Private managed keys stay in
 local temporary files; public raw and partial outcomes remain in artifacts.
 The offline generator supplies synthetic regression controls only. Receipt
 creation still requires the protected oracle plus the unchanged authorization,
-client, source, image, global behavior, required tier and complete82-row gates.
+client, source, image, global behavior, required tier and complete 70-row gates.
 
 ## Deployment and workspace proof
 
@@ -554,7 +534,7 @@ independently observed succeeded workflow history. Missing target/history,
 protected canonical publication writer, declared owned tenant configuration,
 normal identity binding or original client evidence remains NONPASS. A rollback
 proposal proves neither approval nor actuation or deployment health. Offline
-source controls preserve the 82-row denominator and grant no candidate credit.
+source controls preserve the 70-row denominator and grant no candidate credit.
 
 The owned certification boot explicitly composes the protected tenant and Studio
 end-user authorization options with the existing declared ControlPlane options

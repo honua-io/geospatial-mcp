@@ -2,6 +2,11 @@
 
 ## Status
 
+**Withdrawn (2026-12-21).** The standard dropped the `interactivity` profile and this
+record's tools and schemas so that it matches what the reference server serves
+(honua-server ADR-0081 removed Map and App composition from MCP). The text
+below is kept as history only.
+
 Proposed (2026-08-11). Standalone standard decision (the reference
 implementation phase is tracked in honua-server; see
 [Reference implementation status](#reference-implementation-status)).
@@ -58,7 +63,7 @@ Three constraints shape the design:
 
 Composition documents gain two standard-owned, optional blocks —
 **`interactions`** and **`layout`** — defined once in
-[`common/interactions.schema.json`](../../spec/schemas/common/interactions.schema.json)
+`common/interactions.schema.json`
 and referenced from both the map-package and app-package resource schemas.
 Two new composition tools — **`bind_interaction`** and
 **`remove_interaction`** — mutate the `interactions` block. Both tools are
@@ -149,7 +154,7 @@ standard requires its own ADR and joins them to this profile.
 - **`bind_interaction`** — adds or replaces (by `id`) one interaction in a
   composition document. Input: a document reference plus one `interaction`
   object conforming to
-  [`common/interactions.schema.json`](../../spec/schemas/common/interactions.schema.json).
+  `common/interactions.schema.json`.
 - **`remove_interaction`** — removes one interaction by `id`.
 - **Document reference.** The standard-level target is a composition
   document: `{ "mapPackageId": … }` or `{ "appPackageId": … }`. The

@@ -372,8 +372,7 @@ kind requires a taxonomy change and a matching extension in this document.
 - **Pre-execution warnings.** The planner SHOULD warn when the plan
   references artifacts that are not yet available (for example, a Map
   from an in-progress analysis). Build App v1 uses direct
-  BuilderService-backed calls (`create_app`,
-  `preview_app`) that require all bound artifacts to be
+  BuilderService-backed calls (`preview_app`) that require all bound artifacts to be
   resolved at call time; deferred dependency ordering is not available
   in the v1 path. If a future upstream contract adds job-backed
   Builder execution, dependency ordering semantics will follow the
@@ -395,7 +394,7 @@ kind requires a taxonomy change and a matching extension in this document.
   `PublishAction` clarification fires before handoff (see Section 2.1).
 - **Dry-run vs. submit.** `validate_plan` validates template binding and
   artifact references. `execute_plan` is not in scope in v1 for Build
-  App; the v1 Build App MCP tool surface is `create_app` and
+  App; the v1 Build App MCP tool surface is
   `preview_app` (`spec/taxonomy.md` §MCP Tools to Workflow
   Family Mapping). `preview_app` is also a `BuilderPlan` step kind
   (`AI_OPERATOR_TECHNICAL_PLAN.md` §BuilderPlan). `generate_project` is
@@ -453,7 +452,7 @@ families. Downstream orchestration hosts consume those same contracts
 `PipelineService`, but upstream does not yet standardize a shared job object,
 job-status vocabulary, or terminal-state contract for that family. Build App
 keeps v1 planning and direct Builder tool semantics (`validate_plan`,
-`create_app`, `preview_app`), but does not enter the
+`preview_app`), but does not enter the
 `ExecutionJob` handoff model described in Sections 5.2 and 5.3. Automate /
 Deploy execution is deferred; its plan shape is specified in Section 4.4 for
 forward compatibility. Sections 5.1 and 5.2 below therefore distinguish
@@ -515,10 +514,9 @@ for Build App, `DeploymentService` for Automate / Deploy). This
 document does not commit to exact method names until the upstream
 contracts add them.
 
-Build App's v1 boundary-crossing tools are `create_app` and
-`preview_app`. They are direct BuilderService-backed composition
-calls that return builder artifacts or previews, not `ExecutionJob`
-references, and they do not inherit the post-handoff job-state
+Build App's v1 boundary-crossing tool is `preview_app`. It is a direct
+BuilderService-backed composition call that returns builder previews, not `ExecutionJob`
+references, and it does not inherit the post-handoff job-state
 semantics in Section 5.3.
 
 - the planner MUST attach the `intentId` to the submission. The planner
@@ -747,9 +745,9 @@ For Analyze, `AnalysisResultPackage` is surfaced as an MCP resource once the
 execution host marks the backing `ExecutionJob` terminal. For Publish Data,
 `PublishingResultPackage` is surfaced through the publishing contract once
 `PipelineService` reports final publication state; this document does not
-assign Publish Data a shared `ExecutionJob` terminal-state dependency. For
-Build App v1, `App` is produced directly by `create_app` and
-returned to the MCP plane without an intermediate job; when a future upstream
+assign Publish Data a shared `ExecutionJob` terminal-state dependency. The
+standard has no App creation tool: an `App` is built outside MCP and is read
+through its resource without an intermediate job; when a future upstream
 contract adds job-backed Builder execution, result packaging will follow the
 same family-specific execution model. `Deployment` output semantics are
 deferred with the Automate / Deploy family. Result resource schemas and

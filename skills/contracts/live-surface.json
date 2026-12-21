@@ -24,10 +24,6 @@
       "requiredFields": ["intent"], "requiredProperties": ["context"]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "create_map", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["templateId", "styleId", "themeId"]
-    },
-    {
       "skill": "choosing-a-visualization", "standardTool": "refine_map", "profile": "base",
       "requiredFields": ["mapId"], "requiredProperties": ["styleId", "themeId", "sourceBindings", "initialView"]
     },
@@ -56,10 +52,6 @@
     {
       "skill": "layer-composition", "standardTool": "list_layers", "profile": "base",
       "requiredFields": [], "requiredProperties": ["filter"]
-    },
-    {
-      "skill": "layer-composition", "standardTool": "create_map", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["templateId", "sourceBindings", "styleId", "themeId", "initialView"]
     },
     {
       "skill": "layer-composition", "standardTool": "refine_map", "profile": "base",
@@ -107,10 +99,6 @@
     {
       "skill": "query-shaping", "standardTool": "reproject_features", "profile": "analysis", "fallbackTool": "plan_analysis",
       "requiredFields": ["source", "targetSrid"], "requiredProperties": ["sourceSrid", "where"]
-    },
-    {
-      "skill": "publishing", "standardTool": "create_map", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["templateId", "sourceBindings", "styleId", "themeId", "initialView"]
     },
     {
       "skill": "publishing", "standardTool": "preview_map", "profile": "base",

@@ -119,7 +119,7 @@ test("offline grounding and declared status join all six original rows without c
   }
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(rows.length, 6);
     for (const row of rows) {
       assert.equal(row.result, "pass", row.operation + row.canonical_client);
@@ -193,7 +193,7 @@ test("offline findings and event reads join all eight original rows through prot
   }
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(rows.length, 8);
     for (const row of rows) {
       assert.equal(row.result, "pass", row.operation + row.canonical_client);
@@ -268,7 +268,7 @@ test("offline fixture planning joins both original rows without live-model credi
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(rows.length, 2);
     for (const row of rows) {
       assert.equal(row.result, "pass", row.canonical_client);
@@ -347,7 +347,7 @@ test("offline Ops health joins all four original rows through protected semantic
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(rows.length, 4);
     for (const row of rows) {
       assert.equal(row.result, "pass", row.operation + row.canonical_client);
@@ -410,7 +410,7 @@ test("offline location proofs join all three primary paths with authority and gl
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
   try {
     const fragment = joined(checks), positive = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(positive.length, 3);
     for (const row of positive) {
       assert.equal(row.result, "pass", row.operation);
@@ -464,10 +464,10 @@ test("emits the complete governed denominator and truthful execution identity", 
     sdk: { performedBy: "Official MCP TypeScript SDK", requestUrl: identity.requestUrl, protocolVersion: "2025-06-18", checks: passing("sdk") },
     inspector: { performedBy: "MCP Inspector", requestUrl: identity.requestUrl, protocolVersion: "2025-06-18", checks: passing("inspector") },
   }, now: "2026-08-26T21:02:00Z" });
-  assert.equal(fragment.observations.length, 82);
+  assert.equal(fragment.observations.length, 70);
   assert.deepEqual(Object.fromEntries(["Official MCP TypeScript SDK", "MCP Inspector"].map((client) =>
     [client, fragment.observations.filter((row) => row.canonical_client === client).length])), {
-    "Official MCP TypeScript SDK": 41, "MCP Inspector": 41,
+    "Official MCP TypeScript SDK": 35, "MCP Inspector": 35,
   });
   for (const row of fragment.observations) {
     assert.equal(row.surface, "mcp");
@@ -620,7 +620,7 @@ test("bare or contradictory cancellation successes cannot mint any candidate rec
       inspector: { protocolVersion: "2025-06-18", checks: { ...passing("inspector"),
         "behavior/cancellation": { result: "skip", reason: "not implemented" } } },
     } });
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(fragment.observations.some((row) => row.result === "pass" || row.evidence_receipt), false);
   }
 });
@@ -635,7 +635,7 @@ test("semantic and cessation evidence must use the same independently allocated 
     inspector: { protocolVersion: "2025-06-18", checks: passing("inspector") },
   } });
   assert.equal(fragment.observations.find((row) => row.operation === "tools/call:query_features").result, "skip");
-  assert.equal(fragment.observations.length, 82);
+  assert.equal(fragment.observations.length, 70);
 });
 
 
@@ -749,7 +749,7 @@ test("Inspector apparent passes cannot survive missing or mismatched independent
     assert.equal(result.observations.some((row) => row.evidence_receipt), false);
     assert.equal(verifyInspectorPaginationProof(checks[INSPECTOR_PAGINATION_CHECK].value, identity.sourceSha, CLIENTS.inspector.version), false);
     assert.equal(verifyCancellationProof(passing("sdk")["behavior/cancellation"].value, identity.sourceSha, CLIENTS.sdk.canonicalClient), true);
-    assert.equal(result.observations.length, 82);
+    assert.equal(result.observations.length, 70);
   }
 });
 
@@ -786,7 +786,7 @@ test("Inspector browser and SDK cancellation proofs cannot substitute for one an
       sdk: { protocolVersion: '2025-06-18', checks: passing('sdk') },
       inspector: { protocolVersion: '2025-06-18', checks },
     } });
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(fragment.observations.filter((row) => row.canonical_client === 'MCP Inspector' && row.result === 'pass').length, 0);
     assert.equal(fragment.observations.some((row) => row.evidence_receipt), false);
     assert.equal(verifyInspectorCancellationProof(value, identity.sourceSha, CLIENTS.inspector.version, "2025-06-18"), false);
@@ -881,7 +881,7 @@ test("render claims without retained bound oracle proof never receive receipts",
     assert.equal(row.result, "skip");
     assert.equal(row.evidence_receipt, null);
     assert.match(row.skip_reason, /candidate-bound semantic proof did not pass:.*release\/issues\/123/);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
   }
 });
 
@@ -947,7 +947,7 @@ test("protected canonical style claims cannot bypass pinned policy or rejudging"
     assert.equal(row.evidence_receipt, null);
     assert.match(row.skip_reason, /candidate-bound semantic proof/);
   }
-  assert.equal(fragment.observations.length, 82);
+  assert.equal(fragment.observations.length, 70);
 });
 
 test("protected canonical execution claims cannot bypass pinned policy or rejudging", () => {
@@ -965,7 +965,7 @@ test("protected canonical execution claims cannot bypass pinned policy or rejudg
     assert.equal(row.evidence_receipt, null);
     assert.match(row.skip_reason, /candidate-bound semantic proof/);
   }
-  assert.equal(fragment.observations.length, 82);
+  assert.equal(fragment.observations.length, 70);
 });
 
 
@@ -981,7 +981,7 @@ test("protected worker-result publication claims cannot bypass policy or immutab
     assert.equal(row.result, "skip");
     assert.equal(row.evidence_receipt, null);
     assert.match(row.skip_reason, /candidate-bound semantic proof/);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     checks["tools/call:publish_result"].result = "fail";
     const failed = buildFragment({ identity, results: Object.fromEntries(Object.keys(CLIENTS).map(client => [client, {
       protocolVersion: "2025-06-18", checks: client === key ? checks : passing(client),
@@ -1081,60 +1081,6 @@ test("source controls run independently of frozen catalog and candidate qualific
     assert.equal(workflow.includes(absent),false,absent);
 });
 
-test("complete offline app oracle joins all four primary operations, review authority and unchanged global gates", () => {
-  const vector = JSON.parse(readFileSync(new URL("./fixtures/offline-app-oracle-vector.json", import.meta.url)));
-  assert.match(vector.meaning, /offline.*no.*candidate/i);
-  const proof = vector.proof;
-  const selectedIdentity = { ...identity, sourceSha: proof.candidateSourceSha, imageDigest: proof.candidateImage.split("@").at(-1) };
-  const operations = ["tools/call:create_app_package", "resources/read:App package", "tools/call:validate_package", "tools/call:preview_package"];
-  const checks = { ...passing("sdk"), "behavior/cancellation": { result: "pass", value: {
-    ...syntheticCancellationProof(), fixtureSourceSha: selectedIdentity.sourceSha } },
-  ...Object.fromEntries(operations.map(operation => [operation, { result: "pass", value: proof }])) };
-  const joined = (sdkChecks, executedTier = "release") => buildFragment({ identity: selectedIdentity, executedTier,
-    results: { sdk: { protocolVersion: "2025-06-18", checks: sdkChecks },
-      inspector: { protocolVersion: "2025-06-18", checks: passing("inspector") } } });
-  const selected = fragment => fragment.observations.filter(row => operations.includes(row.operation)
-    && row.canonical_client === CLIENTS.sdk.canonicalClient);
-  const before = process.env.HONUA_MCP_RENDER_BOOTSTRAP;
-  const directory = mkdtempSync(join(tmpdir(), "offline-app-join-"));
-  const bytes = Buffer.from(vector.bootstrapBase64, "base64");
-  assert.equal(createHash("sha256").update(bytes).digest("hex"), vector.bootstrapBytesSha256);
-  process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(directory, "original-bootstrap.json"); writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
-  try {
-    const positive = selected(joined(checks));
-    assert.equal(positive.length, 4);
-    for (const row of positive) {
-      assert.equal(row.result, "pass", row.operation);
-      assert.equal(row.evidence_receipt.facets.auth, "pass");
-      assert.deepEqual(row.scenario_facets, ["positive", "negative", "media-schema", "auth"]);
-    }
-    for (const mutation of ["no-reviews", "no-review-anonymous", "review-credentials", "review-session", "wrong-review-tool",
-      "fake-map", "fake-artifact", "no-raw", "no-cancellation", "failed-cancellation", "no-global-auth", "under-tier"]) {
-      const broken = structuredClone(checks), changed = broken[operations[0]].value;
-      if (mutation === "no-reviews") delete changed.observations.reviews;
-      else if (mutation === "no-review-anonymous") changed.observations.reviews = changed.observations.reviews.filter(item => item.authenticated);
-      else if (mutation === "review-credentials") changed.observations.reviews.find(item => !item.authenticated).wire.invocation.request.credentialPresent = true;
-      else if (mutation === "review-session") changed.observations.reviews[0].wire.initialize.response.sessionSha256 =
-        changed.observations.cases[0].wire.initialize.response.sessionSha256;
-      else if (mutation === "wrong-review-tool") changed.observations.reviews[0].wire.expectedParams.name = "honua_preview_package";
-      else if (mutation === "fake-map") changed.observations.prerequisites.map.result.structuredContent.package.mapPackageId = "map_uncreated";
-      else if (mutation === "fake-artifact") changed.observations.prerequisites.execution.snapshots.completed.results = [];
-      else if (mutation === "no-raw") delete changed.observations;
-      else if (mutation === "no-cancellation") delete broken["behavior/cancellation"];
-      else if (mutation === "failed-cancellation") broken["behavior/cancellation"].result = "fail";
-      else if (mutation === "no-global-auth") delete broken["behavior/auth"];
-      for (const row of selected(joined(broken, mutation === "under-tier" ? "pr" : "release"))) {
-        assert.notEqual(row.result, "pass", `${mutation}: ${row.operation}`);
-        assert.equal(row.evidence_receipt, null);
-      }
-    }
-  } finally {
-    if (before === undefined) delete process.env.HONUA_MCP_RENDER_BOOTSTRAP; else process.env.HONUA_MCP_RENDER_BOOTSTRAP = before;
-    rmSync(directory, { recursive: true, force: true });
-  }
-});
-
-
 test("complete offline deployment cohort joins all eight original semantic and authority rows", () => {
   const vector = JSON.parse(readFileSync(new URL("./fixtures/offline-deployment-workspace-oracle-vector.json", import.meta.url)));
   assert.match(vector.meaning, /offline.*no.*candidate/i);
@@ -1157,7 +1103,7 @@ test("complete offline deployment cohort joins all eight original semantic and a
   process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(directory, "bootstrap.json"); writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82); assert.equal(rows.length, 8);
+    assert.equal(fragment.observations.length, 70); assert.equal(rows.length, 8);
     for (const row of rows) { assert.equal(row.result, "pass", row.operation); assert.equal(row.evidence_receipt.facets.auth, "pass"); }
     for (const key of ["sdk", "inspector"]) {
       for (const mutation of ["raw", "cohort", "other-client", "session", "tenant", "history", "restart", "helper", "semantic-only", "actuation"]) {
@@ -1225,7 +1171,7 @@ test("offline direct cancellation joins both original rows with durable and auth
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bytes);
   try {
     const fragment = joined(checks), rows = selected(fragment);
-    assert.equal(fragment.observations.length, 82);
+    assert.equal(fragment.observations.length, 70);
     assert.equal(rows.length, 2);
     for (const row of rows) {
       assert.equal(row.result, "pass", row.canonical_client);
@@ -1289,7 +1235,7 @@ test("offline direct cancellation joins both original rows with durable and auth
         else if (name === "missing-continuation") delete raw.snapshots.late;
         else throw new Error(`unhandled direct cancellation mutation ${name}`);
         const next = joined(broken), rows = selected(next);
-        assert.equal(next.observations.length, 82);
+        assert.equal(next.observations.length, 70);
         assert.equal(rows.length, 2);
         const row = rows.find(item => item.canonical_client === CLIENTS[key].canonicalClient);
         assert.notEqual(row.result, "pass", `${key} ${name}`);
@@ -1312,7 +1258,7 @@ test("offline direct cancellation joins both original rows with durable and auth
         else if (mutation === "failed-global") broken[key]["behavior/cancellation"].result = "fail";
         else if (mutation === "missing-operation") delete broken[key][operation];
         const fragment = joined(broken, mutation === "under-tier" ? "pr" : "release"), next = selected(fragment);
-        assert.equal(fragment.observations.length, 82);
+        assert.equal(fragment.observations.length, 70);
         assert.equal(next.length, 2);
         const row = next.find(item => item.canonical_client === CLIENTS[key].canonicalClient);
         assert.notEqual(row.result, "pass", `${key} ${mutation}`);

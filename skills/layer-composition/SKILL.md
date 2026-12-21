@@ -43,7 +43,7 @@ Use this bottom-to-top order unless the evidence requires a documented change:
 
 Keep stable source identity and CRS explicit for every binding. Use
 `compose_mixed_protocol_map` when advertised source bindings span protocols.
-Otherwise use `create_map` or `refine_map` only for properties
+Otherwise use `refine_map` only for properties
 their live schemas advertise. Never silently substitute a similarly titled
 layer or assume every source shares the first layer's CRS, extent, freshness,
 visibility, or access policy.

@@ -1,0 +1,29 @@
+name: contract-drift
+
+on:
+  pull_request:
+  push:
+    branches: [trunk]
+  schedule:
+    - cron: "0 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-drift:
+    name: Contract drift and link parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - name: Verify contract provenance checksums
+        run: python3 conformance/check_contract_drift.py
+      - name: Check contract provenance staleness
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 conformance/check_contract_drift.py --check-staleness
+      - name: Run contract drift and link-checker parity tests
+        run: python3 -m unittest conformance.test_contract_drift tools.test_check_links

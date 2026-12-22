@@ -117,6 +117,22 @@ test("auth refusal cannot conceal data in nested, secondary or metadata channels
   }
 });
 
+test("auth refusal accepts one non-empty nextAction string and rejects invalid values", async () => {
+  const base = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true };
+  for (const nextAction of ["Provide a valid API key and retry.", "Sign in before calling this tool."]) {
+    const output = { ...base, nextAction };
+    const plain = { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+    assert.deepEqual(await authenticationDenial(call(plain)), { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+    assert.deepEqual(await authenticationDenial(call(frameToolResult(plain, BOUNDARY))),
+      { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+  }
+  for (const bad of ["", "   ", null, 123, ["retry"], { action: "retry" }]) {
+    const output = { ...base, nextAction: bad };
+    const plain = { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+    await assert.rejects(authenticationDenial(call(plain)));
+  }
+});
+
 test("framed auth refusal is accepted and still cannot conceal data", async () => {
   const output = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true,
     resourceUri: null, error: { kind: "unauthenticated", message: "Authentication required", stepId: null, violations: null } };

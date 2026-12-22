@@ -115,7 +115,7 @@ judgment without introducing vendor tool names. It covers visualization choice,
 layer composition, query shaping, and governed publishing. Each skill declares
 when it applies, maps only to canonical taxonomy operations, and carries
 explicit anti-patterns. `python3 tools/validate_skills.py` checks catalog
-integrity, live-surface assertions, and preserved cold-evaluation evidence.
+integrity and live-surface assertions.
 Implementations must additionally check those assertions against their live
 advertised MCP schemas; static documentation alone is not evidence of
 compatibility.

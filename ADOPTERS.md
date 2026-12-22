@@ -20,14 +20,9 @@ tool-shape assumption made by a skill; adopters should evaluate those
 assertions against their live advertised schemas, not only vendored docs.
 
 Honua is the first implementation targeted by that downstream live-schema
-check. The preserved Maui parcel cold evaluation demonstrates material lift for
-the initial choosing-a-visualization skill; its scenario, pinned identities,
-raw responses, rubric, judge result, and stricter review adjudication live under
-[`skills/evals/choosing-a-visualization-maui-parcels`](skills/evals/choosing-a-visualization-maui-parcels/run-003/scenario.json).
-The three follow-on skills also preserve independent per-skill lift gates and
-audited evidence under
-[`skills/evals/follow-on-skills`](skills/evals/follow-on-skills/run-001/scenario.json);
-aggregate improvement cannot hide a skill that fails its own gate.
+check. Historical cold-evaluation run outputs are not committed in this
+repository; adopters validate the live-surface contract against their own
+advertised MCP schemas.
 
 ## An open invitation
 

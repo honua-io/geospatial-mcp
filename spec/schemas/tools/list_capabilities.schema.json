@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/list_capabilities.schema.json",
   "title": "list_capabilities inputSchema",
-  "description": "Argument shape for enumerating the server's tool/resource surface plus grounding resources for a cold client LLM. Each call returns one bounded page of tools and one of resources; follow the result's nextToolCursor and nextResourceCursor until they are null or absent to read the whole surface. The bare standard taxonomy models capability discovery as a CapabilityCatalog read; the reference implementation exposes it as a discrete tool (advertised name honua_list_capabilities). x-honua-extension: this is a documented Honua extension over the bare taxonomy, pending formalization in the geospatial-mcp standard. x-honua-reference-shape: this shape tracks the reference implementation.",
+  "description": "Argument shape for enumerating the server's tool/resource surface plus grounding resources for a cold client LLM. Unless fullExport is set, each call returns one bounded page of tools and one of resources. The two lists page independently: each is complete once its own next cursor is null or absent, and a call without a list's cursor returns that list's first page again, so ignore a list that is already complete. The bare standard taxonomy models capability discovery as a CapabilityCatalog read; the reference implementation exposes it as a discrete tool (advertised name honua_list_capabilities). x-honua-extension: this is a documented Honua extension over the bare taxonomy, pending formalization in the geospatial-mcp standard. x-honua-reference-shape: this shape tracks the reference implementation.",
   "x-honua-extension": true,
   "x-honua-reference-shape": true,
   "type": "object",
@@ -29,7 +29,7 @@
     "fullExport": {
       "type": "boolean",
       "default": false,
-      "description": "Return the complete inventory in one response instead of a page. Admin only: any other caller is refused."
+      "description": "Return every tool, and every resource the include flags allow, in one response instead of a page. Admin only: any other caller is refused."
     }
   }
 }

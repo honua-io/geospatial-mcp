@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/list_capabilities.result.schema.json",
   "title": "list_capabilities result payload",
-  "description": "One page of the live tool and resource surface. Tools and resources are paged separately; the surface is complete only when nextToolCursor and nextResourceCursor are both null or absent. x-honua-reference-shape: this shape tracks the reference implementation.",
+  "description": "One page of the live tool and resource surface. Tools and resources page independently; each list is complete once its own next cursor is null or absent. x-honua-reference-shape: this shape tracks the reference implementation.",
   "x-honua-extension": true,
   "x-honua-reference-shape": true,
   "type": "object",

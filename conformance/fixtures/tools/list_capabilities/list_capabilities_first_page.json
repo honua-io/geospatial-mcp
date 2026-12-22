@@ -17,7 +17,7 @@
         "title": null,
         "description": "List published layers.",
         "readOnly": true,
-        "workflowFamily": "Analyze"
+        "workflowFamily": "results"
       }
     ],
     "resourceCount": 1,
@@ -25,14 +25,14 @@
     "nextResourceCursor": null,
     "resources": [
       {
-        "uri": "honua://catalog/capabilities",
-        "name": "Capabilities",
-        "description": "Capability catalog.",
-        "family": "Catalog"
+        "uri": "honua://catalog/features",
+        "name": "Features",
+        "description": "Published feature layers.",
+        "family": "catalog"
       }
     ],
     "groundingResources": [
-      "honua://catalog/capabilities"
+      "honua://catalog/features"
     ],
     "workflowViews": []
   },

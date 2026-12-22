@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/list_capabilities.result.schema.json",
+  "title": "list_capabilities result payload",
+  "description": "One page of the live tool and resource surface. Tools and resources are paged separately; the surface is complete only when nextToolCursor and nextResourceCursor are both null or absent. x-honua-reference-shape: this shape tracks the reference implementation.",
+  "x-honua-extension": true,
+  "x-honua-reference-shape": true,
+  "type": "object",
+  "required": [
+    "serverName",
+    "toolCount",
+    "tools"
+  ],
+  "properties": {
+    "serverName": {
+      "type": "string"
+    },
+    "serverVersion": {
+      "type": "string"
+    },
+    "protocolVersions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "toolCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tools in this page."
+    },
+    "totalToolCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Tools the caller can enumerate across all pages."
+    },
+    "nextToolCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Opaque continuation token to pass as toolCursor; null or absent on the final page."
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "resourceCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Entries of resources in this page."
+    },
+    "totalResourceCount": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Resources the caller can enumerate across all pages."
+    },
+    "nextResourceCursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Opaque continuation token to pass as resourceCursor; null or absent on the final page."
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/resource"
+      }
+    },
+    "groundingResources": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Grounding resource URIs found in this resource page; later pages can hold more, also when includeResources is false."
+    },
+    "workflowViews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Named discovery views the server offers. Not paged."
+    }
+  },
+  "$defs": {
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "workflowFamily": {
+          "type": "string"
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

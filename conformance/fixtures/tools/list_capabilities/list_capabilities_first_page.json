@@ -1,0 +1,43 @@
+{
+  "id": "list_capabilities.first_page_result",
+  "schemaRef": "tools/list_capabilities.result.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "serverName": "example",
+    "serverVersion": "1.0",
+    "protocolVersions": [
+      "2025-06-18"
+    ],
+    "toolCount": 1,
+    "totalToolCount": 2,
+    "nextToolCursor": "opaque-tool-token",
+    "tools": [
+      {
+        "name": "list_layers",
+        "title": null,
+        "description": "List published layers.",
+        "readOnly": true,
+        "workflowFamily": "Analyze"
+      }
+    ],
+    "resourceCount": 1,
+    "totalResourceCount": 1,
+    "nextResourceCursor": null,
+    "resources": [
+      {
+        "uri": "honua://catalog/capabilities",
+        "name": "Capabilities",
+        "description": "Capability catalog.",
+        "family": "Catalog"
+      }
+    ],
+    "groundingResources": [
+      "honua://catalog/capabilities"
+    ],
+    "workflowViews": []
+  },
+  "expected": "tool_result",
+  "canonicalRefs": [
+    "CapabilityCatalog"
+  ]
+}

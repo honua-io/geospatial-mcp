@@ -1,0 +1,13 @@
+{
+  "id": "list_capabilities.next_page_input",
+  "schemaRef": "tools/list_capabilities.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "includeResources": false,
+    "toolCursor": "opaque-tool-token"
+  },
+  "expected": "tool_result",
+  "canonicalRefs": [
+    "CapabilityCatalog"
+  ]
+}

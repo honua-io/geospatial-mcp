@@ -24,7 +24,7 @@
     },
     "where": {
       "type": "string",
-      "description": "Optional attribute filter (ArcGIS/SQL WHERE clause) selecting which input features to reproject."
+      "description": "Optional attribute filter (SQL WHERE clause) selecting which input features to reproject."
     }
   },
   "$defs": {

@@ -118,7 +118,7 @@ Keep `minimumServerVersion` derived from required server capability keys, with e
 
 ## Review guidelines
 
-Reviews (people, Codex, Claude) judge the lines a PR adds or changes by Robert C. Martin's *Clean Code*
+Reviews (people and automated reviewers) judge the lines a PR adds or changes by Robert C. Martin's *Clean Code*
 and cite smell codes ([rubric](https://github.com/honua-io/.github/blob/main/clean-code/RUBRIC.md)). The
 `Clean code` PR check enforces what a tool can decide; `quality-exception: <reason>` in the PR body is logged.
 

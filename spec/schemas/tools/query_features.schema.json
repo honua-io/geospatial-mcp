@@ -20,7 +20,7 @@
     },
     "where": {
       "type": "string",
-      "description": "Optional attribute filter expressed as an ArcGIS/SQL WHERE clause."
+      "description": "Optional attribute filter expressed as a SQL WHERE clause."
     },
     "bbox": {
       "type": "array",

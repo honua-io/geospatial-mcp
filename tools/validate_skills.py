@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import json
 import re
 import sys
@@ -215,11 +214,8 @@ def validate(root: Path) -> list[str]:
     return sorted(errors)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    args = parser.parse_args(argv)
-    errors = validate(args.root.resolve())
+def main() -> int:
+    errors = validate(Path(__file__).resolve().parents[1].resolve())
     if errors:
         for error in errors:
             print(f"FAIL: {error}", file=sys.stderr)

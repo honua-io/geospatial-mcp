@@ -43,9 +43,7 @@ test("direct-cancel bridge requires exact source/Git blob/directory binding and 
   assert.equal(Object.keys(pins.sha256).length, 21);
   const legacy = JSON.parse(readFileSync(new URL("../render-validation-pins.json", import.meta.url)));
   const requirements = JSON.parse(readFileSync(new URL("../requirements-pins.json", import.meta.url)));
-  const historical = JSON.parse(readFileSync(new URL("./fixtures/historical-execute-plan-39284007212.json", import.meta.url)));
-  assert.equal(historical.proof.helperSourceSha, "4194df4368c0b78274fdac12315eaadbdd620c04");
-  assert.notEqual(historical.proof.helperSourceSha, pins.sourceSha);
+  assert.notEqual("4194df4368c0b78274fdac12315eaadbdd620c04", pins.sourceSha);
   assert.equal(legacy.sourceSha, requirements.sourceSha);
   const control = await isolated();
   try {
@@ -68,7 +66,7 @@ test("direct cancellation stays before restarts and retains failures and origina
     assert.ok(body.includes("certification/.direct-cancel-validation/source-binding.json"));
     assert.ok(body.includes("certification/direct-cancel-validation-pins.json"));
   }
-  assert.ok(workflow.includes('steps.direct-cancel.outcome }}" == "failure"'));
+  assert.ok(workflow.includes('steps.direct-cancel.outcome }}" != "success"'));
   assert.ok(workflow.includes("certification/artifacts/*.direct-cancel.raw.json"));
   for (const expected of ['["sdk", "Official MCP TypeScript SDK"', '["inspector", "MCP Inspector"',
     'await readFile(results, "utf8")', 'name.split("/")', 'result: "fail"', 'await writeFile(results', 'if (failed) process.exitCode = 1'])

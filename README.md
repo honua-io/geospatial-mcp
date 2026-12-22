@@ -37,30 +37,24 @@ change without compatibility guarantees (see
 
 ## Scope: workflow families and profiles
 
-The standard covers four operator workflow families
+The standard covers the operator workflow families
 ([full capability matrix](spec/taxonomy.md)):
 
 | Family | Status in the standard |
 |---|---|
 | Analyze | v1 |
 | Publish Data | v1 |
-| Build App | v1 |
 | Automate / Deploy | deferred |
-| Edit Data | opt-in `mutation` profile only |
 
 Conformance is scoped by **profile** ([details](CONFORMANCE.md#conformance-profiles)):
 
 - **`base`** — the read-only floor, including the full plan/validate/execute
   analysis surface. The default.
-- **`analysis`** — additive: six direct geoprocessing verbs (`buffer_features`,
-  `overlay_features`, `summarize_statistics`, `reproject_features`,
-  `join_features`, `export_dataset`) layered over the plan/execute floor
-  ([ADR-0029](docs/adr/0029-direct-geoprocessing-verbs.md)).
-- **`mutation`** — additive: governed, authenticated, per-edit-type authorized,
-  transactional `edit_features`
-  ([ADR-0028](docs/adr/0028-governed-feature-mutation.md)). *Autonomous* agent
-  editing of geospatial records is excluded by design and never sanctioned by
-  any profile.
+- **`eo-gpu`** — proposed: bounded async GPU geoprocessing and STAC discovery
+  (`start_process`, `search_stac_catalog`).
+
+*Autonomous* agent editing of geospatial records is excluded by design and
+never sanctioned by any profile.
 
 **`v1` means "specified in the v1 standard", not "shipped by the reference
 implementation".** The authoritative per-tool and per-resource status is the
@@ -121,7 +115,7 @@ judgment without introducing vendor tool names. It covers visualization choice,
 layer composition, query shaping, and governed publishing. Each skill declares
 when it applies, maps only to canonical taxonomy operations, and carries
 explicit anti-patterns. `python3 tools/validate_skills.py` checks catalog
-integrity, live-surface assertions, and preserved cold-evaluation evidence.
+integrity and live-surface assertions.
 Implementations must additionally check those assertions against their live
 advertised MCP schemas; static documentation alone is not evidence of
 compatibility.

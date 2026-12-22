@@ -173,6 +173,6 @@ if (inspectorCancellationRequested(process.env)) {
     checks["behavior/cancellation"] = { result: "fail", error: "Public Inspector notification, open upstream and independent PostgreSQL cessation were not proved",
       startedAt: cancellationStarted, completedAt: new Date().toISOString() };
   }
-} else checks["behavior/cancellation"] = { result: "skip", reason: "Owned PostgreSQL request-cessation observer is not configured; geospatial-mcp#95" };
+} else checks["behavior/cancellation"] = { result: "skip", reason: "Owned PostgreSQL request-cessation observer is not configured." };
 await writeFile(process.env.CERT_RESULTS ?? "inspector-results.json", `${JSON.stringify({ performedBy: "MCP Inspector", requestUrl, protocolVersion: checks.protocolVersion ?? null, checks }, null, 2)}\n`);
 if (certificationFailed(checks, { canonicalClient: CLIENTS.inspector.canonicalClient })) process.exitCode = 1;

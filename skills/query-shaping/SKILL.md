@@ -22,15 +22,12 @@ that the result is complete enough for the claim being made.
 
 - Put attribute predicates in `where` and spatial predicates in `bbox` with an
   explicit `bboxSrid`. Request only necessary `outFields`.
-- Use `returnCountOnly` or `summarize_statistics` before sampling. The direct
-  verb cannot compute median. When the requested statistic is unsupported or
-  the optional analysis profile is absent, compile the bounded server-side work
+- Use `returnCountOnly` before sampling. Compile bounded summary work
   with `plan_analysis`, check the returned plan with `validate_plan`, obtain
   operator approval for its inputs and cost, and submit the validated plan with
   `execute_plan`. Use an `idempotencyKey` when a retry could duplicate work.
 - Request `returnGeometry: false` for schema checks, counts, and statistics.
-- Set `outSrid` deliberately when geometry is required. Use
-  `reproject_features` only when advertised and bounded; otherwise use
+- Set `outSrid` deliberately when geometry is required; otherwise use
   `plan_analysis` or stop rather than silently reprojecting client-side.
 - Lower `geometryPrecision` only when the decision and display scale tolerate
   the loss, and record the chosen precision.

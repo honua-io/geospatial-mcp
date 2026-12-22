@@ -15,7 +15,7 @@ const installationRoot = fileURLToPath(new URL("../node_modules/", import.meta.u
 const hash = value => `sha256:${createHash("sha256").update(value).digest("hex")}`;
 
 for (const authenticated of [false, true]) for (const supported of [true, false]) test(`actual ${authenticated ? "authenticated full" : "anonymous setup"} Inspector discovery ${supported ? "advertises and invokes" : "unsupported view remains refusal"}`, async () => {
-  const credential = "controlled-ingest-private-key", sessions = new Set(), initializations = [], invocations = [], discovery = [];
+  const credential = "controlled-ingest-private-key", sessions = new Set(), initializations = [], invocations = [], discovery = [], serverErrors = [];
   const names = ["honua_ingest_dataset", "honua_publish_service", "honua_get_style", "honua_apply_style_preset", "honua_execute_plan"];
   const authority = request => ({ apiKeyPresent: request.headers["x-api-key"] !== undefined,
     authorizationPresent: request.headers.authorization !== undefined, cookiePresent: request.headers.cookie !== undefined });
@@ -56,7 +56,10 @@ for (const authenticated of [false, true]) for (const supported of [true, false]
         } else throw new Error("unexpected controlled method");
       }
       response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id: message.id, result }));
-    } catch { response.writeHead(400).end(); }
+    } catch (error) {
+      serverErrors.push(error);
+      if (!response.headersSent) response.writeHead(500).end();
+    }
   });
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const endpoint = `http://127.0.0.1:${server.address().port}/mcp`, clients = [];
@@ -76,6 +79,7 @@ for (const authenticated of [false, true]) for (const supported of [true, false]
         assert.equal(result.structuredContent.code, authenticated ? "invalid_argument" : "unauthenticated");
       }
     }
+    assert.deepEqual(serverErrors, []);
     assert.deepEqual(invocations.map(item => item.name), supported ? names : []);
     if (supported) {
       assert.deepEqual(invocations.find(item => item.name === "honua_get_style").arguments, {});

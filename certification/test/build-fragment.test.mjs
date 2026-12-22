@@ -992,16 +992,15 @@ test("protected worker-result publication claims cannot bypass policy or immutab
 });
 
 test("archived actual execute proof cannot qualify through the current helper", () => {
-  const retained = JSON.parse(readFileSync(new URL("./fixtures/historical-execute-plan-39284007212.json", import.meta.url)));
-  assert.equal(retained.proof.helperSourceSha, "4194df4368c0b78274fdac12315eaadbdd620c04");
-  assert.equal(retained.originalGlobalResults["behavior/cancellation"], "fail");
+  const retained = JSON.parse(readFileSync(new URL("./fixtures/offline-execute-plan-oracle-vector.json", import.meta.url)));
+  const staleProof = { ...retained.proof, helperSourceSha: "4194df4368c0b78274fdac12315eaadbdd620c04" };
   const before = process.env.HONUA_MCP_RENDER_BOOTSTRAP;
   const directory = mkdtempSync(join(tmpdir(), "archived-execute-rejection-"));
   try {
     process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(directory, "original-bootstrap.json");
     writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, Buffer.from(retained.bootstrapBase64, "base64"));
-    assert.equal(verifyExecutePlanProof(retained.proof, retained.identity.sourceSha,
-      retained.identity.imageDigest, "tools/call:execute_plan", CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version), false);
+    assert.equal(verifyExecutePlanProof(staleProof, retained.proof.candidateSourceSha,
+      retained.proof.candidateImage.split("@").at(-1), "tools/call:execute_plan", CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version), false);
   } finally {
     if (before === undefined) delete process.env.HONUA_MCP_RENDER_BOOTSTRAP;
     else process.env.HONUA_MCP_RENDER_BOOTSTRAP = before;
@@ -1032,9 +1031,8 @@ test("current execute oracle joins full authority, global behavior and tier cont
   process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(fixtureDirectory, "original-bootstrap.json");
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bootstrapBytes);
   try {
-  const archived = JSON.parse(readFileSync(new URL("./fixtures/historical-execute-plan-39284007212.json", import.meta.url)));
   const stale = structuredClone(checks);
-  stale["tools/call:execute_plan"].value = archived.proof;
+  stale["tools/call:execute_plan"].value = { ...retained.proof, helperSourceSha: "4194df4368c0b78274fdac12315eaadbdd620c04" };
   const rejected = selected(joined(stale));
   assert.equal(rejected.result, "skip");
   assert.equal(rejected.evidence_receipt, null);
@@ -1074,11 +1072,38 @@ test("current execute oracle joins full authority, global behavior and tier cont
 
 test("source controls run independently of frozen catalog and candidate qualification", () => {
   const workflow=readFileSync(new URL("../../.github/workflows/mcp-producer-source-controls.yml",import.meta.url),"utf8");
+  const certWorkflow=readFileSync(new URL("../../.github/workflows/protocol-certification.yml",import.meta.url),"utf8");
   for (const expected of ["pull_request:","npm ci --ignore-scripts","npm run prepare:plan","npm run prepare:render",
-    "module.immutable_files",'digest != pins["sha256"][path]',"HONUA_RELEASE_CHECKER=", "python3 -m unittest discover", "npm test"])
+    "module.immutable_files",'digest != pins["sha256"][path]',"HONUA_RELEASE_CHECKER=",
+    "python3 -m unittest discover -s test -p 'test_*.py'", "npm test"])
     assert.ok(workflow.includes(expected),expected);
-  for (const absent of ["requirements_ref:","--requirements-revision","continue-on-error:","docker run","train_apply"])
+  for (const absent of ["requirements_ref:","--requirements-revision","continue-on-error:","docker run","train_apply",
+    "-p 'test_fetch*.py'"])
     assert.equal(workflow.includes(absent),false,absent);
+  for (const [name, content] of [["mcp-producer-source-controls.yml", workflow], ["protocol-certification.yml", certWorkflow]]) {
+    const discoverLines = content.split("\n").filter((line) => line.includes("python3 -m unittest discover"));
+    assert.ok(discoverLines.length > 0, `${name} must run python3 -m unittest discover`);
+    for (const line of discoverLines) {
+      assert.match(line, /-p ['"]test_\*\.py['"]/, `${name} must not restrict unittest discovery: ${line.trim()}`);
+      assert.doesNotMatch(line, /test_fetch/, `${name} must not filter out non-fetch Python tests: ${line.trim()}`);
+    }
+  }
+  const enforce = certWorkflow.split("- name: Enforce MCP certification failure semantics")[1];
+  assert.ok(enforce, "protocol-certification.yml must retain its final enforcement step");
+  const stepBlocks = certWorkflow.split("\n      - name: ").slice(1);
+  const coeIds = stepBlocks
+    .filter((block) => /^\s+continue-on-error:\s*true\b/m.test(block))
+    .map((block) => {
+      const match = block.match(/^\s+id:\s*([a-z0-9-]+)\b/m);
+      assert.ok(match, `continue-on-error step must declare an id: ${block.split("\n")[0]}`);
+      return match[1];
+    });
+  assert.ok(coeIds.length > 0, "expected continue-on-error steps in protocol-certification.yml");
+  assert.equal(enforce.includes('== "failure"'), false, "enforcement step must use != \"success\", not == \"failure\"");
+  for (const id of coeIds) {
+    assert.ok(enforce.includes(`steps.${id}.outcome }}" != "success"`),
+      `enforcement step must fail closed for ${id} (!= "success")`);
+  }
 });
 
 test("complete offline deployment cohort joins all eight original semantic and authority rows", () => {

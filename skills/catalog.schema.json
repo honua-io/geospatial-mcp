@@ -22,7 +22,7 @@
         "description": { "type": "string", "pattern": "^Use when " },
         "workflowFamilies": {
           "type": "array",
-          "items": { "enum": ["Analyze", "Publish Data", "Build App", "Automate / Deploy"] },
+          "items": { "enum": ["Analyze", "Publish Data", "Automate / Deploy"] },
           "uniqueItems": true
         },
         "coverage": {

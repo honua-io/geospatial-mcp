@@ -36,20 +36,17 @@ Usage:
     python3 conformance/check_manifest.py [--strict] [manifest.json ...]
 
 With no argument it checks every manifest under `conformance/manifests/`.
-Pure-stdlib; if the optional `jsonschema` package is installed it additionally
-validates the manifest document against `manifest.schema.json`. Pass `--strict`
-(or set CONFORMANCE_STRICT=1) to require `jsonschema` so a missing dependency is
-a hard failure instead of a silently skipped schema check (install:
+Requires the `jsonschema` package to validate the manifest document against
+`manifest.schema.json`; a missing dependency is a hard failure rather than a
+silently skipped schema check (install:
 `pip install -r conformance/requirements.txt`).
 
-`--strict` additionally hardens the reference implementation's gate (A5,
-geospatial-mcp#41): for a manifest flagged `isReferenceImplementation`, any
-coverage gap against the index's `implemented` surface (a served tool or
-resource family the reference stops advertising — i.e. tool-count / served-family
-drift) becomes a hard FAIL instead of a silent drop to MAPPED. Resource
-`uriForm` drift from the standard already fails unconditionally, and `known-gap`
-families stay informational. This makes the reference manifest un-driftable in
-CI once it has been regenerated from the server surface (A4).
+`--strict` additionally hardens the reference implementation's gate: for a
+manifest flagged `isReferenceImplementation`, any coverage gap against the
+index's `implemented` surface (a served tool or resource family the reference
+stops advertising — i.e. tool-count / served-family drift) becomes a hard FAIL
+instead of a silent drop to MAPPED. Resource `uriForm` drift from the standard
+already fails unconditionally, and `known-gap` families stay informational.
 
 Exit code 0 = every checked manifest is at least MAPPED; non-zero otherwise.
 """
@@ -70,10 +67,17 @@ def load_json(path):
 
 
 def maybe_schema_validate(manifest, errors, label):
-    """Validate the manifest document against manifest.schema.json if jsonschema is present."""
+    """Validate the manifest document against manifest.schema.json."""
     try:
         import jsonschema  # type: ignore
-    except Exception:  # noqa: BLE001
+    except ImportError as exc:
+        errors.append(
+            f"{label}: jsonschema is required for manifest schema validation "
+            f"(install: pip install -r conformance/requirements.txt): {exc}"
+        )
+        return False
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"{label}: failed to import jsonschema: {exc}")
         return False
     schema = load_json(MANIFEST_SCHEMA)
     try:
@@ -89,9 +93,9 @@ def check_manifest(path, index, strict=False):
     When ``strict`` is set and the manifest is the reference implementation,
     coverage gaps against the index's ``implemented`` surface are promoted from
     warnings to hard errors, so tool-count / served-family drift on the
-    reference manifest fails CI instead of silently dropping to ``MAPPED`` (A5,
-    geospatial-mcp#41). URI-template drift already errors unconditionally via
-    the ``uriForm`` check below; ``known-gap`` families stay informational.
+    reference manifest fails CI instead of silently dropping to ``MAPPED``.
+    URI-template drift already errors unconditionally via the ``uriForm`` check
+    below; ``known-gap`` families stay informational.
     """
     errors = []
     warnings = []
@@ -199,14 +203,13 @@ def main(argv):
     strict = "--strict" in argv or os.environ.get("CONFORMANCE_STRICT") == "1"
     argv = [a for a in argv if a != "--strict"]
 
-    if strict:
-        try:
-            import jsonschema  # type: ignore # noqa: F401
-        except Exception as exc:  # noqa: BLE001
-            print("FAIL: --strict requires the 'jsonschema' package "
-                  "(install: pip install -r conformance/requirements.txt); "
-                  f"manifest schema validation did not run ({exc}).", file=sys.stderr)
-            return 2
+    try:
+        import jsonschema  # type: ignore # noqa: F401
+    except Exception as exc:  # noqa: BLE001
+        print("FAIL: the 'jsonschema' package is required "
+              "(install: pip install -r conformance/requirements.txt); "
+              f"manifest schema validation did not run ({exc}).", file=sys.stderr)
+        return 2
 
     if not os.path.exists(INDEX_PATH):
         print(f"FAIL: index not found at {INDEX_PATH}", file=sys.stderr)
@@ -228,7 +231,7 @@ def main(argv):
     for path in paths:
         level, errors, warnings, stats = check_manifest(path, index, strict=strict)
         rel = os.path.relpath(path, REPO)
-        mode = "schema+coverage" if stats["schemaChecked"] else "coverage (stdlib only)"
+        mode = "schema+coverage" if stats["schemaChecked"] else "schema check failed"
         ref = " [reference implementation]" if stats["isReference"] else ""
         profiles = "+".join(stats["profiles"])
         print(f"{rel}: {level}{ref} "

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "geospatial-mcp JSON Schema index",
-  "description": "Machine-readable map from standard MCP tool names and resource family URIs to their JSON Schema (draft 2020-12) files. 'standardName' is the bare taxonomy.md tool name; 'referenceToolName' is the name the reference implementation (Honua /mcp) advertises. 'implementationStatus' records whether the reference implementation ships the tool/resource family today (implemented) or whether it is a standard family not yet served by the reference (known-gap). For resources, 'implementationStatus' gates the FULL conformance level the same way it does for tools: a manifest must advertise every 'implemented' resource family to reach FULL; 'known-gap' families are reported as informational notes only. 'profile' (optional; default 'base') assigns a tool to a conformance profile: 'base' tools are required for the base FULL verdict; tools in an additive profile such as 'mutation' are required for FULL only when a manifest declares that profile, and are otherwise reported as informational notes (see /CONFORMANCE.md §Conformance Profiles).",
+  "description": "Machine-readable map from standard MCP tool names and resource family URIs to their JSON Schema (draft 2020-12) files. 'standardName' is the bare taxonomy.md tool name; 'referenceToolName' is the name the reference implementation (Honua /mcp) advertises. 'implementationStatus' records whether the reference implementation ships the tool/resource family today (implemented) or whether it is a standard family not yet served by the reference (known-gap). For resources, 'implementationStatus' gates the FULL conformance level the same way it does for tools: a manifest must advertise every 'implemented' resource family to reach FULL; 'known-gap' families are reported as informational notes only. 'profile' (optional; default 'base') assigns a tool to a conformance profile: 'base' tools are required for the base FULL verdict; tools in an additive profile such as 'mutation' are required for FULL only when a manifest declares that profile, and are otherwise reported as informational notes (see /CONFORMANCE.md \u00a7Conformance Profiles).",
   "date": "2026-08-12",
   "dialect": "https://json-schema.org/draft/2020-12/schema",
   "tools": [
@@ -43,13 +43,6 @@
       "implementationStatus": "implemented"
     },
     {
-      "standardName": "refine_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/refine_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
       "standardName": "get_style",
       "referenceToolName": "honua_get_style",
       "family": "Style inspection",
@@ -65,33 +58,12 @@
       "notes": "Result identity schema: tools/apply_style_preset.result.schema.json."
     },
     {
-      "standardName": "compose_mixed_protocol_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/compose_mixed_protocol_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "standardName": "preview_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/preview_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "standardName": "preview_app",
-      "referenceToolName": null,
-      "family": "App composition",
-      "schema": "tools/preview_app.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
       "standardName": "publish_result",
       "referenceToolName": "honua_publish_result",
       "family": "Publishing",
       "schema": "tools/publish_result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "honua_publish_result (honua-server#2482) promotes a completed analysis job's materialized FeatureLayer/Table artifact (sourceId = the job id) into a hosted published service + layer, routing through the same canonical service.publish promotion as honua_publish_service. The standard schema requires only sourceId; the reference tool adds honua extension selectors (artifactId / serviceName / layerName) under additionalProperties. Analyze / Publish Data (published_service) is implemented; Build App (deployment) promotion is deferred (honua-server#730/#732)."
+      "notes": "honua_publish_result promotes a completed analysis job's materialized FeatureLayer/Table artifact (sourceId = the job id) into a hosted published service + layer, routing through the same canonical service.publish promotion as honua_publish_service. The standard schema requires only sourceId; the reference tool adds honua extension selectors (artifactId / serviceName / layerName) under additionalProperties. Analyze / Publish Data (published_service) is implemented; deployment promotion is deferred."
     },
     {
       "standardName": "list_layers",
@@ -108,15 +80,6 @@
       "schema": "tools/query_features.schema.json",
       "implementationStatus": "implemented",
       "notes": "Result identity schema: tools/query_features.result.schema.json."
-    },
-    {
-      "standardName": "edit_features",
-      "referenceToolName": null,
-      "family": "Feature editing",
-      "schema": "tools/edit_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "mutation",
-      "notes": "Sole member of the optional mutation conformance profile (docs/adr/0028-governed-feature-mutation.md). Governed transactional editing: an implementation must require an authenticated, authorized caller and authorize each edit type (insert/update/delete) independently. The reference implementation (Honua) does NOT serve this tool — Honua does not support AI operational data editing (honua-server ADR-0028, founder-reaffirmed 2026-07-06); its referenceToolName is null and its implementationStatus is known-gap. Base-profile (read-only) implementations conform without advertising this tool; it is required for FULL only when an adopter's manifest declares the mutation profile."
     },
     {
       "standardName": "render_map",
@@ -148,60 +111,6 @@
       "implementationStatus": "implemented"
     },
     {
-      "standardName": "buffer_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/buffer_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb; member of the opt-in analysis conformance profile (docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Single-step buffer, an alternative to a plan_analysis/execute_plan Geoprocess step. The reference implementation does not ship a direct verb yet; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "overlay_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/overlay_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Two-input overlay: intersect/union/difference/erase/clip. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "summarize_statistics",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/summarize_statistics.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Group-by + statistics over a layer or a prior overlay/verb result. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "reproject_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/reproject_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Reproject a dataset to a targetSrid; the sibling verbs also carry an optional outSrid output-CRS param. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "join_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/join_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Attribute or spatial join of two datasets. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "export_dataset",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/export_dataset.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Materialize a layer/result to a GeoJSON/GeoPackage/CSV/Parquet artifact. Advertised readOnlyHint:false (writes a new artifact) but non-destructive and not a mutation-profile tool. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
       "standardName": "cancel_job",
       "referenceToolName": "honua_cancel_job",
       "family": "Execution (reference shape)",
@@ -209,20 +118,12 @@
       "implementationStatus": "implemented"
     },
     {
-      "standardName": "propose_operation",
-      "referenceToolName": null,
-      "family": "Control-plane proposal (reference shape)",
-      "schema": "tools/propose_operation.schema.json",
-      "implementationStatus": "known-gap",
-      "notes": "Retired by honua-server#3782; typed proposal tools (`honua_propose_finding`, `honua_propose_deploy_operation`, `honua_propose_rollback`, `honua_propose_platform_release_convergence`, `honua_propose_metadata_release`) replace it. The reference no longer advertises honua_propose_operation. Historical: amended with x-honua-supported-kinds runtime capability discovery (geospatial-mcp#57)."
-    },
-    {
       "standardName": "ops_health",
       "referenceToolName": "honua_ops_health",
       "family": "Platform operations (reference shape)",
       "schema": "tools/ops_health.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform-ops health snapshot; mirror of honua-server GET /api/v1/admin/observability/ops-health (OpsHealthSnapshotResponse, incl. the additive clusterReplicaCount from honua-server#2576). Response payload is the honua://ops/health resource (resources/ops-health.schema.json). Reference surface lands via honua-server#2555 (read-tools impl) under epic #2552 and is kept in sync with the vendored schema copy per honua-server#2496."
+      "notes": "Read-only platform-ops health snapshot; mirror of honua-server GET /api/v1/admin/observability/ops-health (OpsHealthSnapshotResponse, incl. the additive clusterReplicaCount). Response payload is the honua://ops/health resource (resources/ops-health.schema.json)."
     },
     {
       "standardName": "ops_findings",
@@ -230,7 +131,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/ops_findings.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only deterministic ops findings (list/get via optional findingId); mirror of honua-server GET /api/v1/admin/observability/findings. Each finding carries recommendedAction {kind, summary, reason} + evidenceRefs; the action is proposed (never executed) by finding id (honua-server ADR-0028 posture). Response payload is the honua://ops/findings resource (resources/ops-findings.schema.json). Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
+      "notes": "Read-only deterministic ops findings (list/get via optional findingId); mirror of honua-server GET /api/v1/admin/observability/findings. Each finding carries recommendedAction {kind, summary, reason} + evidenceRefs; the action is proposed (never executed) by finding id (honua-server ADR-0028 posture). Response payload is the honua://ops/findings resource (resources/ops-findings.schema.json)."
     },
     {
       "standardName": "alert_events",
@@ -238,7 +139,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/alert_events.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only, cursor-paged alert-event query (filters: source gis|ops, severity, rule, lifecycle state, time range). Mirror of the honua-server Console Operate alert-event API. Response envelope in tools/alert_events.result.schema.json. Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
+      "notes": "Read-only, cursor-paged alert-event query (filters: source gis|ops, severity, rule, lifecycle state, time range). Mirror of the honua-server Console Operate alert-event API. Response envelope in tools/alert_events.result.schema.json."
     },
     {
       "standardName": "operate_events",
@@ -246,7 +147,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/operate_events.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only, paged fused Operate timeline (filters: kind, correlationId, operationId, releaseId, time range). Mirror of honua-server GET /api/v1/admin/observability/events; the ReleaseId filter is fed by the Release events added in honua-server#2577. Response envelope in tools/operate_events.result.schema.json. Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
+      "notes": "Read-only, paged fused Operate timeline (filters: kind, correlationId, operationId, releaseId, time range). Mirror of honua-server GET /api/v1/admin/observability/events. Response envelope in tools/operate_events.result.schema.json."
     },
     {
       "standardName": "platform_release_status",
@@ -254,7 +155,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/platform_release_status.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform_release / server_upgrade co-versioning + skew snapshot (declared release, co-versioning, per-plane serving/execution projections, skewed plane ids). Mirror of the honua-server platformRelease projection (DeployPreflightPlatformRelease). Distinct from the hosted-content Deployment resource. Response in tools/platform_release_status.result.schema.json. Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
+      "notes": "Read-only platform_release / server_upgrade co-versioning + skew snapshot (declared release, co-versioning, per-plane serving/execution projections, skewed plane ids). Mirror of the honua-server platformRelease projection (DeployPreflightPlatformRelease). Distinct from the hosted-content Deployment resource. Response in tools/platform_release_status.result.schema.json."
     },
     {
       "standardName": "deploy_operations",
@@ -262,7 +163,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/deploy_operations.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform_release / server_upgrade operation surface (list/get via optional operationId; list filters status, kind, page, pageSize). Paged response envelope {items, page, pageSize, totalCount, hasMore} copied VERBATIM from the wire contract pinned in honua-server#2562 / PR #2577 (tools/deploy_operations.result.schema.json). Distinct from the hosted-content Deployment resource. Reference surface lands via honua-server#2577 under epic #2552; vendored copy synced per honua-server#2496."
+      "notes": "Read-only platform_release / server_upgrade operation surface (list/get via optional operationId; list filters status, kind, page, pageSize). Paged response envelope {items, page, pageSize, totalCount, hasMore} copied VERBATIM from the pinned wire contract (tools/deploy_operations.result.schema.json). Distinct from the hosted-content Deployment resource."
     },
     {
       "standardName": "propose_rollback",
@@ -270,7 +171,7 @@
       "family": "Control-plane proposal (reference shape)",
       "schema": "tools/propose_rollback.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Action tool: proposes a platform rollback as a NEW FORWARD Deploy operation to the target's prior revision (not an in-flight-operation abort); returns a proposal id / honua://proposals/{id} like propose_operation, approval-gated behind the human console inbox (honua-server ADR-0028 posture). Reference surface lands under epic #2552 (backed by the prior-succeeded-deploy lookup added in honua-server#2577); vendored copy synced per honua-server#2496."
+      "notes": "Action tool: proposes a platform rollback as a NEW FORWARD Deploy operation to the target's prior revision (not an in-flight-operation abort); returns a proposal id / honua://proposals/{id}, approval-gated behind the human console inbox (honua-server ADR-0028 posture)."
     },
     {
       "standardName": "ingest_dataset",
@@ -286,23 +187,7 @@
       "family": "Publishing",
       "schema": "tools/publish_service.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Native divergence from publish_result: honua_publish_service publishes a source table as a new hosted service (connectionId/schema/table/layerName), whereas the standard publish_result promotes an existing result (sourceId). publish_result stays a known-gap until the standard finalizes a service-publish contract (honua-server#730/#732)."
-    },
-    {
-      "standardName": "validate_content",
-      "referenceToolName": null,
-      "family": "Map and App review (reference shape)",
-      "schema": "tools/validate_content.schema.json",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
-    },
-    {
-      "standardName": "preview_content",
-      "referenceToolName": null,
-      "family": "Map and App review (reference shape)",
-      "schema": "tools/preview_content.schema.json",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
+      "notes": "Native divergence from publish_result: honua_publish_service publishes a source table as a new hosted service (connectionId/schema/table/layerName), whereas the standard publish_result promotes an existing result (sourceId). publish_result stays a known-gap until the standard finalizes a service-publish contract."
     },
     {
       "standardName": "resolve_entity",
@@ -310,7 +195,7 @@
       "family": "Discovery and grounding (Honua extension)",
       "schema": "tools/resolve_entity.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Honua extension (#1949): NL/text -> ranked service/layer references grounded in the live catalog. Pending formalization in the standard; schema marks x-honua-extension. Result identity schema: tools/resolve_entity.result.schema.json."
+      "notes": "Honua extension: NL/text -> ranked service/layer references grounded in the live catalog. Pending formalization in the standard; schema marks x-honua-extension. Result identity schema: tools/resolve_entity.result.schema.json."
     },
     {
       "standardName": "list_capabilities",
@@ -318,7 +203,7 @@
       "family": "Discovery and grounding (Honua extension)",
       "schema": "tools/list_capabilities.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Honua extension (#1949): self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension."
+      "notes": "Honua extension: self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension."
     },
     {
       "standardName": "start_process",
@@ -343,22 +228,6 @@
   ],
   "resources": [
     {
-      "family": "Result package",
-      "uriForm": "honua://results/{result_package_id}",
-      "schema": "resources/result-package.schema.json",
-      "shapeFidelity": "concrete",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation does not serve a stand-alone result-package URI keyed by result_package_id; result data is reached through the owning job at honua://jobs/{job_id}/results (job-keyed), which is outside the standard resource vocabulary. Known-gap until the standard reconciles the addressing model."
-    },
-    {
-      "family": "Result artifact",
-      "uriForm": "honua://results/{result_package_id}/artifacts/{artifact_id}",
-      "schema": "resources/artifact.schema.json",
-      "shapeFidelity": "concrete",
-      "implementationStatus": "known-gap",
-      "notes": "Per-artifact result sub-resource is not served by the reference implementation; artifacts are inspected inline on the job results view. Known-gap."
-    },
-    {
       "family": "Result provenance",
       "uriForm": "honua://results/{result_package_id}/provenance",
       "schema": "resources/provenance.schema.json",
@@ -372,6 +241,51 @@
       "schema": "resources/workspace.schema.json",
       "shapeFidelity": "concrete-reference",
       "implementationStatus": "implemented"
+    },
+    {
+      "family": "Style",
+      "uriForm": "honua://styles/{style_id}",
+      "schema": "resources/style.schema.json",
+      "shapeFidelity": "responsibility-level",
+      "implementationStatus": "known-gap"
+    },
+    {
+      "family": "Published service",
+      "uriForm": "honua://published-services/{published_service_id}",
+      "schema": "resources/published-service.schema.json",
+      "shapeFidelity": "responsibility-level",
+      "implementationStatus": "implemented"
+    },
+    {
+      "family": "Deployment",
+      "uriForm": "honua://deployments/{deployment_id}",
+      "schema": "resources/deployment.schema.json",
+      "shapeFidelity": "responsibility-level",
+      "implementationStatus": "implemented"
+    },
+    {
+      "family": "Ops health",
+      "uriForm": "honua://ops/health",
+      "schema": "resources/ops-health.schema.json",
+      "shapeFidelity": "concrete-reference",
+      "implementationStatus": "implemented",
+      "notes": "Read-only, admin-gated consolidated operational-health snapshot; mirror of honua-server OpsHealthSnapshotResponse (incl. the additive clusterReplicaCount). Same gated pattern as the promotion-surface resources. Response of the ops_health tool."
+    },
+    {
+      "family": "Ops findings",
+      "uriForm": "honua://ops/findings",
+      "schema": "resources/ops-findings.schema.json",
+      "shapeFidelity": "concrete-reference",
+      "implementationStatus": "implemented",
+      "notes": "Read-only, admin-gated deterministic ops findings (recommendedAction {kind, summary, reason} + evidence refs); mirror of honua-server OpsFindingsListResponse. Same gated pattern as the promotion-surface resources. Response of the ops_findings tool."
+    },
+    {
+      "family": "Result artifact",
+      "uriForm": "honua://results/{result_package_id}/artifacts/{artifact_id}",
+      "schema": "resources/artifact.schema.json",
+      "shapeFidelity": "concrete",
+      "implementationStatus": "known-gap",
+      "notes": "Per-artifact result sub-resource is not served by the reference implementation; artifacts are inspected inline on the job results view. Known-gap."
     },
     {
       "family": "Workspace artifact",
@@ -396,64 +310,6 @@
       "shapeFidelity": "responsibility-level",
       "implementationStatus": "known-gap",
       "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
-    },
-    {
-      "family": "Style",
-      "uriForm": "honua://styles/{style_id}",
-      "schema": "resources/style.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "Theme",
-      "uriForm": "honua://themes/{theme_id}",
-      "schema": "resources/theme.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "Map template",
-      "uriForm": "honua://templates/maps/{map_template_id}",
-      "schema": "resources/map-template.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "App template",
-      "uriForm": "honua://templates/apps/{app_template_id}",
-      "schema": "resources/app-template.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "Published service",
-      "uriForm": "honua://published-services/{published_service_id}",
-      "schema": "resources/published-service.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "implemented"
-    },
-    {
-      "family": "Deployment",
-      "uriForm": "honua://deployments/{deployment_id}",
-      "schema": "resources/deployment.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "implemented"
-    },
-    {
-      "family": "Ops health",
-      "uriForm": "honua://ops/health",
-      "schema": "resources/ops-health.schema.json",
-      "shapeFidelity": "concrete-reference",
-      "implementationStatus": "implemented",
-      "notes": "Read-only, admin-gated consolidated operational-health snapshot; mirror of honua-server OpsHealthSnapshotResponse (incl. the additive clusterReplicaCount from honua-server#2576). Same gated pattern as the promotion-surface resources. Response of the ops_health tool. Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
-    },
-    {
-      "family": "Ops findings",
-      "uriForm": "honua://ops/findings",
-      "schema": "resources/ops-findings.schema.json",
-      "shapeFidelity": "concrete-reference",
-      "implementationStatus": "implemented",
-      "notes": "Read-only, admin-gated deterministic ops findings (recommendedAction {kind, summary, reason} + evidence refs); mirror of honua-server OpsFindingsListResponse. Same gated pattern as the promotion-surface resources. Response of the ops_findings tool. Reference surface lands via honua-server#2555 under epic #2552; vendored copy synced per honua-server#2496."
     }
   ],
   "common": [

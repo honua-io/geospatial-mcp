@@ -18,9 +18,8 @@ server's advertised schema as authoritative and use only bare
    `list_layers` discovers geospatial layers, not MCP tool schemas. Then inspect
    geometry type, field types, missingness, category cardinality, numeric range,
    sign, skew, units, denominator, and coordinate reference system with
-   `list_layers` and a bounded `query_features` request. Use
-   `summarize_statistics` when the optional `analysis` profile is advertised;
-   otherwise request equivalent summary steps through `plan_analysis`.
+   `list_layers` and a bounded `query_features` request. Request summary steps
+   through `plan_analysis`.
 4. Ask a focused clarification instead of inferring a denominator, semantic
    midpoint, category ordering, or publication audience.
 
@@ -73,9 +72,8 @@ thresholds, or a bounded local view. Treat zero and missing values separately.
 ## Shape the query before rendering
 
 1. Push `where` and `bbox` constraints to `query_features`.
-2. Specify `bboxSrid` and `outSrid` deliberately. Reproject with
-   `reproject_features` or a planned equivalent when the source and display
-   operations require different CRSs.
+2. Specify `bboxSrid` and `outSrid` deliberately. Reproject via a planned
+   equivalent when the source and display operations require different CRSs.
 3. Project only required `outFields`; omit geometry for profiling when it is
    not needed.
 4. Use `returnCountOnly`, summaries, or aggregation before sampling. Sample
@@ -102,14 +100,9 @@ and reprojection after a large result has already crossed the network.
   encoding, obscures the primary evidence, or cannot remain legible at the
   target scale.
 
-Inspect the advertised schemas before choosing a composition path. When the
-live surface exposes enough non-mutating Map inputs to bind the intended
-sources and style, create an isolated draft Map and use `preview_map`.
-Use `refine_map` or `compose_mixed_protocol_map` only for the inputs
-their live schemas advertise; do not assume a draft Map accepts source bindings
-or an initial view. If no non-mutating Map path can express the candidate,
-preview an already configured layer or return a composition plan for review.
-Do not mutate a shared Layer merely to obtain a preview. Use
+Inspect the advertised schemas before choosing a composition path. Preview an
+already configured layer with `render_map` or return a composition plan for
+review. Do not mutate a shared Layer merely to obtain a preview. Use
 `apply_style_preset` only when the operator explicitly approves a persistent
 default-style change. A direct `render_map` call accepts layers and an extent;
 it does not accept palette or class-break instructions. Never fabricate
@@ -117,10 +110,9 @@ styling arguments on the render call.
 
 ## Preview and publishing gate
 
-1. Prefer an isolated styled draft Map with `preview_map` only when the
-   advertised Map schema can express it. Otherwise use `render_map` for an
-   already configured layer or stop at a reviewable plan; do not first change
-   that layer's persistent style unless the operator explicitly approved it.
+1. Use `render_map` for an already configured layer or stop at a reviewable
+   plan; do not first change that layer's persistent style unless the operator
+   explicitly approved it.
 2. Inspect the full intended extent and representative dense, sparse, edge,
    missing-value, and boundary areas.
 3. Confirm title, legend, units, CRS, attribution, source date, accessibility,

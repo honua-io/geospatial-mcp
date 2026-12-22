@@ -230,7 +230,7 @@ by the publish-source packs in this section.
 | Pack identifier | Source shape | Purpose |
 |---|---|---|
 | `publish.source.file` | `file` | Flat-file ingestion baseline: small GeoJSON and CSV fixtures drawn from `synthetic.geom.basic`; exercises `inspect_source`, `infer_schema`, and `normalize_crs` on a clean starting point before a downstream publish step is layered on |
-| `publish.source.database` | `database` | Database-table ingestion baseline (PostGIS-style): records schema, primary key, and spatial index role; exercises `inspect_source` and `map_schema` on a clean database starting point before downstream `publish_service` execution is layered on |
+| `publish.source.database` | `database` | Database-table ingestion baseline (spatial SQL table): records schema, primary key, and spatial index role; exercises `inspect_source` and `map_schema` on a clean database starting point before downstream `publish_service` execution is layered on |
 | `publish.source.service` | `service` | Existing-service ingestion baseline: references an external open service through `PublishingIntent.sourceRefs` (`kind: service`, `provider`, `locator`) to exercise clean service-source inspection and republish planning before a downstream publish step is layered on |
 
 Each source-shape pack carries a single clean variant whose identifier
@@ -598,8 +598,7 @@ content may be introduced as fixtures or mirror substrates.
 ### 2. No Execution Harness Definition
 
 Harness contract, runner invocation, and evaluation-result schema are
-not defined here. Those are the scope of `geospatial-mcp#5` and
-`honua-devops#29`; this document provides the test universe the harness
+not defined here; see downstream automation. This document provides the test universe the harness
 runs against.
 
 ### 3. No Autonomous AI Data Mutation Fixtures
@@ -608,9 +607,9 @@ Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal
 and its standard reconciliation
 ([docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)),
 *autonomous* AI source-data mutation is excluded from the operator contract.
-*Governed* transactional editing is modelled only through the opt-in `mutation`
-profile's `edit_features` tool — an explicit, authenticated, per-edit-type
-authorized call. Corpus fixtures that model data mutation otherwise do so only
+The unshipped `mutation` profile (`edit_features`) has been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json). Corpus fixtures that model data
+mutation otherwise do so only
 within Publish Data pipeline step boundaries (`clean_records`, `dedupe`,
 `enrich`, `normalize_crs`) that operate on materialized output under operator
 intent; the corpus does not define scenarios that present AI-authored edits to

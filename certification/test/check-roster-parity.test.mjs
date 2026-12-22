@@ -41,10 +41,8 @@ test("a malformed roster is an error, not a silent pass", () => {
   assert.throws(() => rosterNames({ static: [{}], projectedAdmin: [] }), /no tool name/);
 });
 
-test("the published index no longer marks the retired propose_operation as implemented", () => {
+test("the published index no longer includes the retired propose_operation tool", () => {
   const published = JSON.parse(readFileSync(new URL("../../spec/schemas/index.json", import.meta.url), "utf8"));
-  const entry = published.tools.find((tool) => tool.standardName === "propose_operation");
-  assert.equal(entry.implementationStatus, "known-gap");
-  assert.equal(entry.referenceToolName, null);
+  assert.ok(!published.tools.some((tool) => tool.standardName === "propose_operation"));
   assert.ok(!published.tools.some((tool) => tool.referenceToolName === "honua_propose_operation"));
 });

@@ -272,68 +272,28 @@ Lifecycle: `DeploymentIntent` -> `DeploymentPlan` -> provisioning ->
 
 ### Edit Data (Mutation Profile)
 
-Feature editing is admitted as the opt-in **`mutation` conformance profile**,
-whose sole v1 member is the `edit_features` tool. This is *governed* mutation,
-not the *autonomous* mutation honua-server ADR-0028 forbids: an implementation
-MUST require an authenticated, authorized caller, MUST authorize each edit type
-(insert/update/delete) independently, and applies the edits as one all-or-nothing
-transaction by default. An implementation MAY be read-only and still conform to
-the base profile without advertising `edit_features`. The `mutation` profile is
-**optional** and is not implemented by the reference implementation (Honua),
-which declares `base` only and does not support AI operational data editing
-(honua-server ADR-0028). Standard reconciliation and reference-posture addendum:
+*Withdrawn.* The unshipped `mutation` profile (`edit_features`) has been removed
+from [`spec/schemas/index.json`](schemas/index.json) and is no longer an active
+conformance profile. Historical context remains in
 [docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md).
 
 Autonomous, unapproved editing remains excluded: agents must not mutate
 attributes, create or reshape geometry, or publish edits as authoritative source
-changes on their own initiative. `edit_features` is always an explicit, named,
-authorized tool call — never a side effect of analysis or planning. Outside the
-mutation profile, AI may inspect, profile, validate, recommend fixes, and propose
-edit plans for human review.
+changes on their own initiative. AI may inspect, profile, validate, recommend
+fixes, and propose edit plans for human review.
 
 ### Direct Analysis Verbs (Analysis Profile)
 
-The Analyze family's floor is the plan/execute orchestration surface:
-`plan_analysis` -> `validate_plan` -> `execute_plan`, where each operation is a
-`Geoprocess` plan step. That indirection is right for multi-step analysis with
-dependencies, clarification, and a packaged `AnalysisResultPackage`. For the
-single, self-contained GIS verbs an operator agent reaches for constantly, the
-standard additionally admits **direct geoprocessing verbs** under the opt-in
-**`analysis` conformance profile**, so an agent can call one operation by name —
-the same way it already calls `query_features` / `render_map` directly rather
-than planning a read. Standard decision:
+*Withdrawn.* The unshipped `analysis` profile (`buffer_features`,
+`overlay_features`, `summarize_statistics`, `reproject_features`,
+`join_features`, `export_dataset`) has been removed from
+[`spec/schemas/index.json`](schemas/index.json) and is no longer an active
+conformance profile. Historical context remains in
 [docs/adr/0029-direct-geoprocessing-verbs.md](../docs/adr/0029-direct-geoprocessing-verbs.md).
 
-The v1 members are `buffer_features`, `overlay_features` (intersect / union /
-difference / erase / clip), `summarize_statistics` (group-by + statistics),
-`reproject_features`, `join_features` (attribute or spatial), and
-`export_dataset` (layer/result -> GeoJSON / GeoPackage / CSV / Parquet artifact).
-
-- **When to use.** Call a direct verb for a single self-contained step; use
-  `plan_analysis` + `execute_plan` for multi-step analysis with dependencies,
-  clarification, and a packaged result.
-- **Source.** Each verb operates on EITHER a published layer (`LayerRef`:
-  `serviceId` + `layerId`, where `layerId` carries the service-local index that
-  `list_layers` returns as `serviceLayerIndex`) OR a prior-result `ArtifactRef` (`artifactId`), so
-  verbs chain onto earlier job/verb outputs without a plan.
-- **Async posture.** A verb returns an `ExecutionJob` handle
-  (`honua://jobs/{job_id}`) for durable, long-running work — pollable, and
-  cancelable via `cancel_job` — or an inline result for small/fast computations.
-  This reuses the `execute_plan` handoff; no new job shape is introduced.
-- **Reprojection is both a verb and a param.** `reproject_features` reprojects a
-  whole dataset when reprojection is the goal; the sibling verbs carry an
-  optional `outSrid` output-CRS param (matching `query_features` / `solve_route`)
-  when a caller only needs a verb's output in a given CRS.
-- **Read-only, except export.** The verbs are read-only analysis
-  (`readOnlyHint: true`) and mutate no server state; `export_dataset` writes a
-  new downloadable artifact (`readOnlyHint: false`) but is non-destructive and
-  idempotent, and is **not** a `mutation`-profile tool. An implementation MAY
-  offer only the base plan/execute surface and remain FULL on `base` without
-  advertising any direct verb.
-
-The reference implementation does not ship the direct verbs yet: each is
-`known-gap` in [`spec/schemas/index.json`](schemas/index.json) and carries
-`profile: analysis`. Adding further verbs to the profile requires a new ADR.
+The Analyze family's surface is plan/execute orchestration:
+`plan_analysis` -> `validate_plan` -> `execute_plan`, where each operation is a
+`Geoprocess` plan step.
 
 ### Earth Observation Async GPU Packs (EO-GPU Profile)
 
@@ -463,12 +423,6 @@ not read `v1` in this matrix as "available in the reference".
 - **v1** -- covered in the first version of the standard
 - **deferred** -- recognized but not specified in v1
 - **excluded** -- explicitly out of scope per architectural decisions
-- **mutation** -- available only under the opt-in `mutation` conformance
-  profile (governed `edit_features`; see
-  [Edit Data (Mutation Profile)](#edit-data-mutation-profile))
-- **analysis** -- available only under the opt-in `analysis` conformance
-  profile (direct geoprocessing verbs; see
-  [Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile))
 - **eo-gpu** -- available only under the opt-in `eo-gpu` conformance profile
   (bounded STAC discovery and release-governed async GPU process invocation;
   see [Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile))
@@ -486,10 +440,8 @@ not read `v1` in this matrix as "available in the reference".
 | Result packaging | v1 | v1 | v1 | deferred |
 | Artifact publishing | v1 | v1 | v1 | deferred |
 | Deployment orchestration | -- | -- | -- | deferred |
-| Direct geoprocessing verbs (analysis profile) | analysis | analysis | -- | -- |
 | Earth Observation async GPU packs (`search_stac_catalog`, `start_process`, eo-gpu profile) | eo-gpu | eo-gpu | -- | -- |
 | Autonomous source-data mutation | excluded | excluded | excluded | excluded |
-| Governed feature editing (`edit_features`, mutation profile) | mutation | mutation | mutation | mutation |
 
 ### By MCP Primitive
 
@@ -516,29 +468,19 @@ not read `v1` in this matrix as "available in the reference".
 | `preview_map` | v1 | -- | v1 |
 | `preview_app` | -- | -- | v1 |
 | `publish_result` | v1 | v1 | v1 |
-| `buffer_features` (analysis profile) | analysis | analysis | -- |
-| `overlay_features` (analysis profile) | analysis | analysis | -- |
-| `summarize_statistics` (analysis profile) | analysis | analysis | -- |
-| `reproject_features` (analysis profile) | analysis | analysis | -- |
-| `join_features` (analysis profile) | analysis | analysis | -- |
-| `export_dataset` (analysis profile) | analysis | analysis | -- |
 | `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
 | `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
-| `edit_features` (mutation profile) | mutation | mutation | mutation |
 
-Automate / Deploy tools are deferred and not listed. The direct geoprocessing
-verbs (`buffer_features` … `export_dataset`) are the members of the opt-in
-`analysis` conformance profile, `search_stac_catalog` and `start_process` are
-the members of the opt-in `eo-gpu` conformance profile (ADR-0033), and
-`edit_features` is the sole member of the
-opt-in `mutation` conformance profile; each is `v1` only for implementations that
-declare its profile: a cell reading `eo-gpu` means the tool is required for FULL conformance only when
-an implementation declares that profile, exactly as `analysis` and `mutation` behave
-elsewhere in this table (see
-[Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile),
-[Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile),
-[Edit Data (Mutation Profile)](#edit-data-mutation-profile), and
-[/CONFORMANCE.md §Conformance Profiles](../CONFORMANCE.md#conformance-profiles)).
+Automate / Deploy tools are deferred and not listed. `search_stac_catalog` and
+`start_process` are the members of the opt-in `eo-gpu` conformance profile
+(ADR-0033): a cell reading `eo-gpu` means the tool is required for FULL
+conformance only when an implementation declares that profile (see
+[Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile)
+and [/CONFORMANCE.md §Conformance Profiles](../CONFORMANCE.md#conformance-profiles)).
+The unshipped `analysis` and `mutation` profiles have been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json) (see
+[Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile)
+and [Edit Data (Mutation Profile)](#edit-data-mutation-profile)).
 
 ### Reference-Shape Tools (Non-Normative)
 
@@ -560,7 +502,6 @@ standard MCP tools:
 | `geocode_addresses` | Analysis and geoprocessing (reference shape) | a batched `Geoprocess` plan step bound to a `ProcessDefinition` ([planning.md §4](planning.md#4-per-family-planning-behavior)) |
 | `solve_route` | Analysis and geoprocessing (reference shape) | a `Geoprocess` plan step bound to a `ProcessDefinition` ([planning.md §4](planning.md#4-per-family-planning-behavior)) |
 | `cancel_job` | Execution (reference shape) | post-handoff `ExecutionJob` lifecycle, owned by `ProcessService` ([planning.md §5.3](planning.md#53-post-handoff-execution--orchestration-plane)) |
-| `propose_operation` | Control-plane proposal (reference shape) | a control-plane proposal; no v1 standard MCP tool. `known-gap`: retired from the reference by honua-server#3782 and replaced by typed proposal tools (see [§Platform Operations](#platform-operations-reference-shape)) |
 | `propose_rollback` | Control-plane proposal (reference shape) | a control-plane rollback proposal (a new forward Deploy to the prior revision); no v1 standard MCP tool |
 | `ops_health` | Platform operations (reference shape) | admin observability roll-up read; no v1 standard MCP tool |
 | `ops_findings` | Platform operations (reference shape) | deterministic-findings read (list/get); no v1 standard MCP tool |
@@ -582,12 +523,7 @@ family of reference-shape tools so an agent can *observe* a server — health,
 deterministic findings, alert history, the fused operate timeline, and its
 platform-release / server-upgrade state — and *propose* (never execute) a
 rollback. These mirror the honua-server admin observability and control-plane
-endpoints (epic [`honua-server#2552`](https://github.com/honua-io/honua-server/issues/2552);
-read tools [`#2555`](https://github.com/honua-io/honua-server/pull/2555),
-deploy-operations wire contract pinned by
-[`#2562`/#2577](https://github.com/honua-io/honua-server/pull/2577)) and are kept
-in sync with the vendored schema copy per
-[`honua-server#2496`](https://github.com/honua-io/honua-server/issues/2496).
+endpoints and are kept in sync with the vendored schema copy.
 
 - **Read tools** (read-only, paginated where they list):
   - `ops_health` — consolidated operational-health snapshot; response is the
@@ -619,15 +555,10 @@ These use `platform_release` / `server_upgrade` vocabulary throughout;
 **"deployment"** always refers to the distinct hosted-content
 [`honua://deployments/{deployment_id}`](resources.md#honuadeploymentsdeployment_id)
 family. Like the other reference-shape tools they are not v1 standard vocabulary.
-`propose_operation` is retired from the reference by
-[`honua-server#3782`](https://github.com/honua-io/honua-server/pull/3782) and
-is now a `known-gap` in the index (no `referenceToolName`). The reference
-replaces the generic proposal with typed proposal tools —
+The reference implementation exposes typed, approval-gated proposal tools —
 `honua_propose_finding`, `honua_propose_deploy_operation`,
 `honua_propose_rollback`, `honua_propose_platform_release_convergence`, and
-`honua_propose_metadata_release` — each approval-gated in the same way. The
-`propose_operation` schema (including its historical `x-honua-supported-kinds`
-annotation) is kept for wire compatibility only.
+`honua_propose_metadata_release`.
 
 ## Non-Goals
 
@@ -638,11 +569,10 @@ are not deferred features; they are architectural boundaries.
 
 *Autonomous* AI mutation of source data is not allowed: AI may inspect, profile,
 validate, and recommend, but must not edit source data on its own initiative.
-*Governed* transactional editing — an explicit, authenticated, per-edit-type
-authorized `edit_features` call — is not a non-goal; it is the opt-in `mutation`
-conformance profile (see [Edit Data (Mutation Profile)](#edit-data-mutation-profile)
-and [docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)).
-Adding further mutation members requires a new ADR.
+The unshipped `mutation` profile (`edit_features`) has been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json) (see
+[Edit Data (Mutation Profile)](#edit-data-mutation-profile) and historical
+[docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)).
 
 ### 2. Replacing gRPC Contracts
 

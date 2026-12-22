@@ -213,6 +213,14 @@ answer to overwrite another in the `answers[questionId] -> string[]` map. If
 a response contains a `questionId` that the planner did not emit for that
 intent, the planner MUST reject the response.
 
+*Reference-implementation gap:* the Honua reference server currently reuses
+fixed `questionId` values (`workflow_family`, `dataset.selection`,
+`process.selection`, `destructive.confirm`, `publish.source`, `publish.target`,
+`workflow_family.blocked`), silently ignores unknown `questionId` keys in
+`ClarificationAnswerResolver.Parse` (rejecting only blank keys/values), and
+does not enforce the round budget or blocked-planning deadline in Section 2.8.
+Tracked in `spec/schemas/index.json` under `clarify_intent`.
+
 ### 2.7 LowConfidence Threshold
 
 The `LowConfidence` threshold is planner-specific and MUST be:
@@ -477,7 +485,10 @@ remains family-specific as described in Section 5.3.
   Publish Data, `validate_plan` maps to `PipelineService` ("validate
   publishing plan" per `AI_OPERATOR_TECHNICAL_PLAN.md` §7.4); the exact
   `PipelineService` method name is deferred until the `geospatial-grpc`
-  contract lands. Build App also exposes `validate_plan` in the v1 MCP
+  contract lands. The published `validate_plan.schema.json` currently covers
+  `AnalysisPlan` and the five Analyze step kinds only (`QueryFeatures`,
+  `Geoprocess`, `Aggregate`, `RenderMap`, `Export`); `PublishingPlan` step
+  kinds remain deferred until `PipelineService` lands. Build App also exposes `validate_plan` in the v1 MCP
   surface, but upstream has not yet named a Builder validation RPC; this
   document therefore constrains only the MCP-side semantics of that tool
   (template binding and artifact-reference checks) and does not assign
@@ -498,13 +509,21 @@ for Analyze and Publish Data. After the call returns, the MCP plane no
 longer owns runtime or publication state for that plan.
 
 - Analyze `execute_plan` submits to `ProcessService.SubmitPlanJob` and
-  returns an `ExecutionJob` reference.
+  returns an `ExecutionJob` reference — or, on an approval-gated execution
+  host when called by an agent principal without prior approval, an
+  approval-proposal receipt for human review instead of directly creating a
+  job. The Honua reference always files a proposal receipt for agent callers
+  with no edition or configuration switch.
 - Publish Data `execute_plan` submits to `PipelineService` ("execute
   ingest/transform/publish" per `AI_OPERATOR_TECHNICAL_PLAN.md` §7.4).
   The submission result, refresh-run identity, and follow-up inspection
   contract remain `PipelineService`-owned; this document does not assign
   Publish Data a shared `ExecutionJob` return shape, status vocabulary,
-  or terminal-state rule until upstream does so.
+  or terminal-state rule until upstream does so. The published
+  `execute_plan.schema.json` currently covers `AnalysisPlan` and the five
+  Analyze step kinds only; `PublishingPlan` step kinds are deferred with the
+  `PipelineService` contract (`ingest_dataset`, `publish_service`, and
+  `publish_result` are separate direct tools).
 
 Build App `execute_plan` and Automate / Deploy plan execution are
 deferred. When those families become v1, handoff will follow the same
@@ -701,6 +720,12 @@ blind-retry. It MUST reconcile first:
 standardizes that keyed lookup, the `(intentId, planId)` key MUST still be
 carried on every submission so the execution host can deduplicate; the spec
 does not invent a shared Publish Data run object to carry it.
+
+*Schema and reference-implementation gap:* `execute_plan.schema.json` currently
+leaves `intentId` optional and exposes an optional top-level `idempotencyKey`,
+and the Honua reference server deduplicates replays only when `idempotencyKey`
+is provided (generating a fresh job ID when it is omitted). Tracked in
+`spec/schemas/index.json` under `execute_plan`.
 
 Enforcement of the dedup guarantee is execution-host-owned (execution hosts own
 state transitions and persistence; see Section 6). The MCP-side obligations are

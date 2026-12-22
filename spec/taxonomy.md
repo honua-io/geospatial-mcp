@@ -230,10 +230,10 @@ question kinds, assumption policies, and answer binding semantics.
 
 ## Workflow Families
 
-The geospatial MCP standard covers four operator workflow families. A fifth
-family, Edit Data, is admitted only as the opt-in **`mutation` conformance
-profile** — governed, authenticated, transactional feature editing exposed as a
-discrete tool. *Autonomous* AI mutation of source data remains excluded. See
+The geospatial MCP standard covers four operator workflow families. The
+previously proposed Edit Data (`mutation` profile) and direct geoprocessing
+verbs (`analysis` profile) have been withdrawn from `spec/schemas/index.json`;
+*autonomous* AI mutation of source data remains excluded. See
 `spec/planning.md` §4 for per-family planning behavior: step kinds, required
 planning resources, and clarification codes in scope.
 

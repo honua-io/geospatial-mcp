@@ -663,6 +663,89 @@ class SpecProseIndexAlignmentTest(unittest.TestCase):
         }
         self.assertEqual(served_prose, implemented)
 
+    def _read_repo_file(self, *parts):
+        with open(os.path.join(cm.REPO, *parts), "r", encoding="utf-8") as fh:
+            return fh.read()
+
+    def test_conformance_does_not_reference_removed_draft_tools(self):
+        import re
+
+        text = self._read_repo_file("spec", "conformance.md")
+        removed = (
+            "preview_app",
+            "refine_map",
+            "compose_mixed_protocol_map",
+            "preview_map",
+        )
+        for name in removed:
+            matches = re.findall(rf"`{name}`", text)
+            self.assertEqual(matches, [], f"spec/conformance.md still references removed tool '{name}'")
+
+    def test_clarify_intent_index_notes_record_reference_gaps(self):
+        tools = {t["standardName"]: t for t in self.index["tools"]}
+        notes = tools["clarify_intent"].get("notes", "")
+        self.assertIn("questionId", notes)
+        self.assertIn("unknown", notes.lower())
+        self.assertIn("budget", notes.lower())
+
+    def test_execute_plan_documents_agent_proposal_receipt(self):
+        tools = {t["standardName"]: t for t in self.index["tools"]}
+        self.assertIn("proposal", tools["execute_plan"].get("notes", "").lower())
+        planning = self._read_repo_file("spec", "planning.md")
+        self.assertIn("proposal", planning.split("### 5.2 Handoff Operation", 1)[1].split("### 5.3", 1)[0].lower())
+        schema = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "tools", "execute_plan.schema.json")
+        )
+        self.assertIn("proposal", schema["description"].lower())
+
+    def test_plan_schemas_scope_step_kinds_to_analyze(self):
+        tools = {t["standardName"]: t for t in self.index["tools"]}
+        self.assertIn("AnalysisPlan", tools["validate_plan"].get("notes", ""))
+        self.assertIn("PublishingPlan", tools["execute_plan"].get("notes", ""))
+        for name in ("validate_plan.schema.json", "execute_plan.schema.json"):
+            schema = cm.load_json(os.path.join(cm.REPO, "spec", "schemas", "tools", name))
+            self.assertNotIn("Argument shape for the validate_plan tool (Analyze, Publish Data", schema["description"])
+            self.assertNotIn("Argument shape for the execute_plan tool (Analyze, Publish Data", schema["description"])
+            self.assertIn("PublishingPlan", schema["description"])
+
+    def test_execute_plan_documents_idempotency_gap(self):
+        tools = {t["standardName"]: t for t in self.index["tools"]}
+        notes = tools["execute_plan"].get("notes", "")
+        self.assertIn("idempotencyKey", notes)
+        self.assertIn("(intentId, planId)", notes)
+        schema = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "tools", "execute_plan.schema.json")
+        )
+        self.assertIn("(intentId, planId)", schema["description"])
+
+    def test_docs_do_not_offer_withdrawn_profiles(self):
+        adopters = self._read_repo_file("ADOPTERS.md")
+        self.assertNotIn("`mutation` if you offer", adopters)
+        self.assertIn("eo-gpu", adopters)
+
+        governance = self._read_repo_file("GOVERNANCE.md")
+        self.assertNotIn("additive profiles (`mutation`, `analysis`,", governance)
+        self.assertNotIn("as `edit_features` did", governance)
+
+        taxonomy = self._read_repo_file("spec", "taxonomy.md")
+        self.assertNotIn("is admitted only as the opt-in **`mutation` conformance", taxonomy)
+
+        adr_index = self._read_repo_file("docs", "adr", "README.md")
+        self.assertIn("profile withdrawn", adr_index.lower())
+
+    def test_certification_readme_lists_all_workflow_prepare_and_vector_steps(self):
+        import re
+
+        workflow = self._read_repo_file(".github", "workflows", "mcp-producer-source-controls.yml")
+        readme = self._read_repo_file("certification", "README.md")
+        expected = sorted(
+            set(re.findall(r"npm run prepare:[a-z0-9-]+", workflow))
+            | set(re.findall(r"python3 generate-offline-[a-z0-9-]+-vector\.py", workflow))
+        )
+        self.assertTrue(expected, "expected prepare/vector steps in workflow")
+        for command in expected:
+            self.assertIn(command, readme, f"certification/README.md is missing '{command}'")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -14,6 +14,7 @@ npm run prepare:app
 npm run prepare:location
 npm run prepare:planning
 npm run prepare:direct-cancel
+npm run prepare:deployment-workspace
 npm run prepare:ops-health
 npm run prepare:ops-events
 npm run prepare:grounding-status
@@ -23,6 +24,7 @@ python3 generate-offline-execute-plan-vector.py
 python3 generate-offline-location-vector.py
 python3 generate-offline-planning-vector.py
 python3 generate-offline-direct-cancel-vector.py
+python3 generate-offline-deployment-workspace-vector.py
 python3 generate-offline-ops-health-vector.py
 python3 generate-offline-ops-events-vector.py
 python3 generate-offline-grounding-status-vector.py

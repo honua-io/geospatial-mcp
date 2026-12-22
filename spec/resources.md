@@ -412,7 +412,7 @@ The canonical identifier is `styleId`, whose canonical URI form is
 - `GET /ogc/styles` — the styles list (`{ styles: [{ id, title, links }],
   default? }`);
 - `GET /ogc/styles/{styleId}` — the stylesheet body, content-negotiated by the
-  `Accept` header (MapLibre/Mapbox style JSON by default; SLD 1.0/1.1 derived);
+  `Accept` header (MapLibre style JSON by default; SLD 1.0/1.1 derived);
 - `GET /ogc/styles/{styleId}/metadata` — descriptive metadata
   (`{ id, title, description, keywords, license, version, links }`).
 
@@ -943,7 +943,7 @@ a field when the value is not available from the cache layer.
 | Field | Role |
 |---|---|
 | `state` | One of the five states above (REQ-002) |
-| `keyFingerprint` | Opaque fingerprint of the cache key (tenant/auth-scope/source/layer/protocol/version inputs); identifies the entry without exposing the server-internal key derivation |
+| `keyFingerprint` | Opaque fingerprint of the cache key (auth-scope/source/layer/protocol/version inputs); identifies the entry without exposing the server-internal key derivation |
 | `age` | Age of the served entry since it was populated or last revalidated |
 | `ttl` | Time-to-live configured for the entry's metadata category |
 | `revalidatedAt` | Timestamp of the most recent successful revalidation, when available |

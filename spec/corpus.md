@@ -230,7 +230,7 @@ by the publish-source packs in this section.
 | Pack identifier | Source shape | Purpose |
 |---|---|---|
 | `publish.source.file` | `file` | Flat-file ingestion baseline: small GeoJSON and CSV fixtures drawn from `synthetic.geom.basic`; exercises `inspect_source`, `infer_schema`, and `normalize_crs` on a clean starting point before a downstream publish step is layered on |
-| `publish.source.database` | `database` | Database-table ingestion baseline (PostGIS-style): records schema, primary key, and spatial index role; exercises `inspect_source` and `map_schema` on a clean database starting point before downstream `publish_service` execution is layered on |
+| `publish.source.database` | `database` | Database-table ingestion baseline (spatial SQL table): records schema, primary key, and spatial index role; exercises `inspect_source` and `map_schema` on a clean database starting point before downstream `publish_service` execution is layered on |
 | `publish.source.service` | `service` | Existing-service ingestion baseline: references an external open service through `PublishingIntent.sourceRefs` (`kind: service`, `provider`, `locator`) to exercise clean service-source inspection and republish planning before a downstream publish step is layered on |
 
 Each source-shape pack carries a single clean variant whose identifier

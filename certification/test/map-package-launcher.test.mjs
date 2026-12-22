@@ -30,7 +30,7 @@ test("fixed launcher verifies actual named root package and every installed pack
 
 for (const [runner, invoke] of [["sdk", invokeClient("sdk")], ["inspector", invokeClient("inspector")]]) {
   test(`actual ${runner} fixed process launches are asynchronous fresh sessions with isolated anonymous authority`, async () => {
-    const credential = "controlled-map-client-key", sessions = new Map(), invocations = [], initializations = [];
+    const credential = "controlled-map-client-key", sessions = new Map(), invocations = [], initializations = [], serverErrors = [];
     const authority = (incoming) => ({ authenticated: incoming.headers["x-api-key"] === credential,
       apiKeyPresent: incoming.headers["x-api-key"] !== undefined,
       authorizationPresent: incoming.headers.authorization !== undefined, cookiePresent: incoming.headers.cookie !== undefined });
@@ -55,7 +55,7 @@ for (const [runner, invoke] of [["sdk", invokeClient("sdk")], ["inspector", invo
         } else {
           const session = incoming.headers["mcp-session-id"];
           assert.equal(sessions.has(session), true);
-          if (message.method === "tools/list") result = { tools: [{ name: "honua_create_map_package",
+          if (message.method === "tools/list") result = { tools: [{ name: "honua_refine_map",
             inputSchema: { type: "object", additionalProperties: true } }] };
           else if (message.method === "tools/call") {
             assert.deepEqual(message.params.arguments, authored, "all five nested JSON arguments must reach the actual peer unchanged");
@@ -72,19 +72,21 @@ for (const [runner, invoke] of [["sdk", invokeClient("sdk")], ["inspector", invo
         }
         outgoing.writeHead(200, { "content-type": "application/json" });
         outgoing.end(JSON.stringify({ jsonrpc: "2.0", id: message.id, ...(error ? { error } : { result }) }));
-      } catch {
-        outgoing.writeHead(500).end();
+      } catch (error) {
+        serverErrors.push(error);
+        if (!outgoing.headersSent) outgoing.writeHead(500).end();
       }
     });
     try {
       await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
       const endpoint = `http://127.0.0.1:${server.address().port}/mcp`;
-      const created = await invoke("tools/call", { name: "honua_create_map_package", arguments: authored },
+      const created = await invoke("tools/call", { name: "honua_refine_map", arguments: authored },
         { endpoint, authenticated: true }, credential);
-      const anonymousTool = await invoke("tools/call", { name: "honua_create_map_package", arguments: authored },
+      const anonymousTool = await invoke("tools/call", { name: "honua_refine_map", arguments: authored },
         { endpoint, authenticated: false }, credential);
-      const unknown = await invoke("resources/read", { uri: "honua://map-packages/map_missing" }, { endpoint, authenticated: true }, credential);
-      const anonymous = await invoke("resources/read", { uri: "honua://map-packages/map_missing" }, { endpoint, authenticated: false }, credential);
+      const unknown = await invoke("resources/read", { uri: "honua://maps/map_missing" }, { endpoint, authenticated: true }, credential);
+      const anonymous = await invoke("resources/read", { uri: "honua://maps/map_missing" }, { endpoint, authenticated: false }, credential);
+      assert.deepEqual(serverErrors, []);
       assert.equal(initializations.length, 4);
       assert.equal(new Set(initializations.map((item) => item.session)).size, 4);
       assert.deepEqual(initializations.map((item) => item.authenticated), [true, false, true, false]);

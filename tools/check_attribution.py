@@ -23,9 +23,6 @@ Usage:
     # commit-msg hook: scan the message being committed
     python3 tools/check_attribution.py --commit-msg-file "$1"
 
-    # scan literal text
-    python3 tools/check_attribution.py --text "some message"
-
 Exit code 0 = clean; 1 = at least one violation; 2 = usage/git error.
 """
 import argparse
@@ -95,7 +92,6 @@ def main(argv=None):
                         help="git commit range to scan, e.g. BASE..HEAD")
     parser.add_argument("--commit-msg-file",
                         help="path to a single commit message file (commit-msg hook)")
-    parser.add_argument("--text", help="literal text to scan")
     parser.add_argument("--body-env",
                         help="name of an env var whose value is also scanned (e.g. a PR body)")
     args = parser.parse_args(argv)
@@ -115,16 +111,13 @@ def main(argv=None):
                   file=sys.stderr)
             return 2
 
-    if args.text:
-        scan("text", args.text, violations)
-
     if args.body_env:
         scan("PR body", os.environ.get(args.body_env, ""), violations)
 
-    if not (args.rev_range or args.commit_msg_file or args.text or args.body_env):
+    if not (args.rev_range or args.commit_msg_file or args.body_env):
         parser.print_usage(sys.stderr)
         print("check_attribution: nothing to scan (pass --range/--commit-msg-file/"
-              "--text/--body-env)", file=sys.stderr)
+              "--body-env)", file=sys.stderr)
         return 2
 
     if violations:

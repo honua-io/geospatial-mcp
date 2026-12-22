@@ -298,66 +298,25 @@ the listed source section.
 
 A runtime is "MCP-conformant" when the scenarios it runs score the rubric
 correctly, regardless of the model, SDK, or transport used to host them.
-The four target runtimes below share the typed MCP primitives; portability
-notes describe only the seams where host integration must adapt.
+Any target runtime shares the typed MCP primitives; portability notes
+describe only the seams where host integration must adapt.
 
-Host-integration guidance is non-normative: these sections specify what
-"green" looks like for a first integration run and name known seams. They
-do not standardize adapter implementations or SDK surfaces.
+Host-integration guidance is non-normative: it does not standardize
+adapter implementations, SDK surfaces, or vendor-specific runtimes.
 
-### 5.1 Claude
-
-- Tool-call and elicitation surface: Claude's tool use and typed
-  elicitation map directly onto MCP tool invocation and
-  `ClarificationRequest` / `ClarificationResponse`. No protocol
-  variant is required.
-- Known seams: model-side tool discovery may be eager; harnesses that
-  pre-seed discovery MUST NOT inject MCP-local tool names.
-- Smoke floor: at least one scenario per v1 family runs under
-  `AskWhenMaterial`. A green first run scores `pass` on axes 1, 3, 4,
-  and 5 for every v1 family. Deferred scenarios (Automate / Deploy) do
-  not contribute to the smoke floor; Publish Data refresh monitoring
-  contributes on axes scoreable from the stable `PublishedService` URI
-  and responsibility-level projection, with field-level assertions that
-  depend on upstream finalization marked `not_applicable` per §2.4.
-
-### 5.2 Codex
-
-- Tool-call and elicitation surface: Codex invocation maps onto MCP tool
-  calls; `ClarificationRequest` is presented as a typed elicitation turn.
-- Known seams: Codex environments may not surface prompts as a native
-  primitive; harnesses resolve prompt fixtures against the prompts
-  directory explicitly before planner invocation.
-- Smoke floor: at least one Analyze and one Build App scenario pass
-  rubric axes 1, 3, 4, and 5.
-
-### 5.3 Microsoft Agent Framework
-
-- Tool-call and elicitation surface: framework tool invocation maps onto
-  MCP tools; elicitation maps onto typed agent responses bound to
-  `questionId`.
-- Known seams: framework-level agent composition may schedule multiple
-  tool calls in one turn; harnesses MUST preserve `questionId` identity
-  across batched turns ([planning.md §2.6](planning.md#26-mcp-elicitation-mapping)).
-- Smoke floor: one scenario per v1 family passes rubric axes 1, 3, 4, 5,
-  and 7.
-
-### 5.4 Local Llama-class
-
-- Tool-call and elicitation surface: a self-hosted, non-proprietary
-  planner hosts the MCP tools through an adapter; elicitation is
-  rendered as typed output and parsed back into `ClarificationResponse`.
-- Known seams: local planners may produce lower `LowConfidence`
-  discrimination; harnesses SHOULD run these targets under `AskAlways` so
-  non-suppressible reason codes still surface deterministically
+- **Tool-call and elicitation surface:** runtime tool invocation maps onto
+  MCP tool calls; `ClarificationRequest` maps onto typed elicitation bound
+  to `questionId` and parsed back into `ClarificationResponse`
+  ([planning.md §2.6](planning.md#26-mcp-elicitation-mapping)).
+- **Known seams:** hosts that do not surface prompts natively resolve prompt
+  fixtures explicitly before planner invocation; hosts that batch tool calls
+  MUST preserve `questionId` identity across turns; hosts with weaker
+  confidence discrimination SHOULD run under `AskAlways` so non-suppressible
+  reason codes still surface deterministically
   ([planning.md §2.3](planning.md#23-assumptionpolicy-behavior)).
-- Smoke floor (minimum viable v1): at least one scenario passes per
-  workflow family (Analyze, Publish Data, Build App) under `AskAlways`.
-  Automate / Deploy is deferred; no Llama-class floor is set for it.
-
-The Llama-class smoke floor is intentionally the lowest of the four
-targets so the harness stays runnable against a self-hosted planner and
-does not depend on any specific vendor model.
+- **Smoke floor:** at least one scenario per v1 family runs green on the
+  core rubric axes. Deferred scenarios (Automate / Deploy) do not contribute
+  to the smoke floor.
 
 ## 6. Scenario Coverage Matrix
 

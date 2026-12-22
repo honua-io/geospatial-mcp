@@ -19,7 +19,7 @@ const names = [
 const prefix = "certification/installed-clients/";
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 
-export function verifiedGroundingStatusManifest() {
+function verifiedGroundingStatusManifest() {
   // Reuse the already authenticated protected governance manifest bytes.
   const manifestPath = process.env.HONUA_MCP_OPS_MANIFEST
     ?? fileURLToPath(new URL("./artifacts/ops-events-platform-manifest.yaml", import.meta.url));

@@ -10,10 +10,6 @@
   "properties": {
     "generatedAt": { "type": "string", "format": "date-time", "description": "UTC time the snapshot was produced." },
     "overallStatus": { "type": "string", "description": "Overall status roll-up: Healthy / Degraded / Unhealthy." },
-    "clusterReplicaCount": {
-      "type": "integer",
-      "description": "Number of replicas whose recent flushes contributed to this snapshot (additive ops-health rollup). Absent when the rollup store is unavailable and the snapshot is local-only."
-    },
     "health": {
       "type": "object",
       "additionalProperties": true,
@@ -43,6 +39,10 @@
       "required": ["windowSeconds", "protocols"],
       "properties": {
         "windowSeconds": { "type": "number" },
+        "clusterReplicaCount": {
+          "type": "integer",
+          "description": "Number of replicas whose recent flushes contributed to this serving-latency rollup (1 when the snapshot is local-only or the rollup store is unavailable)."
+        },
         "protocols": {
           "type": "array",
           "items": {

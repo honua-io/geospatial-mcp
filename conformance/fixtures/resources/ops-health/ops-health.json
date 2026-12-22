@@ -6,7 +6,6 @@
   "inputs": {
     "generatedAt": "2026-07-07T09:10:00+00:00",
     "overallStatus": "Degraded",
-    "clusterReplicaCount": 3,
     "health": {
       "status": "Degraded",
       "totalDurationMs": 41.2,
@@ -17,6 +16,7 @@
     },
     "servingLatency": {
       "windowSeconds": 300,
+      "clusterReplicaCount": 3,
       "protocols": [
         { "protocol": "geoservices", "requestCount": 12045, "errorCount": 12, "errorRate": 0.001, "p50Ms": 18.0, "p95Ms": 92.0, "p99Ms": 180.0, "maxMs": 640.0 }
       ]

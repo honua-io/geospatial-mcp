@@ -26,8 +26,8 @@
     "resources": [
       {
         "uri": "honua://catalog/features",
-        "name": "Features",
-        "description": "Published feature layers.",
+        "name": "Feature catalog",
+        "description": "Catalog of the server's HTTP API surface.",
         "family": "catalog"
       }
     ],

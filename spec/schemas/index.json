@@ -202,8 +202,9 @@
       "referenceToolName": "honua_list_capabilities",
       "family": "Discovery and grounding (Honua extension)",
       "schema": "tools/list_capabilities.schema.json",
+      "resultSchema": "tools/list_capabilities.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Honua extension: self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension."
+      "notes": "Honua extension: self-describing manifest of the live tool/resource surface for a cold client LLM. Pending formalization in the standard; schema marks x-honua-extension. Tools and resources are paged by cursor."
     },
     {
       "standardName": "start_process",

@@ -62,7 +62,7 @@ The manifest checker reports a level per implementation manifest:
 | Level | Meaning |
 |---|---|
 | **MAPPED** | Every tool and resource family the implementation advertises maps onto standard vocabulary (a `standardName` in [`index.json`](spec/schemas/index.json)) and uses the standard `honua://` URI form. No invented standard names. This is the floor a conformant implementation must clear. |
-| **FULL** | MAPPED, and the implementation advertises every standard tool and resource family the index marks `implemented`. |
+| **FULL** | MAPPED, and the implementation advertises every standard tool and resource family the index marks `implemented`, plus every tool (including `proposed` tools) assigned to any additive profile the manifest declares. |
 | **FAIL** | An advertised tool or resource maps to vocabulary the standard does not define, or a resource uses a non-standard URI form. |
 
 Standard tools the index marks `known-gap` (a standard family with no discrete
@@ -91,11 +91,12 @@ gates only against the tools in the declared profiles.
 The unshipped `mutation` (`edit_features`; historical [`docs/adr/0028-governed-feature-mutation.md`](docs/adr/0028-governed-feature-mutation.md)) and `analysis` (direct geoprocessing verbs; historical [`docs/adr/0029-direct-geoprocessing-verbs.md`](docs/adr/0029-direct-geoprocessing-verbs.md)) profiles have been withdrawn from [`spec/schemas/index.json`](spec/schemas/index.json) and are no longer active conformance profiles; manifests must not declare them. See [taxonomy.md §Edit Data (Mutation Profile)](spec/taxonomy.md#edit-data-mutation-profile) and [taxonomy.md §Direct Analysis Verbs (Analysis Profile)](spec/taxonomy.md#direct-analysis-verbs-analysis-profile).
 
 Each tool's profile is recorded by the optional `profile` field in
-[`index.json`](spec/schemas/index.json) (default `base`). A tool in an additive
-profile is required for **FULL** only when the manifest declares that profile;
-otherwise it is reported as an informational note, exactly like a `known-gap`
-tool. The reference (Honua) declares `["base"]` only. Adopters opting into
-`eo-gpu` declare the profile and advertise `search_stac_catalog` and
+[`index.json`](spec/schemas/index.json) (default `base`). Declaring an additive
+profile requires advertising every tool assigned to that profile (whether
+`implemented` or `proposed`) to reach **FULL**; otherwise those tools are
+informational notes (for `implemented` entries) and never reduce a base-only
+manifest's level. The reference (Honua) declares `["base"]` only. Adopters
+opting into `eo-gpu` declare the profile and advertise `search_stac_catalog` and
 `start_process` to stay FULL. *Autonomous* mutation is never sanctioned by any
 profile.
 

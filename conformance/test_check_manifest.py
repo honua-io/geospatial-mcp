@@ -197,31 +197,13 @@ class AnalysisProfileGatingTest(unittest.TestCase):
             "an implemented, undeclared-profile verb should be an informational note",
         )
 
-    def test_declaring_analysis_requires_the_verb(self):
-        """Declaring `analysis` makes an `implemented` verb load-bearing for FULL."""
-        index = copy.deepcopy(self.index)
-        index["tools"].append({
-            "standardName": "direct_verb_probe",
-            "referenceToolName": None,
-            "family": "Analysis verbs",
-            "schema": "tools/query_features.schema.json",
-            "implementationStatus": "implemented",
-            "profile": "analysis",
-        })
+    def test_declaring_withdrawn_analysis_profile_fails_schema(self):
+        """Withdrawn `analysis` profile must fail manifest schema validation."""
         manifest = copy.deepcopy(self.reference)
         manifest["implementation"]["profiles"] = ["base", "analysis"]
-        level, errors, warnings = _check(manifest, index, strict=False)
-        self.assertEqual(errors, [])
-        self.assertEqual(level, "MAPPED")
-        self.assertTrue(any("direct_verb_probe" in w for w in warnings))
-        manifest["tools"].append({
-            "standardName": "direct_verb_probe",
-            "advertisedName": "honua_direct_verb_probe",
-            "workflowFamily": "Execution",
-        })
-        level, errors, _warnings = _check(manifest, index, strict=True)
-        self.assertEqual(errors, [])
-        self.assertEqual(level, "FULL")
+        level, errors, _warnings = _check(manifest, self.index, strict=False)
+        self.assertEqual(level, "FAIL")
+        self.assertTrue(any("schema validation" in e for e in errors), errors)
 
 
 class EoGpuProfileGatingTest(unittest.TestCase):
@@ -306,6 +288,48 @@ class EoGpuProfileGatingTest(unittest.TestCase):
         level, errors, _warnings = _check(manifest, index, strict=True)
         self.assertEqual(errors, [])
         self.assertEqual(level, "FULL")
+
+    def test_declaring_eo_gpu_against_published_index_requires_both_tools(self):
+        """Against the unmodified index (eo-gpu tools `proposed`), declaring eo-gpu still requires both."""
+        manifest = copy.deepcopy(self.reference)
+        manifest["implementation"]["profiles"] = ["base", "eo-gpu"]
+
+        level, errors, warnings = _check(manifest, self.index, strict=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "MAPPED")
+        for tool in self.EO_GPU_TOOLS:
+            self.assertTrue(any(tool in w and "eo-gpu" in w for w in warnings), warnings)
+
+        level, errors, _warnings = _check(manifest, self.index, strict=True)
+        self.assertEqual(level, "FAIL")
+        self.assertEqual(len(errors), 2)
+
+        manifest["tools"].append({
+            "standardName": "search_stac_catalog",
+            "advertisedName": "honua_search_stac",
+            "workflowFamily": "Planning",
+        })
+        level, errors, _warnings = _check(manifest, self.index, strict=False)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "MAPPED")
+
+        manifest["tools"].append({
+            "standardName": "start_process",
+            "advertisedName": "honua_start_process",
+            "workflowFamily": "Execution",
+        })
+        level, errors, _warnings = _check(manifest, self.index, strict=True)
+        self.assertEqual(errors, [])
+        self.assertEqual(level, "FULL")
+
+    def test_withdrawn_and_unknown_profiles_rejected_by_schema(self):
+        for profile in ("mutation", "analysis", "composition", "unknown-profile"):
+            with self.subTest(profile=profile):
+                manifest = copy.deepcopy(self.reference)
+                manifest["implementation"]["profiles"] = ["base", profile]
+                level, errors, _warnings = _check(manifest, self.index, strict=False)
+                self.assertEqual(level, "FAIL")
+                self.assertTrue(any("schema validation" in e for e in errors), errors)
 
     def test_eo_gpu_and_provenance_schema_contracts_align(self):
         """Pin canonical ADR-0033 schema fields across tool, dry-run, and provenance schemas."""
@@ -407,23 +431,12 @@ class RetiredNameTest(unittest.TestCase):
             self.assertEqual(level, "FAIL", former)
             self.assertTrue(any(f"'{former}' is not a standard family" in e for e in errors), former)
 
-    def test_former_profile_name_claims_no_profile(self):
-        index = copy.deepcopy(self.index)
-        index["tools"].append({
-            "standardName": "mutation_probe",
-            "referenceToolName": None,
-            "family": "Feature editing",
-            "schema": "tools/query_features.schema.json",
-            "implementationStatus": "implemented",
-            "profile": "mutation",
-        })
+    def test_former_profile_name_is_rejected_by_schema(self):
         manifest = copy.deepcopy(self.reference)
         manifest["implementation"]["profiles"] = ["base", "composition"]
-        level, errors, warnings = _check(manifest, index, strict=True)
-        self.assertEqual(errors, [])
-        self.assertEqual(level, "FULL")
-        self.assertTrue(any("'mutation_probe' belongs to the 'mutation' conformance "
-                            "profile, which this manifest does not declare" in w for w in warnings))
+        level, errors, _warnings = _check(manifest, self.index, strict=True)
+        self.assertEqual(level, "FAIL")
+        self.assertTrue(any("schema validation" in e for e in errors), errors)
 
 
 class RetiredVocabularyTest(unittest.TestCase):
@@ -584,6 +597,71 @@ class ManifestCheckerFailClosedTest(unittest.TestCase):
     def test_empty_manifest_directory_exits_nonzero(self):
         with tempfile.TemporaryDirectory() as empty_dir, mock.patch.object(cm, "MANIFEST_DIR", empty_dir):
             self.assertEqual(cm.main([]), 2)
+
+
+class OpsHealthSchemaTest(unittest.TestCase):
+    """Pins clusterReplicaCount under servingLatency to match OpsServingLatencyView."""
+
+    def test_cluster_replica_count_lives_under_serving_latency(self):
+        schema = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "resources", "ops-health.schema.json")
+        )
+        self.assertNotIn("clusterReplicaCount", schema["properties"])
+        latency_props = schema["properties"]["servingLatency"]["properties"]
+        self.assertIn("clusterReplicaCount", latency_props)
+        self.assertEqual(latency_props["clusterReplicaCount"]["type"], "integer")
+
+        fixture = cm.load_json(
+            os.path.join(cm.REPO, "conformance", "fixtures", "resources", "ops-health", "ops-health.json")
+        )
+        inputs = fixture["inputs"]
+        self.assertNotIn("clusterReplicaCount", inputs)
+        self.assertIsInstance(inputs["servingLatency"].get("clusterReplicaCount"), int)
+
+
+class SpecProseIndexAlignmentTest(unittest.TestCase):
+    """Ensures spec prose tables stay aligned with spec/schemas/index.json."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = cm.load_json(cm.INDEX_PATH)
+
+    def test_taxonomy_tool_mapping_table_entries_exist_in_index(self):
+        import re
+
+        taxonomy_path = os.path.join(cm.REPO, "spec", "taxonomy.md")
+        with open(taxonomy_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        start = text.index("### MCP Tools to Workflow Family Mapping")
+        section = text[start:].split("\n\n", 2)[1]
+        index_tools = {t["standardName"] for t in self.index["tools"]}
+        table_tools = re.findall(r"^\| `([a-z0-9_]+)`", section, flags=re.MULTILINE)
+        self.assertTrue(table_tools, "expected tool rows in taxonomy mapping table")
+        for tool in table_tools:
+            self.assertIn(tool, index_tools, f"taxonomy table lists '{tool}' missing from index.json")
+
+    def test_resources_served_prose_matches_implemented_families(self):
+        import re
+
+        resources_path = os.path.join(cm.REPO, "spec", "resources.md")
+        with open(resources_path, "r", encoding="utf-8") as fh:
+            text = fh.read()
+        match = re.search(
+            r"As of this writing\s+the reference serves the (.*?)\s+families under the URIs above\.",
+            text,
+            flags=re.DOTALL,
+        )
+        self.assertIsNotNone(match, "expected served-families sentence in spec/resources.md")
+        served_prose = {
+            " ".join(name.split()).lower()
+            for name in re.findall(r"\*\*([^*]+)\*\*", match.group(1))
+        }
+        implemented = {
+            r["family"].lower()
+            for r in self.index["resources"]
+            if r.get("implementationStatus") == "implemented"
+        }
+        self.assertEqual(served_prose, implemented)
 
 
 if __name__ == "__main__":

@@ -123,7 +123,7 @@
       "family": "Platform operations (reference shape)",
       "schema": "tools/ops_health.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform-ops health snapshot; mirror of honua-server GET /api/v1/admin/observability/ops-health (OpsHealthSnapshotResponse, incl. the additive clusterReplicaCount). Response payload is the honua://ops/health resource (resources/ops-health.schema.json)."
+      "notes": "Read-only platform-ops health snapshot; mirror of honua-server GET /api/v1/admin/observability/ops-health (OpsHealthSnapshotResponse, incl. servingLatency.clusterReplicaCount). Response payload is the honua://ops/health resource (resources/ops-health.schema.json)."
     },
     {
       "standardName": "ops_findings",
@@ -270,7 +270,7 @@
       "schema": "resources/ops-health.schema.json",
       "shapeFidelity": "concrete-reference",
       "implementationStatus": "implemented",
-      "notes": "Read-only, admin-gated consolidated operational-health snapshot; mirror of honua-server OpsHealthSnapshotResponse (incl. the additive clusterReplicaCount). Same gated pattern as the promotion-surface resources. Response of the ops_health tool."
+      "notes": "Read-only, admin-gated consolidated operational-health snapshot; mirror of honua-server OpsHealthSnapshotResponse (incl. servingLatency.clusterReplicaCount). Same gated pattern as the promotion-surface resources. Response of the ops_health tool."
     },
     {
       "family": "Ops findings",

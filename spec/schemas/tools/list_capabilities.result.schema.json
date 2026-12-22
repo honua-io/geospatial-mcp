@@ -32,7 +32,7 @@
     "totalToolCount": {
       "type": "integer",
       "minimum": 0,
-      "description": "Tools the caller can enumerate across all pages."
+      "description": "Tools across all pages."
     },
     "nextToolCursor": {
       "type": [
@@ -55,7 +55,7 @@
     "totalResourceCount": {
       "type": "integer",
       "minimum": 0,
-      "description": "Resources the caller can enumerate across all pages."
+      "description": "Resources across all pages; 0 when neither resources nor grounding resources are requested."
     },
     "nextResourceCursor": {
       "type": [

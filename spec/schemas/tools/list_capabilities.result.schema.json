@@ -22,7 +22,8 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "description": "Revisions the server supports for the way the request selected its revision, initialize or per-request metadata. Not the revision in use."
     },
     "toolCount": {
       "type": "integer",

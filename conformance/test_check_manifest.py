@@ -13,6 +13,7 @@ Pure stdlib (`unittest`); no server and no third-party deps required. Run via:
 
     python3 conformance/test_check_manifest.py
 """
+import builtins
 import copy
 import json
 import os
@@ -536,6 +537,53 @@ class ServiceLayerSelectorTest(unittest.TestCase):
         for name in ("common/service-layer-reference.schema.json", "tools/get_style.schema.json"):
             schema = cm.load_json(os.path.join(cm.REPO, "spec", "schemas", name))
             self.assertEqual(schema.get("not"), {"required": ["layerId"]}, name)
+
+
+class ManifestCheckerFailClosedTest(unittest.TestCase):
+    """Schema-check dependency failures, crashes, and empty inputs must fail closed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.index = cm.load_json(cm.INDEX_PATH)
+        cls.reference = cm.load_json(REFERENCE_MANIFEST)
+
+    @staticmethod
+    def _block_jsonschema_import():
+        real_import = builtins.__import__
+
+        def guarded_import(name, *args, **kwargs):
+            if name == "jsonschema":
+                raise ImportError("simulated missing jsonschema")
+            return real_import(name, *args, **kwargs)
+
+        return mock.patch("builtins.__import__", side_effect=guarded_import)
+
+    def test_import_error_fails_check_manifest_without_strict(self):
+        for strict in (False, True):
+            with self.subTest(strict=strict), self._block_jsonschema_import():
+                level, errors, _warnings = _check(self.reference, self.index, strict=strict)
+            self.assertEqual(level, "FAIL")
+            self.assertTrue(any("jsonschema" in err for err in errors), errors)
+
+    def test_import_error_exits_nonzero_from_main_without_strict(self):
+        for argv in ([REFERENCE_MANIFEST], ["--strict", REFERENCE_MANIFEST]):
+            with self.subTest(argv=argv), self._block_jsonschema_import():
+                self.assertEqual(cm.main(argv), 2)
+
+    def test_validator_crash_fails_check_manifest(self):
+        with mock.patch("jsonschema.Draft202012Validator", side_effect=RuntimeError("boom")):
+            level, errors, _warnings = _check(self.reference, self.index, strict=False)
+        self.assertEqual(level, "FAIL")
+        self.assertTrue(any("boom" in err for err in errors), errors)
+
+    def test_empty_manifest_fails_validation(self):
+        level, errors, _warnings = _check({}, self.index, strict=False)
+        self.assertEqual(level, "FAIL")
+        self.assertTrue(any("schema validation" in err for err in errors), errors)
+
+    def test_empty_manifest_directory_exits_nonzero(self):
+        with tempfile.TemporaryDirectory() as empty_dir, mock.patch.object(cm, "MANIFEST_DIR", empty_dir):
+            self.assertEqual(cm.main([]), 2)
 
 
 if __name__ == "__main__":

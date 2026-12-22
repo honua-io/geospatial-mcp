@@ -269,13 +269,13 @@ jobs:
           mkdir -p .certification
           code="$(curl -sS -o .certification/mcp-tool-roster.v1.json -w '%{http_code}' "${url}")"
           if [[ "${code}" == 404 ]]; then
-            # The roster artifact lands server-side separately; never treat its absence as parity.
+            # Never treat an absent roster as parity.
             node certification/check-roster-parity.mjs spec/schemas/index.json - --absent > .certification/roster-parity.json || rc=$?
             [[ "${rc:-0}" == 3 ]] || { echo '::error::Roster parity checker did not report blocked for an absent roster.'; exit 1; }
-            echo "::warning title=MCP roster parity blocked::blocked: roster not published at pinned sha ${SERVER_SOURCE_SHA}"
+            echo "::error title=MCP roster parity blocked::blocked: roster not published at pinned sha ${SERVER_SOURCE_SHA}"
             echo "status=blocked" >> "${GITHUB_OUTPUT}"
             { echo '### MCP tool roster parity'; echo; echo "**blocked: roster not published at pinned sha** \`${SERVER_SOURCE_SHA}\`"; } >> "${GITHUB_STEP_SUMMARY}"
-            exit 0
+            exit 1
           fi
           [[ "${code}" == 200 ]] || { echo "::error::Fetching the MCP tool roster returned HTTP ${code}."; exit 1; }
           rc=0
@@ -770,7 +770,7 @@ jobs:
       - name: Enforce MCP certification failure semantics
         if: always()
         run: |
-          if [[ "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
+          if [[ "${{ steps.roster.outcome }}" != "success" || "${{ steps.roster.outputs.status }}" != "pass" || "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
             echo "MCP certification runner step(s) failed; downstream workflows must not pass this lane as green."
             exit 1
           fi

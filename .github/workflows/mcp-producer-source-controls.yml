@@ -150,5 +150,5 @@ jobs:
             certification/.source-controls/check_protocol_certification.py
             certification/.source-controls/digests.py
             certification/requirements-pins.json
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90

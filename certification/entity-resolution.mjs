@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { unframeToolResult } from "./result-frame.mjs";
 
 // Independent authored base-schema service, also used by semantic-reads.mjs.
 const service = { serviceName: "test_service", serviceId: "svc-test-service-feature", name: "test_service" };
@@ -20,16 +21,17 @@ export function entityRequests() {
 function outputOf(result, error) {
   require(object(result) && (error ? result.isError === true : result.isError === undefined || result.isError === false),
     "entity resolution returned the wrong tool status");
+  const { structuredContent, content: blocks, parse } = unframeToolResult(result);
   const outputs = [];
-  if (result.structuredContent !== undefined) {
-    require(object(result.structuredContent), "entity structured output is malformed");
-    outputs.push(result.structuredContent);
+  if (structuredContent !== undefined) {
+    require(object(structuredContent), "entity structured output is malformed");
+    outputs.push(structuredContent);
   }
-  if (result.content !== undefined) {
-    require(Array.isArray(result.content) && result.content.length <= 1, "entity content is ambiguous");
-    for (const content of result.content) {
+  if (blocks !== undefined) {
+    require(Array.isArray(blocks) && blocks.length <= 1, "entity content is ambiguous");
+    for (const content of blocks) {
       require(content?.type === "text" && typeof content.text === "string", "entity content is not JSON text");
-      const parsed = JSON.parse(content.text);
+      const parsed = parse(content.text);
       require(object(parsed), "entity text output is malformed");
       outputs.push(parsed);
     }

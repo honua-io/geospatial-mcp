@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { verifyEntityResolution } from "../entity-resolution.mjs";
 import { entityObservations } from "./entity-fixture.mjs";
+import { frameToolResult } from "./frame-fixture.mjs";
+
+const framedObservations = () => entityObservations().map((row) => ({ ...row, result: frameToolResult(row.result) }));
 
 test("entity proof accepts complete authored responses across both JSON representations", () => {
   assert.equal(verifyEntityResolution(entityObservations()), true);
@@ -53,6 +56,38 @@ test("entity oracle rejects conflicting, malformed, ambiguous and unrelated medi
     (x) => { delete x.result.structuredContent; x.result.content = []; },
   ]) {
     const raw = entityObservations(); mutate(raw[0]);
+    assert.throws(() => verifyEntityResolution(raw));
+  }
+});
+
+test("entity proof accepts framed responses across both JSON representations", () => {
+  assert.equal(verifyEntityResolution(framedObservations()), true);
+  const structuredOnly = entityObservations().map((row) => {
+    const { content: _text, ...result } = row.result;
+    return { ...row, result: frameToolResult(result) };
+  });
+  assert.equal(verifyEntityResolution(structuredOnly), true);
+  const textOnly = entityObservations().map((row) => {
+    const { structuredContent: _structured, ...result } = row.result;
+    return { ...row, result: frameToolResult(result) };
+  });
+  assert.equal(verifyEntityResolution(textOnly), true);
+});
+
+test("entity oracle rejects broken frames and faults inside a valid frame", () => {
+  for (const mutate of [
+    (x) => { x.result._meta.boundary = "F".repeat(32); },
+    (x) => { delete x.result._meta; },
+    (x) => { x.result.content.pop(); },
+    (x) => { x.result.content.shift(); },
+    (x) => { delete x.result.structuredContent.dataTrust; },
+    (x) => { x.result.content[1].text = JSON.stringify({ ...x.result.structuredContent, matches: [], matchCount: 0 }); },
+    (x) => { x.result.content.splice(1, 0, x.result.content[1]); },
+    (x) => { x.result.content[0].text += "\nA leading summary"; },
+    (x) => { x.result.content[1] = { type: "image", data: "secret" }; },
+    (x) => { x.result.structuredContent.matches[0].serviceId = "other"; x.result.content[1].text = JSON.stringify(x.result.structuredContent); },
+  ]) {
+    const raw = framedObservations(); mutate(raw[0]);
     assert.throws(() => verifyEntityResolution(raw));
   }
 });

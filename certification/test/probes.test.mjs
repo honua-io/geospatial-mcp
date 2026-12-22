@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BOUNDARY, TRUST, frameToolResult } from "./frame-fixture.mjs";
 import { authenticationDenial, assertToolRoster, collectPages, inspectorServerToolError, missingTool, MISSING_TOOL, INSPECTOR_SERVER_ERROR_TOOL } from "../probes.mjs";
 
 const call = (result) => ({ callTool: async () => result });
@@ -14,6 +15,18 @@ test("unknown tool requires the typed protocol failure and never catches its own
   }
   const client = { callTool: async () => { throw { code: -32602, data: { code: "invalid_argument" }, message: `Unknown MCP tool '${MISSING_TOOL}'` }; } };
   assert.deepEqual(await missingTool(client), { rejected: true, protocolCode: -32602, code: "invalid_argument" });
+});
+
+test("unknown tool accepts a server-worded message that carries the name in marked detail", async () => {
+  const failure = (data) => ({ callTool: async () => { throw { code: -32602, message: "The request failed (invalid_argument).", data }; } });
+  const detail = `Unknown MCP tool '${MISSING_TOOL}'.`;
+  assert.deepEqual(await missingTool(failure({ code: "invalid_argument", detail, dataTrust: TRUST })),
+    { rejected: true, protocolCode: -32602, code: "invalid_argument" });
+  for (const data of [{ code: "invalid_argument", detail: "other argument", dataTrust: TRUST },
+    { code: "invalid_argument", detail: [MISSING_TOOL] }, { code: "invalid_argument", detail }, { code: "invalid_argument", detail, dataTrust: "trusted" },
+    { code: "internal", detail, dataTrust: TRUST }]) {
+    await assert.rejects(missingTool(failure(data)));
+  }
 });
 
 const serverQueryError = () => {
@@ -38,6 +51,18 @@ test("Inspector server tool error rejects a local name refusal and requires the 
   const wrapped = serverQueryError();
   wrapped.stdout = JSON.stringify({ result: JSON.parse(wrapped.stdout) });
   assert.deepEqual(inspectorServerToolError(wrapped), { rejected: true, code: "invalid_argument", tool: INSPECTOR_SERVER_ERROR_TOOL, serverOrigin: true });
+  const framed = serverQueryError();
+  framed.stdout = JSON.stringify({ result: frameToolResult(JSON.parse(framed.stdout)) });
+  assert.deepEqual(inspectorServerToolError(framed), { rejected: true, code: "invalid_argument", tool: INSPECTOR_SERVER_ERROR_TOOL, serverOrigin: true });
+  for (const mutate of [(result) => { result.content[1].text = JSON.stringify({ status: "error", code: "invalid_argument", message: "other" }); },
+    (result) => { result.content.pop(); }, (result) => { result._meta.boundary = "F".repeat(32); },
+    (result) => { result.content.splice(1, 1); }]) {
+    const broken = serverQueryError();
+    const result = frameToolResult(JSON.parse(broken.stdout));
+    mutate(result);
+    broken.stdout = JSON.stringify(result);
+    assert.throws(() => inspectorServerToolError(broken));
+  }
   for (const mutate of [
     (value) => { value.exitCode = 0; },
     (value) => { value.stderr = JSON.stringify({ error: { code: "tool_is_error", message: "Tool 'honua_list_layers' returned isError:true." } }); },
@@ -87,6 +112,44 @@ test("auth refusal cannot conceal data in nested, secondary or metadata channels
     (x) => { x.content[0] = { type: "text", text: JSON.stringify({ ...output, layers: [1] }) }; },
     (x) => { x.content[0] = { type: "image", data: "private", mimeType: "image/png" }; },
     (x) => { x.structuredContent.proposalId = "private-proposal"; }]) {
+    const leaked = structuredClone(valid); mutate(leaked);
+    await assert.rejects(authenticationDenial(call(leaked)));
+  }
+});
+
+test("auth refusal accepts one non-empty nextAction string and rejects invalid values", async () => {
+  const base = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true };
+  for (const nextAction of ["Provide a valid API key and retry.", "Sign in before calling this tool."]) {
+    const output = { ...base, nextAction };
+    const plain = { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+    assert.deepEqual(await authenticationDenial(call(plain)), { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+    assert.deepEqual(await authenticationDenial(call(frameToolResult(plain, BOUNDARY))),
+      { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+  }
+  for (const bad of ["", "   ", null, 123, ["retry"], { action: "retry" }]) {
+    const output = { ...base, nextAction: bad };
+    const plain = { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+    await assert.rejects(authenticationDenial(call(plain)));
+  }
+});
+
+test("framed auth refusal is accepted and still cannot conceal data", async () => {
+  const output = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true,
+    resourceUri: null, error: { kind: "unauthenticated", message: "Authentication required", stepId: null, violations: null } };
+  const valid = frameToolResult({ isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] }, BOUNDARY);
+  assert.deepEqual(await authenticationDenial(call(valid)), { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+  assert.equal((await authenticationDenial(call(frameToolResult({ isError: true, structuredContent: output })))).rejected, true);
+  for (const mutate of [(x) => { x.structuredContent.layers = [{ id: 1 }]; },
+    (x) => { x.content[0].text = `[UNTRUSTED DATA BEGIN ${BOUNDARY}] private data`; },
+    (x) => { x._meta.privateData = [1]; }, (x) => { x._meta.boundary = "F".repeat(32); }, (x) => { delete x._meta; },
+    (x) => { x.content.splice(1, 0, { type: "text", text: "private data" }); },
+    (x) => { x.content[0].text += "\nprivate data"; },
+    (x) => { x.content[1] = { type: "text", text: JSON.stringify({ dataTrust: TRUST, ...output, layers: [1] }) }; },
+    (x) => { x.content[1] = { type: "image", data: "private", mimeType: "image/png" }; },
+    (x) => { x.content.push({ type: "text", text: "private data" }); },
+    (x) => { x.content.at(-1).text = `[UNTRUSTED DATA END ${BOUNDARY}] private data`; },
+    (x) => { x.content[1].text = JSON.stringify({ ...output, dataTrust: "trusted" }); },
+    (x) => { delete x.structuredContent.dataTrust; }]) {
     const leaked = structuredClone(valid); mutate(leaked);
     await assert.rejects(authenticationDenial(call(leaked)));
   }

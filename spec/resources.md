@@ -98,13 +98,14 @@ serves a given family today is tracked in
 [`spec/schemas/index.json`](schemas/index.json) `implementationStatus` and the
 reference conformance manifest (`conformance/manifests/honua.manifest.json`),
 and is enforced by `conformance/check_manifest.py --strict`. As of this writing
-the reference serves the **Map**, **App**, **Published
+the reference serves the **Published
 service**, **Deployment**, **Ops health**, **Ops findings**, and **Workspace**
 families under the URIs above. The
-**Result package**, **Result artifact**, **Result provenance**, **Workspace
+**Map**, **App**, **Result package**, **Result artifact**, **Result provenance**, **Workspace
 artifact**, **Style**, **Theme**, **Map template**, and **App template**
 families are **known-gaps**: the grammar is normative but the reference does not
-yet project them as MCP resources. In particular, the reference does not serve
+yet project them as MCP resources (**Map** and **App** were removed from the
+reference surface by honua-server ADR-0081). In particular, the reference does not serve
 the analysis result package as a `honua://results/{result_package_id}`
 resource; execution outputs are read from the running job at
 `honua://jobs/{job_id}/results` (canonical `ExecutionJob` object reference — the
@@ -610,15 +611,15 @@ response of the `ops_health` reference-shape tool
 
 - overall status roll-up (`Healthy` / `Degraded` / `Unhealthy`) and the
   comprehensive health-check entries;
-- in-process serving latency (per-protocol percentiles + error rate);
+- in-process serving latency (per-protocol percentiles + error rate, and
+  `clusterReplicaCount` — contributing replica count, `1` when the snapshot is
+  local-only or the rollup store is unavailable);
 - geoprocessing queue depth by status/backend plus the active total;
 - alert-dispatch backlog / dead-letter summary;
 - coordinated-deploy readiness and the platform-release skew summary
   (`platform_release` / `server_upgrade` vocabulary — distinct from the
   hosted-content `honua://deployments/{deployment_id}` family);
-- database connection-pool utilization and cache/error metrics;
-- `clusterReplicaCount` — additive field contributing replica count
-  absent when the snapshot is local-only.
+- database connection-pool utilization and cache/error metrics.
 
 Concrete field names are pinned by the honua-server response DTO and vendored
 see

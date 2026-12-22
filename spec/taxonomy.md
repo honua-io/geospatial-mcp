@@ -164,8 +164,9 @@ Geospatial tool families:
   `StyleRef` — style_id / title / encodings — from the server OGC API – Styles
   surface, or lists available styles; see
   [`honua://styles/{style_id}`](resources.md#honuastylesstyle_id))
-- **Map composition** -- `refine_map`,
-  `apply_style_preset`, `compose_mixed_protocol_map`, `preview_map`.
+- **Map composition** -- `apply_style_preset` (removed draft tools
+  `refine_map`, `compose_mixed_protocol_map`, and `preview_map` are no longer in
+  `spec/schemas/index.json`).
   The reference implementation ships `apply_style_preset` as an
   `x-honua-reference-shape` tool (advertised `honua_apply_style_preset`): it
   binds a preset `StyleRef` as the primary/default style of a published
@@ -173,7 +174,8 @@ Geospatial tool families:
   authoring surface (ADR-0048) so subsequent `render_map` calls reflect it. It
   authors presentation metadata on the hosted service and never edits feature
   records (ADR-0028).
-- **App composition** -- `preview_app`
+- **App composition** -- no active standard tool in `spec/schemas/index.json`
+  (the draft `preview_app` tool was removed).
 - **Publishing** -- `publish_result`
 - **Earth Observation & async GPU packs (`eo-gpu` profile)** --
   `search_stac_catalog` (read-only, bounded STAC scene discovery over
@@ -332,7 +334,7 @@ Its members are `search_stac_catalog` (reference advertised name
 - **Additive profile gating.** Both tools carry `"profile": "eo-gpu"` in
   [`spec/schemas/index.json`](schemas/index.json). Base-only manifests remain
   FULL without advertising them; implementations that declare `eo-gpu` must
-  advertise both once implemented.
+  advertise both (even while their index status is `proposed`) to reach FULL.
 
 ## Canonical Concept Model
 
@@ -461,15 +463,16 @@ not read `v1` in this matrix as "available in the reference".
 | `clarify_intent` | v1 | v1 | v1 |
 | `validate_plan` | v1 | v1 | v1 |
 | `execute_plan` | v1 | v1 | -- |
-| `refine_map` | v1 | -- | v1 |
 | `get_style` | v1 | v1 | v1 |
 | `apply_style_preset` | v1 | -- | v1 |
-| `compose_mixed_protocol_map` | v1 | -- | v1 |
-| `preview_map` | v1 | -- | v1 |
-| `preview_app` | -- | -- | v1 |
 | `publish_result` | v1 | v1 | v1 |
 | `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
 | `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
+
+The draft Map and App composition tools (`refine_map`,
+`compose_mixed_protocol_map`, `preview_map`, `preview_app`) were removed from
+[`spec/schemas/index.json`](schemas/index.json) and are not part of the active
+v1 tool vocabulary.
 
 Automate / Deploy tools are deferred and not listed. `search_stac_catalog` and
 `start_process` are the members of the opt-in `eo-gpu` conformance profile

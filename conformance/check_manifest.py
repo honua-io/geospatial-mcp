@@ -148,6 +148,12 @@ def check_manifest(path, index, strict=False):
     implemented_std_tools = {n for n, t in index_tools.items()
                              if t.get("implementationStatus") == "implemented"
                              and tool_profile(t) in declared_profiles}
+    declared_additive_proposed_tools = {
+        n for n, t in index_tools.items()
+        if t.get("implementationStatus") == "proposed"
+        and tool_profile(t) != "base"
+        and tool_profile(t) in declared_profiles
+    }
     undeclared_profile_tools = {n for n, t in index_tools.items()
                                 if t.get("implementationStatus") == "implemented"
                                 and tool_profile(t) not in declared_profiles}
@@ -157,8 +163,13 @@ def check_manifest(path, index, strict=False):
     strict_reference = strict and is_reference
     coverage_sink = errors if strict_reference else warnings
     missing_implemented = sorted(implemented_std_tools - advertised_std_tools)
+    missing_declared_proposed = sorted(declared_additive_proposed_tools - advertised_std_tools)
     for n in missing_implemented:
         coverage_sink.append(f"{label}: standard tool '{n}' is marked 'implemented' in the index "
+                             f"but is not advertised by this manifest")
+    for n in missing_declared_proposed:
+        coverage_sink.append(f"{label}: standard tool '{n}' belongs to declared profile "
+                             f"'{tool_profile(index_tools[n])}' (status 'proposed') "
                              f"but is not advertised by this manifest")
     for n in sorted(undeclared_profile_tools - advertised_std_tools):
         warnings.append(f"{label}: standard tool '{n}' belongs to the "
@@ -184,7 +195,8 @@ def check_manifest(path, index, strict=False):
 
     level = "FAIL"
     if not errors:
-        fully_covered = not missing_implemented and not missing_implemented_families
+        fully_covered = (not missing_implemented and not missing_declared_proposed
+                         and not missing_implemented_families)
         level = "FULL" if fully_covered else "MAPPED"
 
     return level, errors, warnings, {

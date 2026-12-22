@@ -99,9 +99,10 @@ on how it connected.
   endpoint accepts JSON-RPC `POST` requests and MAY return either a single JSON
   response or an SSE stream, and supports an SSE `GET` channel for
   server-initiated messages (notifications and elicitation).
-- Streaming is REQUIRED for long-running tools (geoprocessing, publishing): the
-  server streams `notifications/progress` (§5.1) on the response stream rather
-  than blocking until completion.
+- Long-running operations (geoprocessing, publishing) either stream
+  `notifications/progress` (§5.1) when coupled to a single request stream, or
+  return a durable job handle with advisory notifications and polling fallback
+  when the job outlives the originating `tools/call`.
 - The server MUST be able to deliver server-initiated messages
   (`notifications/*`, `elicitation/create`) to a connected client over this
   transport.
@@ -143,15 +144,27 @@ messages it pushes back) with one logical client connection.
 
 ## 5. Streaming and Notifications
 
-### 5.1 Progress (`notifications/progress`)
+### 5.1 Progress (`notifications/progress` and Durable-Job Status)
 
 Long-running geospatial jobs (geoprocessing via `execute_plan`, publishing,
-large renders) MUST stream progress rather than require fixed-interval polling.
+large renders) SHOULD surface progress rather than require tight fixed-interval
+polling, using the mechanism that matches the job lifecycle:
 
-- A client opts in by attaching a `progressToken` to a request's `_meta` per
-  the base protocol. The server then emits `notifications/progress` referencing
-  that token, carrying `progress`, optional `total`, and an optional human-
-  readable `message`.
+- **Request-scoped operations.** When a long-running call executes within the
+  originating request stream and the client attaches a `progressToken` to the
+  request's `_meta` per the base protocol, the server MAY emit
+  `notifications/progress` referencing that token, carrying `progress`,
+  optional `total`, and an optional human-readable `message`.
+- **Durable jobs outliving `tools/call` (reference implementation).** When a
+  job outlives the originating `tools/call` — as in `honua-server`, which
+  returns an `ExecutionJob` handle immediately — there is no request-scoped
+  `progressToken` for a stock client to correlate. `honua-server` does not
+  consume `progressToken` or emit `notifications/progress`. When
+  `Mcp:ServerInitiatedStreamEnabled` is `true` (default `false`) and a client
+  holds `GET /mcp` open, `honua-server` emits advisory `notifications/message`
+  updates instead; otherwise (and in the default configuration), clients poll
+  the job status and results under the conditional-read + capped-backoff
+  contract below.
 - Progress notifications are advisory UI/telemetry signals; they are **not** a
   parallel job-state model. The authoritative post-handoff state model is
   unchanged: Analyze jobs remain `ExecutionJob` owned by `ProcessService`, and
@@ -159,9 +172,9 @@ large renders) MUST stream progress rather than require fixed-interval polling.
   [planning.md §5.3](planning.md#53-post-handoff-execution--orchestration-plane).
   A progress `message` MAY mirror an `ExecutionJob.status` transition but MUST
   NOT redefine the status vocabulary.
-- Progress streaming is the standard replacement for tight polling of a job
-  resource. Polling remains a valid fallback (e.g. for stateless servers or
-  reconnecting clients) under the conditional-read + capped-backoff contract in
+- Polling remains a valid contract (and the default for durable-job servers
+  with server-initiated streaming disabled, stateless servers, or reconnecting
+  clients) under the conditional-read + capped-backoff contract in
   [planning.md §5.3](planning.md#53-post-handoff-execution--orchestration-plane)
   and the freshness-token model in
   [resources.md §Metadata Cache State](resources.md#metadata-cache-state); a
@@ -267,9 +280,9 @@ Implementations should emit signals that allow transport-conformance tracking:
   rate of fallback to an older revision.
 - **Session health** — session establishment, expiry (`404`) and re-initialize
   rate, and stateless-vs-stateful operation.
-- **Streaming coverage** — fraction of long-running tool calls that stream
-  `notifications/progress` versus complete synchronously, and progress-to-
-  terminal-state correlation.
+- **Streaming coverage** — fraction of long-running tool calls that emit
+  advisory progress (`notifications/progress` or `notifications/message`) versus
+  rely on conditional-read polling, and progress-to-terminal-state correlation.
 - **Notification fidelity** — `list_changed` emissions versus advertised
   `listChanged` capability flags (to detect inert flags).
 - **Elicitation carrier** — share of clarifications carried as native

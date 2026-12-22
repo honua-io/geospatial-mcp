@@ -308,7 +308,7 @@ and does not restate coverage state.
 |---|---|---|---|---|
 | Analyze | `AnalysisPlan` | `QueryFeatures`, `Geoprocess`, `Aggregate`, `RenderMap`, `Export` | catalog, dataset/layer, process definition, style (when rendering), map template (when `Map` is in `requestedOutputs`) | `MissingRequiredInput`, `AmbiguousDataset`, `AmbiguousProcess`, `LowConfidence`, `PolicyBoundary`, `DestructiveAction` (when steps mutate) |
 | Publish Data | `PublishingPlan` | `inspect_source`, `infer_schema`, `map_schema`, `normalize_crs`, `clean_records`, `dedupe`, `enrich`, `quality_check`, `publish_service`, `compose_map` | catalog, dataset/layer, process definition, map template (when publishing a map) | all Analyze codes plus `PublishAction`, `DestructiveAction` |
-| Build App | `BuilderPlan` | `select_template`, `bind_map_package`, `bind_artifacts`, `compose_widget`, `compose_workflow`, `generate_project` | app template, map template (when map is bound), prior result package or artifact references, theme | `MissingRequiredInput`, `AmbiguousDataset` (when binding data), `LowConfidence`, `PolicyBoundary`, `PublishAction` (when publishing the app) |
+| Build App | `BuilderPlan` | `select_template`, `bind_map_package`, `bind_artifacts`, `compose_widget`, `compose_workflow`, `generate_project`, `preview_app` | app template, map template (when map is bound), prior result package or artifact references, theme | `MissingRequiredInput`, `AmbiguousDataset` (when binding data), `LowConfidence`, `PolicyBoundary`, `PublishAction` (when publishing the app) |
 | Automate / Deploy | `DeploymentPlan` | `register_definition`, `configure_schedule`, `configure_approvals`, `configure_runtime`, `publish`, `rollback` | target reference (via intent `targetRefs`), schedule and publication scope (on intent) | `MissingRequiredInput`, `PublishAction`, `DestructiveAction`, `PolicyBoundary`, `LowConfidence` |
 
 Analyze step kind spellings follow the `AI_OPERATOR_CONTRACT.md` §AnalysisPlan
@@ -395,10 +395,10 @@ kind requires a taxonomy change and a matching extension in this document.
   `PublishAction` clarification fires before handoff (see Section 2.1).
 - **Dry-run vs. submit.** `validate_plan` validates template binding and
   artifact references. `execute_plan` is not in scope in v1 for Build
-  App, and the draft `preview_app` tool has been removed from
+  App, and the draft `preview_app` MCP tool has been removed from
   `spec/schemas/index.json` (`spec/taxonomy.md` §MCP Tools to Workflow
-  Family Mapping). `generate_project` is
-  only a `BuilderPlan` step kind and MUST NOT be referenced as an MCP tool name.
+  Family Mapping). `preview_app` and `generate_project` remain
+  `BuilderPlan` step kinds only and MUST NOT be referenced as MCP tool names.
 
 ### 4.4 Automate / Deploy
 

@@ -82,10 +82,12 @@ resource catalog is presented over every supported transport (§3).
   revision on each request via the `MCP-Protocol-Version` header, per the base
   protocol.
 - The negotiated revision is the `protocolVersion` in the server's `initialize`
-  response. `list_capabilities` does not report it: its `protocolVersions`
-  output field lists the revisions the server supports for the way the request
-  selected its revision, `initialize` or per-request metadata
-  ([taxonomy.md §Tools](taxonomy.md#tools)).
+  response. The `protocolVersions` output field of `list_capabilities` does not
+  identify it. For a request that names its revision in the `_meta` key
+  `io.modelcontextprotocol/protocolVersion`, that field lists the revisions the
+  server supports that way; for any other request, it lists those supported
+  through `initialize`
+  ([result schema](schemas/tools/list_capabilities.result.schema.json)).
 
 ## 3. Transports
 

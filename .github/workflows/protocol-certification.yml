@@ -60,8 +60,8 @@ env:
   # Content-addressed corpus pins: git tree hashes of conformance/ and spec/.
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
-  CONFORMANCE_CORPUS_TREE: "1682dffc453843ba480249527d66b0633bdf6f69"
-  SPEC_TREE: "97bd50dbe7fe4d8f8f37c52ab00494a82fbcc4f7"
+  CONFORMANCE_CORPUS_TREE: "9e43c5851e08e7d3fd0018143bae270ac0f3487a"
+  SPEC_TREE: "da4adc28161494ffb3e9f6aa2dce2eb86b7c86c4"
   PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
   PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 

@@ -81,9 +81,14 @@ resource catalog is presented over every supported transport (§3).
 - On HTTP transports, after initialization the client MUST send the negotiated
   revision on each request via the `MCP-Protocol-Version` header, per the base
   protocol.
-- The negotiated revision is observable: `list_capabilities` echoes it in its
-  `protocolVersion` output field
-  ([taxonomy.md §Tools](taxonomy.md#tools)).
+- For a client that initializes, the negotiated revision is the
+  `protocolVersion` in the server's `initialize` response. The
+  `protocolVersions` output field of `list_capabilities` does not identify it.
+  For a request that names its revision in the `_meta` key
+  `io.modelcontextprotocol/protocolVersion`, that field lists the revisions the
+  server supports that way; for any other request, it lists those supported
+  through `initialize`
+  ([result schema](schemas/tools/list_capabilities.result.schema.json)).
 
 ## 3. Transports
 

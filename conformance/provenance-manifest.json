@@ -46,7 +46,7 @@
         "spec/schemas/tools/get_style.schema.json": "7a4311957fe24c76c4f0297ecbafe3f191f1f4ae2eda742431ce4b5f2a94b5d6",
         "spec/schemas/tools/ground_candidates.schema.json": "24ef07890c15d8f176a1c7f16a316fb68b51a2afc062206265e45b915a8f8cec",
         "spec/schemas/tools/ingest_dataset.schema.json": "655706dc0394c9692a2b693a27f8ca75071dcc946fad69ac8f890c594743dce2",
-        "spec/schemas/tools/list_capabilities.result.schema.json": "4a39123a8bf18006296e222378769f01af4a972a1eafa9b59880f52725b7a15c",
+        "spec/schemas/tools/list_capabilities.result.schema.json": "bb7d1a9d250001fa576ae416e2570babe05d307936d0452cf11fe69797feef9e",
         "spec/schemas/tools/list_capabilities.schema.json": "9de780ee9ad7e2625065c7e3090b76726c7b0caf7e102a5a21247a8136adc583",
         "spec/schemas/tools/list_layers.result.schema.json": "6f7726c31a4baf3323f01e6c52d297c8472e33d591f369904afbe7ae796b7567",
         "spec/schemas/tools/list_layers.schema.json": "698683019b356b0424cc2d35242c40cca6bf378bb93486be982500d6a211bdf4",

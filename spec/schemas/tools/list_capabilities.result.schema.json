@@ -22,7 +22,8 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "description": "Supported revisions; does not identify the one in use. For a request that names its revision in the _meta key io.modelcontextprotocol/protocolVersion, those supported that way; for any other request, those supported through initialize."
     },
     "toolCount": {
       "type": "integer",

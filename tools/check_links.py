@@ -54,24 +54,12 @@ def heading_anchors(path):
     """Return the set of anchor slugs for all ATX headings in a Markdown file."""
     anchors = set()
     seen = {}
-    in_fence = False
-    fence_marker = None
     try:
         with open(path, "r", encoding="utf-8") as fh:
-            lines = fh.readlines()
+            text = fh.read()
     except OSError:
         return anchors
-    for line in lines:
-        fence = FENCE_RE.match(line)
-        if fence:
-            marker = fence.group(1)[0]
-            if not in_fence:
-                in_fence, fence_marker = True, marker
-            elif marker == fence_marker:
-                in_fence, fence_marker = False, None
-            continue
-        if in_fence:
-            continue
+    for line in markdown_outside_fences(text).splitlines():
         m = ATX_HEADING_RE.match(line)
         if not m:
             continue

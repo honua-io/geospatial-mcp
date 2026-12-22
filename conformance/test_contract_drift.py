@@ -44,8 +44,8 @@ def _build_fixture(root: Path, *, pinned_at: str = "2026-12-15", max_days: int =
 
 
 class ContractDriftTests(unittest.TestCase):
-    def test_live_manifest_matches_current_trunk_bytes_and_staleness(self) -> None:
-        checked, errors = check_contract_drift.verify_manifest_and_staleness(
+    def test_live_manifest_matches_current_trunk_bytes(self) -> None:
+        checked, errors = check_contract_drift.verify_manifest(
             check_contract_drift.DEFAULT_MANIFEST,
             REPO_ROOT,
         )

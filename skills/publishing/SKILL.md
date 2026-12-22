@@ -38,7 +38,7 @@ condition. A successful preview is not publication authorization.
    `visibility`. Include `routePrefix` only for a `deployment`; omit it for a
    `published_service`. Do not retry blindly after an ambiguous timeout;
    inspect whether the target already exists first.
-6. Verify the published endpoint independently: identity, accessibility,
+5. Verify the published endpoint independently: identity, accessibility,
    visibility, content revision, extent, feature or aggregate counts, style,
    attribution, and health. If verification fails, do not announce success.
 

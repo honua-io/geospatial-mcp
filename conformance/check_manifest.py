@@ -36,10 +36,9 @@ Usage:
     python3 conformance/check_manifest.py [--strict] [manifest.json ...]
 
 With no argument it checks every manifest under `conformance/manifests/`.
-Pure-stdlib; if the optional `jsonschema` package is installed it additionally
-validates the manifest document against `manifest.schema.json`. Pass `--strict`
-(or set CONFORMANCE_STRICT=1) to require `jsonschema` so a missing dependency is
-a hard failure instead of a silently skipped schema check (install:
+Requires the `jsonschema` package to validate the manifest document against
+`manifest.schema.json`; a missing dependency is a hard failure rather than a
+silently skipped schema check (install:
 `pip install -r conformance/requirements.txt`).
 
 `--strict` additionally hardens the reference implementation's gate: for a
@@ -68,10 +67,17 @@ def load_json(path):
 
 
 def maybe_schema_validate(manifest, errors, label):
-    """Validate the manifest document against manifest.schema.json if jsonschema is present."""
+    """Validate the manifest document against manifest.schema.json."""
     try:
         import jsonschema  # type: ignore
-    except Exception:  # noqa: BLE001
+    except ImportError as exc:
+        errors.append(
+            f"{label}: jsonschema is required for manifest schema validation "
+            f"(install: pip install -r conformance/requirements.txt): {exc}"
+        )
+        return False
+    except Exception as exc:  # noqa: BLE001
+        errors.append(f"{label}: failed to import jsonschema: {exc}")
         return False
     schema = load_json(MANIFEST_SCHEMA)
     try:
@@ -197,14 +203,13 @@ def main(argv):
     strict = "--strict" in argv or os.environ.get("CONFORMANCE_STRICT") == "1"
     argv = [a for a in argv if a != "--strict"]
 
-    if strict:
-        try:
-            import jsonschema  # type: ignore # noqa: F401
-        except Exception as exc:  # noqa: BLE001
-            print("FAIL: --strict requires the 'jsonschema' package "
-                  "(install: pip install -r conformance/requirements.txt); "
-                  f"manifest schema validation did not run ({exc}).", file=sys.stderr)
-            return 2
+    try:
+        import jsonschema  # type: ignore # noqa: F401
+    except Exception as exc:  # noqa: BLE001
+        print("FAIL: the 'jsonschema' package is required "
+              "(install: pip install -r conformance/requirements.txt); "
+              f"manifest schema validation did not run ({exc}).", file=sys.stderr)
+        return 2
 
     if not os.path.exists(INDEX_PATH):
         print(f"FAIL: index not found at {INDEX_PATH}", file=sys.stderr)
@@ -226,7 +231,7 @@ def main(argv):
     for path in paths:
         level, errors, warnings, stats = check_manifest(path, index, strict=strict)
         rel = os.path.relpath(path, REPO)
-        mode = "schema+coverage" if stats["schemaChecked"] else "coverage (stdlib only)"
+        mode = "schema+coverage" if stats["schemaChecked"] else "schema check failed"
         ref = " [reference implementation]" if stats["isReference"] else ""
         profiles = "+".join(stats["profiles"])
         print(f"{rel}: {level}{ref} "

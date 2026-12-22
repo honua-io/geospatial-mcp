@@ -84,6 +84,25 @@ def heading_anchors(path):
     return anchors
 
 
+def markdown_outside_fences(text):
+    """Return Markdown with fenced code blocks removed from link scanning."""
+    lines = []
+    in_fence = False
+    fence_marker = None
+    for line in text.splitlines(keepends=True):
+        fence = FENCE_RE.match(line)
+        if fence:
+            marker = fence.group(1)[0]
+            if not in_fence:
+                in_fence, fence_marker = True, marker
+            elif marker == fence_marker:
+                in_fence, fence_marker = False, None
+            continue
+        if not in_fence:
+            lines.append(line)
+    return "".join(lines)
+
+
 def iter_md_files(roots):
     for root in roots:
         if os.path.isfile(root):
@@ -96,8 +115,8 @@ def iter_md_files(roots):
                     yield os.path.join(dirpath, name)
 
 
-def main(argv):
-    roots = [os.path.abspath(p) for p in argv] or [REPO]
+def check_links(roots, repo_root=REPO):
+    """Return (checked_count, broken_list) for internal relative links."""
     anchor_cache = {}
     broken = []
     checked = 0
@@ -106,7 +125,7 @@ def main(argv):
         base_dir = os.path.dirname(md)
         with open(md, "r", encoding="utf-8") as fh:
             text = fh.read()
-        for raw in LINK_RE.findall(text):
+        for raw in LINK_RE.findall(markdown_outside_fences(text)):
             target = raw.strip()
             # Drop an optional link title:  [t](path "title")
             if not target.startswith("#") and " " in target:
@@ -123,23 +142,30 @@ def main(argv):
                 resolved = os.path.normpath(os.path.join(base_dir, path_part))
                 if not os.path.exists(resolved):
                     broken.append(
-                        f"{os.path.relpath(md, REPO)} -> {target} (file not found)")
+                        f"{os.path.relpath(md, repo_root)} -> {target} (file not found)")
                     continue
 
             checked += 1
             if fragment and resolved.endswith(".md"):
                 if resolved not in anchor_cache:
                     anchor_cache[resolved] = heading_anchors(resolved)
-                if fragment.lower() not in anchor_cache[resolved]:
+                if fragment not in anchor_cache[resolved]:
                     broken.append(
-                        f"{os.path.relpath(md, REPO)} -> {target} "
+                        f"{os.path.relpath(md, repo_root)} -> {target} "
                         f"(anchor '#{fragment}' not a heading in "
-                        f"{os.path.relpath(resolved, REPO)})")
+                        f"{os.path.relpath(resolved, repo_root)})")
+
+    return checked, sorted(set(broken))
+
+
+def main(argv):
+    roots = [os.path.abspath(p) for p in argv] or [REPO]
+    checked, broken = check_links(roots, repo_root=REPO)
 
     if broken:
-        for b in sorted(set(broken)):
+        for b in broken:
             print("BROKEN LINK:", b, file=sys.stderr)
-        print(f"Internal relative link check failed ({len(set(broken))} broken).",
+        print(f"Internal relative link check failed ({len(broken)} broken).",
               file=sys.stderr)
         return 1
     print(f"All internal relative links resolve ({checked} checked, "

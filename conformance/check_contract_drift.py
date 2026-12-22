@@ -46,6 +46,22 @@ def _parse_iso_date(raw: object, label: str) -> date:
         raise ValueError(f"{label} is not a valid ISO-8601 date ({raw!r})") from exc
 
 
+def _is_positive_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
+def _load_manifest(manifest_path: Path) -> tuple[dict[str, object] | None, list[str]]:
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        return None, [f"cannot read provenance manifest {manifest_path}: {exc}"]
+    except ValueError as exc:
+        return None, [f"provenance manifest {manifest_path} is not valid JSON: {exc}"]
+    if not isinstance(manifest, dict) or manifest.get("format") != MANIFEST_FORMAT:
+        return None, [f"provenance manifest format must be {MANIFEST_FORMAT!r}"]
+    return manifest, []
+
+
 def _discover_group_files(repo_root: Path, group_id: str, scan: dict[str, object]) -> set[str]:
     roots = scan.get("roots")
     if not isinstance(roots, list) or not roots or not all(isinstance(r, str) for r in roots):
@@ -71,38 +87,110 @@ def _discover_group_files(repo_root: Path, group_id: str, scan: dict[str, object
     return discovered
 
 
-def verify_manifest(
-    manifest_path: Path,
-    repo_root: Path = DEFAULT_REPO_ROOT,
-    *,
-    check_staleness: bool = False,
-    as_of: date | None = None,
-) -> tuple[int, list[str]]:
-    """Return (files_checked, errors) for the given provenance manifest."""
+def _validate_group_metadata(
+    group: dict[str, object],
+    group_id: str,
+    default_max_days: int | None,
+) -> tuple[date | None, int | None, list[str]]:
     errors: list[str] = []
+    if not isinstance(group.get("sourceRepository"), str) or not group["sourceRepository"]:
+        errors.append(f"group {group_id!r} is missing 'sourceRepository'")
+    source_sha = group.get("sourceSha")
+    if source_sha is not None and (not isinstance(source_sha, str) or not COMMIT_SHA_RE.match(source_sha)):
+        errors.append(f"group {group_id!r} sourceSha must be a 40-char lowercase hex commit SHA")
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        return 0, [f"cannot read provenance manifest {manifest_path}: {exc}"]
+        pinned_at = _parse_iso_date(group.get("pinnedAt"), f"group {group_id!r} pinnedAt")
     except ValueError as exc:
-        return 0, [f"provenance manifest {manifest_path} is not valid JSON: {exc}"]
+        errors.append(str(exc))
+        pinned_at = None
+    max_days = group.get("maxStalenessDays", default_max_days)
+    if not _is_positive_int(max_days):
+        errors.append(f"group {group_id!r} maxStalenessDays must be a positive integer")
+        return pinned_at, None, errors
+    return pinned_at, max_days, errors
 
-    if not isinstance(manifest, dict) or manifest.get("format") != MANIFEST_FORMAT:
-        return 0, [f"provenance manifest format must be {MANIFEST_FORMAT!r}"]
 
-    default_max_days = manifest.get("defaultMaxStalenessDays")
-    if not isinstance(default_max_days, int) or isinstance(default_max_days, bool) or default_max_days <= 0:
+def _check_group_staleness(group_id: str, pinned_at: date | None, max_days: int | None, as_of: date) -> list[str]:
+    if pinned_at is None or max_days is None:
+        return []
+    age_days = (as_of - pinned_at).days
+    if age_days < 0:
+        return [f"group {group_id!r} pinnedAt {pinned_at.isoformat()} is in the future relative to {as_of.isoformat()}"]
+    if age_days > max_days:
+        return [f"group {group_id!r} is stale: pinned {pinned_at.isoformat()} ({age_days} days old > max {max_days} days)"]
+    return []
+
+
+def _verify_group_files(repo_root: Path, group_id: str, files: object) -> tuple[int, set[str], list[str]]:
+    if not isinstance(files, dict) or not files:
+        return 0, set(), [f"group {group_id!r} must declare a non-empty 'files' checksum map"]
+    checked = 0
+    manifested: set[str] = set()
+    errors: list[str] = []
+    for rel_path, expected in files.items():
+        if not isinstance(rel_path, str) or not _is_safe_relative(rel_path):
+            errors.append(f"group {group_id!r} has unsafe file path {rel_path!r}")
+            continue
+        if not isinstance(expected, str) or not SHA256_RE.match(expected):
+            errors.append(f"group {group_id!r} file {rel_path!r} has invalid SHA-256 digest {expected!r}")
+            continue
+        manifested.add(rel_path)
+        full_path = repo_root / rel_path
+        if not full_path.is_file():
+            errors.append(f"group {group_id!r} missing file: {rel_path}")
+            continue
+        actual = _sha256_file(full_path)
+        checked += 1
+        if actual != expected:
+            errors.append(f"group {group_id!r} checksum drift for {rel_path}: expected {expected}, got {actual}")
+    return checked, manifested, errors
+
+
+def _verify_group_scan(repo_root: Path, group_id: str, scan: object, manifested: set[str]) -> list[str]:
+    if scan is None:
+        return []
+    if not isinstance(scan, dict):
+        return [f"group {group_id!r} 'scan' must be an object"]
+    try:
+        discovered = _discover_group_files(repo_root, group_id, scan)
+    except ValueError as exc:
+        return [str(exc)]
+    return [f"group {group_id!r} unmanifested file on disk: {path}" for path in sorted(discovered - manifested)]
+
+
+def _verify_group(
+    repo_root: Path,
+    group: dict[str, object],
+    group_id: str,
+    default_max_days: int | None,
+    as_of: date | None,
+) -> tuple[int, list[str]]:
+    pinned_at, max_days, errors = _validate_group_metadata(group, group_id, default_max_days)
+    if as_of is not None:
+        errors.extend(_check_group_staleness(group_id, pinned_at, max_days, as_of))
+    checked, manifested, file_errors = _verify_group_files(repo_root, group_id, group.get("files"))
+    errors.extend(file_errors)
+    if manifested or file_errors == []:
+        errors.extend(_verify_group_scan(repo_root, group_id, group.get("scan"), manifested))
+    return checked, errors
+
+
+def _run_verification(manifest_path: Path, repo_root: Path, as_of: date | None) -> tuple[int, list[str]]:
+    manifest, errors = _load_manifest(manifest_path)
+    if manifest is None:
+        return 0, errors
+
+    raw_default = manifest.get("defaultMaxStalenessDays")
+    default_max_days = raw_default if _is_positive_int(raw_default) else None
+    if default_max_days is None:
         errors.append("defaultMaxStalenessDays must be a positive integer")
-        default_max_days = None
 
     groups = manifest.get("groups")
     if not isinstance(groups, list) or not groups:
         return 0, errors + ["provenance manifest must define a non-empty 'groups' list"]
 
-    today = as_of or date.today()
     seen_ids: set[str] = set()
     files_checked = 0
-
     for index, group in enumerate(groups):
         if not isinstance(group, dict):
             errors.append(f"groups[{index}] must be an object")
@@ -115,79 +203,24 @@ def verify_manifest(
             errors.append(f"duplicate group id {group_id!r}")
             continue
         seen_ids.add(group_id)
-
-        source_repo = group.get("sourceRepository")
-        if not isinstance(source_repo, str) or not source_repo:
-            errors.append(f"group {group_id!r} is missing 'sourceRepository'")
-
-        source_sha = group.get("sourceSha")
-        if source_sha is not None and (not isinstance(source_sha, str) or not COMMIT_SHA_RE.match(source_sha)):
-            errors.append(f"group {group_id!r} sourceSha must be a 40-char lowercase hex commit SHA")
-
-        try:
-            pinned_at = _parse_iso_date(group.get("pinnedAt"), f"group {group_id!r} pinnedAt")
-        except ValueError as exc:
-            errors.append(str(exc))
-            pinned_at = None
-
-        max_days = group.get("maxStalenessDays", default_max_days)
-        if not isinstance(max_days, int) or isinstance(max_days, bool) or max_days <= 0:
-            errors.append(f"group {group_id!r} maxStalenessDays must be a positive integer")
-            max_days = None
-
-        if check_staleness and pinned_at is not None and max_days is not None:
-            age_days = (today - pinned_at).days
-            if age_days < 0:
-                errors.append(
-                    f"group {group_id!r} pinnedAt {pinned_at.isoformat()} is in the future relative to {today.isoformat()}"
-                )
-            elif age_days > max_days:
-                errors.append(
-                    f"group {group_id!r} is stale: pinned {pinned_at.isoformat()} "
-                    f"({age_days} days old > max {max_days} days)"
-                )
-
-        files = group.get("files")
-        if not isinstance(files, dict) or not files:
-            errors.append(f"group {group_id!r} must declare a non-empty 'files' checksum map")
-            continue
-
-        manifested_paths: set[str] = set()
-        for rel_path, expected in files.items():
-            if not isinstance(rel_path, str) or not _is_safe_relative(rel_path):
-                errors.append(f"group {group_id!r} has unsafe file path {rel_path!r}")
-                continue
-            if not isinstance(expected, str) or not SHA256_RE.match(expected):
-                errors.append(f"group {group_id!r} file {rel_path!r} has invalid SHA-256 digest {expected!r}")
-                continue
-            manifested_paths.add(rel_path)
-            full_path = repo_root / rel_path
-            if not full_path.is_file():
-                errors.append(f"group {group_id!r} missing file: {rel_path}")
-                continue
-            actual = _sha256_file(full_path)
-            files_checked += 1
-            if actual != expected:
-                errors.append(
-                    f"group {group_id!r} checksum drift for {rel_path}: "
-                    f"expected {expected}, got {actual}"
-                )
-
-        scan = group.get("scan")
-        if scan is not None:
-            if not isinstance(scan, dict):
-                errors.append(f"group {group_id!r} 'scan' must be an object")
-            else:
-                try:
-                    discovered = _discover_group_files(repo_root, group_id, scan)
-                except ValueError as exc:
-                    errors.append(str(exc))
-                else:
-                    unmanifested = sorted(discovered - manifested_paths)
-                    for rel_path in unmanifested:
-                        errors.append(f"group {group_id!r} unmanifested file on disk: {rel_path}")
-
+        checked, group_errors = _verify_group(repo_root, group, group_id, default_max_days, as_of)
+        files_checked += checked
+        errors.extend(group_errors)
     return files_checked, errors
+
+
+def verify_manifest(manifest_path: Path, repo_root: Path = DEFAULT_REPO_ROOT) -> tuple[int, list[str]]:
+    """Verify checksums, metadata, and directory completeness for a provenance manifest."""
+    return _run_verification(manifest_path, repo_root, as_of=None)
+
+
+def verify_manifest_and_staleness(
+    manifest_path: Path,
+    repo_root: Path = DEFAULT_REPO_ROOT,
+    as_of: date | None = None,
+) -> tuple[int, list[str]]:
+    """Verify checksums, metadata, directory completeness, and staleness against as_of (default today)."""
+    return _run_verification(manifest_path, repo_root, as_of=as_of or date.today())
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -198,26 +231,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--as-of", type=str, default=None, help="Override date (YYYY-MM-DD) for staleness check")
     args = parser.parse_args(argv)
 
-    as_of: date | None = None
-    if args.as_of is not None:
-        try:
-            as_of = _parse_iso_date(args.as_of, "--as-of")
-        except ValueError as exc:
-            print(f"CONTRACT DRIFT ERROR: {exc}", file=sys.stderr)
-            return 1
+    manifest_path = args.manifest.resolve()
+    repo_root = args.repo_root.resolve()
+    if args.check_staleness:
+        as_of: date | None = None
+        if args.as_of is not None:
+            try:
+                as_of = _parse_iso_date(args.as_of, "--as-of")
+            except ValueError as exc:
+                print(f"CONTRACT DRIFT ERROR: {exc}", file=sys.stderr)
+                return 1
+        checked, errors = verify_manifest_and_staleness(manifest_path, repo_root, as_of=as_of)
+        mode = "checksums and staleness"
+    else:
+        checked, errors = verify_manifest(manifest_path, repo_root)
+        mode = "checksums"
 
-    checked, errors = verify_manifest(
-        args.manifest.resolve(),
-        args.repo_root.resolve(),
-        check_staleness=args.check_staleness,
-        as_of=as_of,
-    )
     if errors:
         for error in errors:
             print(f"CONTRACT DRIFT ERROR: {error}", file=sys.stderr)
         print(f"Contract drift check failed ({len(errors)} error(s), {checked} file(s) checked).", file=sys.stderr)
         return 1
-    mode = "checksums and staleness" if args.check_staleness else "checksums"
     print(f"Contract provenance verified ({checked} file(s), {mode}).")
     return 0
 

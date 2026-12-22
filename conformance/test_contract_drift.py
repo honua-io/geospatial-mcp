@@ -45,10 +45,9 @@ def _build_fixture(root: Path, *, pinned_at: str = "2026-12-15", max_days: int =
 
 class ContractDriftTests(unittest.TestCase):
     def test_live_manifest_matches_current_trunk_bytes_and_staleness(self) -> None:
-        checked, errors = check_contract_drift.verify_manifest(
+        checked, errors = check_contract_drift.verify_manifest_and_staleness(
             check_contract_drift.DEFAULT_MANIFEST,
             REPO_ROOT,
-            check_staleness=True,
         )
         self.assertGreater(checked, 100)
         self.assertEqual(errors, [])
@@ -112,16 +111,14 @@ class ContractDriftTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             manifest = _build_fixture(root, pinned_at="2026-10-01", max_days=30)
-            _, default_errors = check_contract_drift.verify_manifest(
-                manifest, root, check_staleness=False, as_of=date(2026, 12, 22)
-            )
+            _, default_errors = check_contract_drift.verify_manifest(manifest, root)
             self.assertEqual(default_errors, [])
-            _, stale_errors = check_contract_drift.verify_manifest(
-                manifest, root, check_staleness=True, as_of=date(2026, 12, 22)
+            _, stale_errors = check_contract_drift.verify_manifest_and_staleness(
+                manifest, root, as_of=date(2026, 12, 22)
             )
             self.assertTrue(any("is stale" in item for item in stale_errors))
-            _, future_errors = check_contract_drift.verify_manifest(
-                manifest, root, check_staleness=True, as_of=date(2026, 9, 1)
+            _, future_errors = check_contract_drift.verify_manifest_and_staleness(
+                manifest, root, as_of=date(2026, 9, 1)
             )
             self.assertTrue(any("in the future" in item for item in future_errors))
 

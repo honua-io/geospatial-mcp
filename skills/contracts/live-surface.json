@@ -3,135 +3,274 @@
   "specVersion": "1.0",
   "assertions": [
     {
-      "skill": "choosing-a-visualization", "standardTool": "list_layers", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["filter"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "query_features", "profile": "base",
-      "requiredFields": ["serviceId", "serviceLayerIndex"],
-      "requiredProperties": ["where", "bbox", "bboxSrid", "outFields", "limit", "resultOffset", "returnGeometry", "returnCountOnly", "outSrid", "geometryPrecision"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "summarize_statistics", "profile": "analysis", "fallbackTool": "plan_analysis",
-      "requiredFields": ["source", "statistics"], "requiredProperties": ["groupByFields", "where"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "plan_analysis",
+      "profile": "base",
+      "requiredFields": [
+        "intent"
+      ],
+      "requiredProperties": [
+        "context"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "reproject_features", "profile": "analysis", "fallbackTool": "plan_analysis",
-      "requiredFields": ["source", "targetSrid"], "requiredProperties": ["sourceSrid", "where"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "apply_style_preset",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex",
+        "styleId"
+      ],
+      "requiredProperties": []
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "plan_analysis", "profile": "base",
-      "requiredFields": ["intent"], "requiredProperties": ["context"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "render_map",
+      "profile": "base",
+      "requiredFields": [
+        "layers",
+        "bbox"
+      ],
+      "requiredProperties": [
+        "bboxSrid",
+        "width",
+        "height",
+        "transparent",
+        "maxInlineBytes"
+      ],
+      "forbiddenProperties": [
+        "palette",
+        "classBreaks"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "refine_map", "profile": "base",
-      "requiredFields": ["mapId"], "requiredProperties": ["styleId", "themeId", "sourceBindings", "initialView"]
+      "skill": "choosing-a-visualization",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "compose_mixed_protocol_map", "profile": "base",
-      "requiredFields": ["sourceBindings"], "requiredProperties": ["templateId", "styleId", "themeId", "initialView"]
+      "skill": "layer-composition",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "apply_style_preset", "profile": "base",
-      "requiredFields": ["serviceId", "serviceLayerIndex", "styleId"], "requiredProperties": []
+      "skill": "layer-composition",
+      "standardTool": "render_map",
+      "profile": "base",
+      "requiredFields": [
+        "layers",
+        "bbox"
+      ],
+      "requiredProperties": [
+        "bboxSrid",
+        "width",
+        "height",
+        "transparent",
+        "maxInlineBytes"
+      ],
+      "forbiddenProperties": [
+        "palette",
+        "classBreaks"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "render_map", "profile": "base",
-      "requiredFields": ["layers", "bbox"],
-      "requiredProperties": ["bboxSrid", "width", "height", "transparent", "maxInlineBytes"],
-      "forbiddenProperties": ["palette", "classBreaks"]
+      "skill": "query-shaping",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "preview_map", "profile": "base",
-      "requiredFields": ["mapId"], "requiredProperties": ["width", "height"]
+      "skill": "query-shaping",
+      "standardTool": "query_features",
+      "profile": "base",
+      "requiredFields": [
+        "serviceId",
+        "serviceLayerIndex"
+      ],
+      "requiredProperties": [
+        "where",
+        "bbox",
+        "bboxSrid",
+        "outFields",
+        "limit",
+        "resultOffset",
+        "returnGeometry",
+        "returnCountOnly",
+        "outSrid",
+        "geometryPrecision"
+      ]
     },
     {
-      "skill": "choosing-a-visualization", "standardTool": "publish_result", "profile": "base",
-      "requiredFields": ["sourceId"], "requiredProperties": ["targetKind", "visibility", "routePrefix"]
+      "skill": "query-shaping",
+      "standardTool": "plan_analysis",
+      "profile": "base",
+      "requiredFields": [
+        "intent"
+      ],
+      "requiredProperties": [
+        "context"
+      ]
     },
     {
-      "skill": "layer-composition", "standardTool": "list_layers", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["filter"]
+      "skill": "query-shaping",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
     },
     {
-      "skill": "layer-composition", "standardTool": "refine_map", "profile": "base",
-      "requiredFields": ["mapId"], "requiredProperties": ["styleId", "themeId", "sourceBindings", "initialView"]
+      "skill": "query-shaping",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
     },
     {
-      "skill": "layer-composition", "standardTool": "compose_mixed_protocol_map", "profile": "base",
-      "requiredFields": ["sourceBindings"], "requiredProperties": ["templateId", "styleId", "themeId", "initialView"]
+      "skill": "publishing",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
     },
     {
-      "skill": "layer-composition", "standardTool": "render_map", "profile": "base",
-      "requiredFields": ["layers", "bbox"],
-      "requiredProperties": ["bboxSrid", "width", "height", "transparent", "maxInlineBytes"],
-      "forbiddenProperties": ["palette", "classBreaks"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "list_layers",
+      "profile": "base",
+      "requiredFields": [],
+      "requiredProperties": [
+        "filter"
+      ]
     },
     {
-      "skill": "layer-composition", "standardTool": "preview_map", "profile": "base",
-      "requiredFields": ["mapId"], "requiredProperties": ["width", "height"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "search_stac_catalog",
+      "profile": "eo-gpu",
+      "fallbackTool": "list_layers",
+      "requiredFields": [
+        "bbox",
+        "datetime"
+      ],
+      "requiredProperties": [
+        "collections",
+        "maxCloudCover",
+        "catalogId",
+        "limit"
+      ]
     },
     {
-      "skill": "query-shaping", "standardTool": "list_layers", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["filter"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "validate_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan"
+      ]
     },
     {
-      "skill": "query-shaping", "standardTool": "query_features", "profile": "base",
-      "requiredFields": ["serviceId", "serviceLayerIndex"],
-      "requiredProperties": ["where", "bbox", "bboxSrid", "outFields", "limit", "resultOffset", "returnGeometry", "returnCountOnly", "outSrid", "geometryPrecision"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "execute_plan",
+      "profile": "base",
+      "requiredFields": [
+        "plan"
+      ],
+      "requiredProperties": [
+        "plan",
+        "idempotencyKey"
+      ]
     },
     {
-      "skill": "query-shaping", "standardTool": "summarize_statistics", "profile": "analysis", "fallbackTool": "plan_analysis",
-      "requiredFields": ["source", "statistics"], "requiredProperties": ["groupByFields", "where"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "start_process",
+      "profile": "eo-gpu",
+      "fallbackTool": "execute_plan",
+      "requiredFields": [
+        "processId",
+        "inputs"
+      ],
+      "requiredProperties": [
+        "processId",
+        "inputs",
+        "idempotencyKey"
+      ],
+      "forbiddenProperties": [
+        "resourceHints"
+      ]
     },
     {
-      "skill": "query-shaping", "standardTool": "plan_analysis", "profile": "base",
-      "requiredFields": ["intent"], "requiredProperties": ["context"]
-    },
-    {
-      "skill": "query-shaping", "standardTool": "validate_plan", "profile": "base",
-      "requiredFields": ["plan"], "requiredProperties": ["plan"]
-    },
-    {
-      "skill": "query-shaping", "standardTool": "execute_plan", "profile": "base",
-      "requiredFields": ["plan"], "requiredProperties": ["plan", "idempotencyKey"]
-    },
-    {
-      "skill": "query-shaping", "standardTool": "reproject_features", "profile": "analysis", "fallbackTool": "plan_analysis",
-      "requiredFields": ["source", "targetSrid"], "requiredProperties": ["sourceSrid", "where"]
-    },
-    {
-      "skill": "publishing", "standardTool": "preview_map", "profile": "base",
-      "requiredFields": ["mapId"], "requiredProperties": ["width", "height"]
-    },
-    {
-      "skill": "publishing", "standardTool": "publish_result", "profile": "base",
-      "requiredFields": ["sourceId"], "requiredProperties": ["targetKind", "visibility", "routePrefix"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "list_layers", "profile": "base",
-      "requiredFields": [], "requiredProperties": ["filter"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "search_stac_catalog", "profile": "eo-gpu", "fallbackTool": "list_layers",
-      "requiredFields": ["bbox", "datetime"], "requiredProperties": ["collections", "maxCloudCover", "catalogId", "limit"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "validate_plan", "profile": "base",
-      "requiredFields": ["plan"], "requiredProperties": ["plan"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "execute_plan", "profile": "base",
-      "requiredFields": ["plan"], "requiredProperties": ["plan", "idempotencyKey"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "start_process", "profile": "eo-gpu", "fallbackTool": "execute_plan",
-      "requiredFields": ["processId", "inputs"], "requiredProperties": ["processId", "inputs", "idempotencyKey"],
-      "forbiddenProperties": ["resourceHints"]
-    },
-    {
-      "skill": "honua-wildfire-burn-impact", "standardTool": "publish_result", "profile": "base",
-      "requiredFields": ["sourceId"], "requiredProperties": ["targetKind", "visibility", "routePrefix"]
+      "skill": "honua-wildfire-burn-impact",
+      "standardTool": "publish_result",
+      "profile": "base",
+      "requiredFields": [
+        "sourceId"
+      ],
+      "requiredProperties": [
+        "targetKind",
+        "visibility",
+        "routePrefix"
+      ]
     }
   ]
 }

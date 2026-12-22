@@ -161,10 +161,10 @@ def _verify_group_scan(repo_root: Path, group_id: str, scan: object, manifested:
 def _verify_group(
     repo_root: Path,
     group: dict[str, object],
-    group_id: str,
     default_max_days: int | None,
     as_of: date | None,
 ) -> tuple[int, list[str]]:
+    group_id = str(group["id"])
     pinned_at, max_days, errors = _validate_group_metadata(group, group_id, default_max_days)
     if as_of is not None:
         errors.extend(_check_group_staleness(group_id, pinned_at, max_days, as_of))
@@ -203,7 +203,7 @@ def _run_verification(manifest_path: Path, repo_root: Path, as_of: date | None) 
             errors.append(f"duplicate group id {group_id!r}")
             continue
         seen_ids.add(group_id)
-        checked, group_errors = _verify_group(repo_root, group, group_id, default_max_days, as_of)
+        checked, group_errors = _verify_group(repo_root, group, default_max_days, as_of)
         files_checked += checked
         errors.extend(group_errors)
     return files_checked, errors

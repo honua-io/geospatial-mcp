@@ -12,7 +12,7 @@
     "overallStatus": { "type": "string", "description": "Overall status roll-up: Healthy / Degraded / Unhealthy." },
     "clusterReplicaCount": {
       "type": "integer",
-      "description": "Number of replicas whose recent flushes contributed to this snapshot (additive; honua-server#2576 ops-health rollup). Absent when the rollup store is unavailable and the snapshot is local-only."
+      "description": "Number of replicas whose recent flushes contributed to this snapshot (additive ops-health rollup). Absent when the rollup store is unavailable and the snapshot is local-only."
     },
     "health": {
       "type": "object",

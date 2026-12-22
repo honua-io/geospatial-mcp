@@ -81,7 +81,7 @@ if (checks.initialize.result === "pass") {
   } else {
     // A local AbortSignal rejection or client process kill cannot replace the
     // independent database observation; unconfigured controls remain nonpass.
-    checks["behavior/cancellation"] = { result: "skip", reason: "Owned Postgres request-cessation observer is not configured; geospatial-mcp#95" };
+    checks["behavior/cancellation"] = { result: "skip", reason: "Owned Postgres request-cessation observer is not configured." };
   }
   await record("behavior/auth", async () => {
     const anonymous = new Client({ name: "geospatial-mcp-anonymous-certification", version: "1.0.0" });

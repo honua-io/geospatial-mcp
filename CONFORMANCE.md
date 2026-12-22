@@ -97,8 +97,8 @@ otherwise it is reported as an informational note, exactly like a `known-gap`
 tool. This lets a read-only, planner-only adopter reach FULL on `base` without
 advertising any editing tool or direct verb. The reference (Honua) declares
 `["base"]` only: it does **not** implement the `mutation` profile, because Honua
-does not support AI operational data editing (honua-server ADR-0028,
-founder-reaffirmed 2026-07-06), and it does **not** yet ship the `analysis`
+does not support AI operational data editing (honua-server ADR-0028), and it
+does **not** yet ship the `analysis`
 direct verbs — they are `known-gap` in the index and the reference does not
 declare the `analysis` profile, so they stay informational until the server-side
 implementation phase lands. Both `mutation` and `analysis` — as well as `eo-gpu` — remain available in

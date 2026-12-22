@@ -14,5 +14,5 @@
   },
   "expected": "resource_projection",
   "canonicalRefs": ["Deployment", "App"],
-  "notes": "Responsibility-level: concrete Deployment field set finalizes upstream (honua-server#732); stable deploymentId, kind, and target binding are scoreable now."
+  "notes": "Responsibility-level: concrete Deployment field set finalizes upstream; stable deploymentId, kind, and target binding are scoreable now."
 }

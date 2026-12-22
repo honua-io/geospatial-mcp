@@ -68,5 +68,5 @@
   },
   "expected": "tool_result",
   "canonicalRefs": ["DeployOperationResponse"],
-  "notes": "Response envelope copied verbatim from the honua-server#2562 / PR #2577 pinned wire contract; nulls are omitted (missing key == null)."
+  "notes": "Response envelope copied verbatim from the pinned upstream wire contract; nulls are omitted (missing key == null)."
 }

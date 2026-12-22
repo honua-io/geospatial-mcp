@@ -598,8 +598,7 @@ content may be introduced as fixtures or mirror substrates.
 ### 2. No Execution Harness Definition
 
 Harness contract, runner invocation, and evaluation-result schema are
-not defined here. Those are the scope of `geospatial-mcp#5` and
-`honua-devops#29`; this document provides the test universe the harness
+not defined here; see downstream automation. This document provides the test universe the harness
 runs against.
 
 ### 3. No Autonomous AI Data Mutation Fixtures

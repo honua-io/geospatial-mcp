@@ -175,7 +175,7 @@ authentication probe uses an anonymous session and validates the actual typed
 tool refusal.
 
 The producer certifies 35 operations per client, 70 rows in total. The retired
-`propose_operation` is a known gap in the published vocabulary and is absent from
+`propose_operation` has been removed from the published vocabulary and is absent from
 the governed catalog. honua-server ADR-0081 removed the Map and App composition
 tools and draft resources: the standard dropped `create_map` and `create_app`, and
 `validate_content`, `preview_content` and the `Map` and `App` resources are known
@@ -402,9 +402,8 @@ replace the required actual `certify` verdict. The admission regression uses
 a complete current-source synthetic execute-plan
 proof and bootstrap produced by `generate-offline-execute-plan-vector.py`, with global
 behavior, authority, tier and raw-wire mutation checks. It supplies no actual
-candidate credit. The untouched execute-plan proof from run 39284007212 remains
-an archived rejection control: its original helper and fixture cannot qualify
-through the current oracle. No historical helper fallback is loaded.
+candidate credit. A stale execute-plan proof from an older helper revision
+remains rejected by the current oracle. No historical helper fallback is loaded.
 
 ### Execute-plan source bundle
 

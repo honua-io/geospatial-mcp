@@ -87,15 +87,104 @@ def maybe_schema_validate(manifest, errors, label):
     return True
 
 
+def _tool_profile(entry):
+    return entry.get("profile", "base")
+
+
+def _collect_advertised_tools(manifest, index_tools, label):
+    advertised = set()
+    errors = []
+    for tool in manifest.get("tools", []):
+        std = tool.get("standardName")
+        adv = tool.get("advertisedName")
+        if std not in index_tools:
+            errors.append(f"{label}: tool '{adv}' maps to unknown standardName '{std}' "
+                          f"(not in spec/schemas/index.json)")
+            continue
+        advertised.add(std)
+    return advertised, errors
+
+
+def _collect_advertised_resources(manifest, index_resources, label):
+    advertised = set()
+    errors = []
+    for res in manifest.get("resources", []):
+        fam = res.get("family")
+        if fam not in index_resources:
+            errors.append(f"{label}: resource family '{fam}' is not a standard family "
+                          f"(not in spec/schemas/index.json)")
+            continue
+        advertised.add(fam)
+        idx_uri = index_resources[fam].get("uriForm")
+        if idx_uri and res.get("uriForm") != idx_uri:
+            errors.append(f"{label}: resource family '{fam}' advertises uriForm "
+                          f"'{res.get('uriForm')}' but the standard pins '{idx_uri}'")
+    return advertised, errors
+
+
+def _evaluate_tool_coverage(index_tools, advertised, context):
+    label = context["label"]
+    declared_profiles = context["profiles"]
+    required_implemented = {
+        n for n, t in index_tools.items()
+        if t.get("implementationStatus") == "implemented" and _tool_profile(t) in declared_profiles
+    }
+    required_declared_proposed = {
+        n for n, t in index_tools.items()
+        if t.get("implementationStatus") == "proposed"
+        and _tool_profile(t) != "base"
+        and _tool_profile(t) in declared_profiles
+    }
+    undeclared_profile = {
+        n for n, t in index_tools.items()
+        if t.get("implementationStatus") == "implemented" and _tool_profile(t) not in declared_profiles
+    }
+    known_gaps = {n for n, t in index_tools.items() if t.get("implementationStatus") == "known-gap"}
+
+    missing = [
+        f"{label}: standard tool '{n}' is marked 'implemented' in the index "
+        f"but is not advertised by this manifest"
+        for n in sorted(required_implemented - advertised)
+    ]
+    missing.extend(
+        f"{label}: standard tool '{n}' belongs to declared profile "
+        f"'{_tool_profile(index_tools[n])}' (status 'proposed') "
+        f"but is not advertised by this manifest"
+        for n in sorted(required_declared_proposed - advertised)
+    )
+    notes = [
+        f"{label}: standard tool '{n}' belongs to the '{_tool_profile(index_tools[n])}' "
+        f"conformance profile, which this manifest does not declare (informational; not required for FULL)"
+        for n in sorted(undeclared_profile - advertised)
+    ]
+    notes.extend(
+        f"{label}: standard tool '{n}' is a known gap (not yet implemented)"
+        for n in sorted(known_gaps - advertised)
+    )
+    return missing, len(known_gaps), notes
+
+
+def _evaluate_resource_coverage(index_resources, advertised, label):
+    implemented = {f for f, r in index_resources.items() if r.get("implementationStatus") == "implemented"}
+    known_gaps = {f for f, r in index_resources.items() if r.get("implementationStatus") == "known-gap"}
+    missing = [
+        f"{label}: standard resource family '{f}' is marked 'implemented' "
+        f"in the index but is not advertised by this manifest"
+        for f in sorted(implemented - advertised)
+    ]
+    notes = [
+        f"{label}: standard resource family '{f}' is a known gap (not yet implemented)"
+        for f in sorted(known_gaps - advertised)
+    ]
+    return missing, len(known_gaps), notes
+
+
 def check_manifest(path, index, strict=False):
     """Return (level, errors, warnings, stats) for one manifest.
 
     When ``strict`` is set and the manifest is the reference implementation,
-    coverage gaps against the index's ``implemented`` surface are promoted from
-    warnings to hard errors, so tool-count / served-family drift on the
-    reference manifest fails CI instead of silently dropping to ``MAPPED``.
-    URI-template drift already errors unconditionally via the ``uriForm`` check
-    below; ``known-gap`` families stay informational.
+    coverage gaps against the index's ``implemented`` surface (and declared
+    additive profiles) are promoted from warnings to hard errors.
     """
     errors = []
     warnings = []
@@ -107,105 +196,34 @@ def check_manifest(path, index, strict=False):
     index_tools = {t["standardName"]: t for t in index.get("tools", [])}
     index_resources = {r["family"]: r for r in index.get("resources", [])}
 
-    # Every advertised tool must map onto a standard name in the index.
-    advertised_std_tools = set()
-    for tool in manifest.get("tools", []):
-        std = tool.get("standardName")
-        adv = tool.get("advertisedName")
-        if std not in index_tools:
-            errors.append(f"{label}: tool '{adv}' maps to unknown standardName '{std}' "
-                          f"(not in spec/schemas/index.json)")
-            continue
-        advertised_std_tools.add(std)
+    advertised_std_tools, tool_errors = _collect_advertised_tools(manifest, index_tools, label)
+    advertised_families, resource_errors = _collect_advertised_resources(manifest, index_resources, label)
+    errors.extend(tool_errors)
+    errors.extend(resource_errors)
 
-    # Every advertised resource family must map onto a standard family.
-    advertised_families = set()
-    for res in manifest.get("resources", []):
-        fam = res.get("family")
-        if fam not in index_resources:
-            errors.append(f"{label}: resource family '{fam}' is not a standard family "
-                          f"(not in spec/schemas/index.json)")
-            continue
-        advertised_families.add(fam)
-        idx_uri = index_resources[fam].get("uriForm")
-        if idx_uri and res.get("uriForm") != idx_uri:
-            errors.append(f"{label}: resource family '{fam}' advertises uriForm "
-                          f"'{res.get('uriForm')}' but the standard pins '{idx_uri}'")
+    impl = manifest.get("implementation", {})
+    declared_profiles = set(impl.get("profiles", ["base"])) | {"base"}
+    is_reference = bool(impl.get("isReferenceImplementation"))
+    context = {"label": label, "profiles": declared_profiles}
 
-    # Coverage of standard tools marked 'implemented' in the index, scoped to
-    # the conformance profiles this manifest declares. A tool's 'profile'
-    # (default 'base') assigns it to a conformance profile: 'base' tools are
-    # always required for FULL; a tool in an additive profile (e.g. 'mutation')
-    # is required only when the manifest declares that profile. This lets a
-    # read-only implementation reach FULL on the base profile without
-    # advertising governed-mutation tools (docs/adr/0028-governed-feature-mutation.md).
-    def tool_profile(entry):
-        return entry.get("profile", "base")
+    missing_tools, tool_gaps, tool_notes = _evaluate_tool_coverage(index_tools, advertised_std_tools, context)
+    missing_families, family_gaps, family_notes = _evaluate_resource_coverage(
+        index_resources, advertised_families, label
+    )
 
-    declared_profiles = set(
-        manifest.get("implementation", {}).get("profiles", ["base"])) | {"base"}
+    coverage_gaps = missing_tools + missing_families
+    (errors if strict and is_reference else warnings).extend(coverage_gaps)
+    warnings.extend(tool_notes)
+    warnings.extend(family_notes)
 
-    implemented_std_tools = {n for n, t in index_tools.items()
-                             if t.get("implementationStatus") == "implemented"
-                             and tool_profile(t) in declared_profiles}
-    declared_additive_proposed_tools = {
-        n for n, t in index_tools.items()
-        if t.get("implementationStatus") == "proposed"
-        and tool_profile(t) != "base"
-        and tool_profile(t) in declared_profiles
-    }
-    undeclared_profile_tools = {n for n, t in index_tools.items()
-                                if t.get("implementationStatus") == "implemented"
-                                and tool_profile(t) not in declared_profiles}
-    known_gap_std_tools = {n for n, t in index_tools.items()
-                           if t.get("implementationStatus") == "known-gap"}
-    is_reference = bool(manifest.get("implementation", {}).get("isReferenceImplementation"))
-    strict_reference = strict and is_reference
-    coverage_sink = errors if strict_reference else warnings
-    missing_implemented = sorted(implemented_std_tools - advertised_std_tools)
-    missing_declared_proposed = sorted(declared_additive_proposed_tools - advertised_std_tools)
-    for n in missing_implemented:
-        coverage_sink.append(f"{label}: standard tool '{n}' is marked 'implemented' in the index "
-                             f"but is not advertised by this manifest")
-    for n in missing_declared_proposed:
-        coverage_sink.append(f"{label}: standard tool '{n}' belongs to declared profile "
-                             f"'{tool_profile(index_tools[n])}' (status 'proposed') "
-                             f"but is not advertised by this manifest")
-    for n in sorted(undeclared_profile_tools - advertised_std_tools):
-        warnings.append(f"{label}: standard tool '{n}' belongs to the "
-                        f"'{tool_profile(index_tools[n])}' conformance profile, which this "
-                        f"manifest does not declare (informational; not required for FULL)")
-    for n in sorted(known_gap_std_tools - advertised_std_tools):
-        warnings.append(f"{label}: standard tool '{n}' is a known gap (not yet implemented)")
-
-    # Coverage of standard resource families marked 'implemented' in the index.
-    # Mirrors the tool gate so the documented FULL definition (every standard
-    # tool AND resource family marked implemented is advertised) is enforced.
-    implemented_std_families = {f for f, r in index_resources.items()
-                                if r.get("implementationStatus") == "implemented"}
-    known_gap_std_families = {f for f, r in index_resources.items()
-                              if r.get("implementationStatus") == "known-gap"}
-    missing_implemented_families = sorted(implemented_std_families - advertised_families)
-    for f in missing_implemented_families:
-        coverage_sink.append(f"{label}: standard resource family '{f}' is marked 'implemented' "
-                             f"in the index but is not advertised by this manifest")
-    for f in sorted(known_gap_std_families - advertised_families):
-        warnings.append(f"{label}: standard resource family '{f}' is a known gap "
-                        f"(not yet implemented)")
-
-    level = "FAIL"
-    if not errors:
-        fully_covered = (not missing_implemented and not missing_declared_proposed
-                         and not missing_implemented_families)
-        level = "FULL" if fully_covered else "MAPPED"
-
+    level = "FAIL" if errors else ("FULL" if not coverage_gaps else "MAPPED")
     return level, errors, warnings, {
         "schemaChecked": schema_checked,
         "tools": len(manifest.get("tools", [])),
         "resources": len(manifest.get("resources", [])),
         "coveredStandardTools": len(advertised_std_tools),
         "coveredStandardFamilies": len(advertised_families),
-        "knownGaps": len(known_gap_std_tools) + len(known_gap_std_families),
+        "knownGaps": tool_gaps + family_gaps,
         "isReference": is_reference,
         "profiles": sorted(declared_profiles),
     }

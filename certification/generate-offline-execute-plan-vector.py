@@ -49,7 +49,9 @@ print(json.dumps({"judged":judge(FIXTURE,bootstrap(),observed),"observations":ob
                   "generatorBinding": {"sourceSha": pins["sourceSha"], "files": {
                       path: {"sha256": digest, "gitBlob": blob} for path, (_, digest, blob) in retained.items()}},
                   **value, "proof": proof}
-        (ROOT / "test/fixtures/offline-execute-plan-oracle-vector.json").write_text(json.dumps(vector, indent=2) + "\n")
+        target = ROOT / "test/fixtures/offline-execute-plan-oracle-vector.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(vector, indent=2) + "\n")
         print("Generated explicitly offline vector from complete protected release source", pins["sourceSha"])
 
 

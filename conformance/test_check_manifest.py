@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for the manifest conformance checker.
 
-Guards the FULL-level definition against the audit finding that the checker
-reported FULL while ignoring resource-family coverage (issue #25). The core
+Guards the FULL-level definition so resource-family coverage is enforced. The core
 assertion: a manifest that omits a resource family the index marks `implemented`
 must NOT reach FULL — it downgrades to MAPPED with a note naming the family.
 

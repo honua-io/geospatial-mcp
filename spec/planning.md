@@ -404,7 +404,7 @@ kind requires a taxonomy change and a matching extension in this document.
 
 **Normative shape; v1 coverage deferred.** The v1 capability matrix marks
 Automate / Deploy as deferred. This section specifies the shape of deploy
-planning so downstream consumers (`honua-server#728`, `honua-devops#29`) do
+planning so downstream consumers (downstream consumers) do
 not diverge on private conventions; it does not commit v1 implementation
 coverage.
 
@@ -643,7 +643,7 @@ receiving any natural-language client-agent content.
 
 ### 5.5 Orchestration Host Coordination
 
-Orchestration hosts (for example, the consumer in `honua-devops#29`) host
+Orchestration hosts host
 plans over the same handoff semantics:
 
 - orchestration hosts MUST NOT inject a private step kind, reason code, or

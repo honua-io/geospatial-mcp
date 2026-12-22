@@ -52,6 +52,7 @@ print(json.dumps({"proofs":proofs,"bootstrapBase64":base64.b64encode(raw).decode
                       path: {"sha256": digest, "gitBlob": blob} for path, (_, digest, blob) in retained.items()}},
                   **value, "proofs": proofs}
         target = ROOT / "test/fixtures/offline-location-oracle-vector.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(vector, indent=2) + "\n")
         print("Generated explicitly offline location vectors from protected source", pins["sourceSha"])
 

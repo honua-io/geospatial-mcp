@@ -992,16 +992,15 @@ test("protected worker-result publication claims cannot bypass policy or immutab
 });
 
 test("archived actual execute proof cannot qualify through the current helper", () => {
-  const retained = JSON.parse(readFileSync(new URL("./fixtures/historical-execute-plan-39284007212.json", import.meta.url)));
-  assert.equal(retained.proof.helperSourceSha, "4194df4368c0b78274fdac12315eaadbdd620c04");
-  assert.equal(retained.originalGlobalResults["behavior/cancellation"], "fail");
+  const retained = JSON.parse(readFileSync(new URL("./fixtures/offline-execute-plan-oracle-vector.json", import.meta.url)));
+  const staleProof = { ...retained.proof, helperSourceSha: "4194df4368c0b78274fdac12315eaadbdd620c04" };
   const before = process.env.HONUA_MCP_RENDER_BOOTSTRAP;
   const directory = mkdtempSync(join(tmpdir(), "archived-execute-rejection-"));
   try {
     process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(directory, "original-bootstrap.json");
     writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, Buffer.from(retained.bootstrapBase64, "base64"));
-    assert.equal(verifyExecutePlanProof(retained.proof, retained.identity.sourceSha,
-      retained.identity.imageDigest, "tools/call:execute_plan", CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version), false);
+    assert.equal(verifyExecutePlanProof(staleProof, retained.proof.candidateSourceSha,
+      retained.proof.candidateImage.split("@").at(-1), "tools/call:execute_plan", CLIENTS.sdk.canonicalClient, CLIENTS.sdk.version), false);
   } finally {
     if (before === undefined) delete process.env.HONUA_MCP_RENDER_BOOTSTRAP;
     else process.env.HONUA_MCP_RENDER_BOOTSTRAP = before;
@@ -1032,9 +1031,8 @@ test("current execute oracle joins full authority, global behavior and tier cont
   process.env.HONUA_MCP_RENDER_BOOTSTRAP = join(fixtureDirectory, "original-bootstrap.json");
   writeFileSync(process.env.HONUA_MCP_RENDER_BOOTSTRAP, bootstrapBytes);
   try {
-  const archived = JSON.parse(readFileSync(new URL("./fixtures/historical-execute-plan-39284007212.json", import.meta.url)));
   const stale = structuredClone(checks);
-  stale["tools/call:execute_plan"].value = archived.proof;
+  stale["tools/call:execute_plan"].value = { ...retained.proof, helperSourceSha: "4194df4368c0b78274fdac12315eaadbdd620c04" };
   const rejected = selected(joined(stale));
   assert.equal(rejected.result, "skip");
   assert.equal(rejected.evidence_receipt, null);

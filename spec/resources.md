@@ -252,7 +252,7 @@ job-keyed results view at `honua://jobs/{job_id}/results` (see
 
 Reserved inspection-route grammar for `PublishingResultPackage` (specified in the
 [Technical Plan](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md)).
-The canonical shape is finalizing in `honua-server#730`; the Technical
+The canonical shape is finalizing upstream; the Technical
 Plan enumerates required fields at the responsibility level only. MCP
 therefore describes the inspection projection by responsibility rather
 than by concrete field names, consistent with the approach used for
@@ -260,7 +260,7 @@ than by concrete field names, consistent with the approach used for
 identifier shared with `AnalysisResultPackage`, so this section is a
 reserved subtype note rather than a constructible MCP resource contract.
 
-**Identifier status:** deferred upstream. Once `honua-server#730` defines a
+**Identifier status:** deferred upstream. Once upstream defines a
 stable result identifier compatible with the shared `honua://results/{id}`
 grammar, this reserved route will surface the following responsibilities
 read-only.
@@ -268,9 +268,9 @@ read-only.
 **Inspection responsibilities surfaced read-only:**
 
 - source-data lineage (upstream responsibility; concrete fields finalize
-  with `honua-server#730`);
+  upstream);
 - quality-assessment outcome (upstream responsibility; concrete fields
-  finalize with `honua-server#730`);
+  finalize upstream);
 - published service reference (canonical `PublishedService` reference)
   or service-definition output branch (`serviceDefinition` field
   per the Technical Plan); the output branch is determined upstream;
@@ -281,7 +281,7 @@ Reserved edges once the shared identifier lands: published service or
 service-definition output branch, quality-assessment outcome, Map,
 provenance.
 MCP exposes compositions by canonical object name or upstream field
-reference; field names finalize alongside `honua-server#730`.
+reference; field names finalize upstream.
 
 ### Reserved `honua://results/{id}` — Builder Result
 
@@ -320,7 +320,7 @@ is deferred alongside the `Automate / Deploy` workflow column in
 [taxonomy.md §v1 Capability Matrix](taxonomy.md#v1-capability-matrix). It
 reuses the same reserved URI grammar (`honua://results/{id}`) once upstream
 defines a shared stable identifier and its canonical shape finalizes in
-`honua-server#732`.
+upstream contracts.
 
 ## Asset Resources
 
@@ -522,7 +522,7 @@ state. None of them expose control operations through MCP.
 
 Projection of
 [`PublishedService`](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md#publishedservice).
-The canonical shape is owned by `honua-server#730`; the
+The canonical shape is owned upstream; the
 final `AI_OPERATOR_CONTRACT` revision carries no `PublishedService` section,
 and the `AI_OPERATOR_TECHNICAL_PLAN` enumerates properties only at the
 responsibility level. MCP therefore describes the inspection projection
@@ -544,14 +544,14 @@ Edges: referenced by `PublishingResultPackage.publishedService`
 (canonical shape deferred; see §Publishing Result for the
 `serviceDefinition` output branch), consumed by
 `Deployment.targetRef`.
-Concrete field names finalize alongside `honua-server#730`; the
+Concrete field names finalize upstream; the
 resource URI and responsibility list remain stable under reference.
 
 ### `honua://deployments/{deployment_id}`
 
 Projection of
 [`Deployment`](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/developer/AI_OPERATOR_CONTRACT.md#deployment).
-The canonical shape is finalizing in `honua-server#732`; the
+The canonical shape is finalizing upstream; the
 [`AI_OPERATOR_CONTRACT`](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/developer/AI_OPERATOR_CONTRACT.md#deployment)
 and
 [`AI_OPERATOR_TECHNICAL_PLAN`](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md#deployment)
@@ -593,7 +593,7 @@ references → `ArtifactRef`. The full target-kind set matches the
 upstream `Deployment` shape; deployment creation tooling for
 process and pipeline targets is deferred alongside the
 `Automate / Deploy` workflow column.
-Concrete field names finalize alongside `honua-server#732`; the
+Concrete field names finalize upstream; the
 resource URI and responsibility list stay stable under reference.
 
 ### `honua://ops/health`
@@ -618,10 +618,10 @@ response of the `ops_health` reference-shape tool
   hosted-content `honua://deployments/{deployment_id}` family);
 - database connection-pool utilization and cache/error metrics;
 - `clusterReplicaCount` — additive field contributing replica count
-  (`honua-server#2576`), absent when the snapshot is local-only.
+  absent when the snapshot is local-only.
 
 Concrete field names are pinned by the honua-server response DTO and vendored
-per `honua-server#2496`; see
+see
 [`schemas/resources/ops-health.schema.json`](schemas/resources/ops-health.schema.json).
 
 ### `honua://ops/findings`
@@ -646,7 +646,7 @@ reference-shape tool.
   edits).
 
 Concrete field names are pinned by the honua-server response DTO and vendored
-per `honua-server#2496`; see
+see
 [`schemas/resources/ops-findings.schema.json`](schemas/resources/ops-findings.schema.json).
 
 ### `honua://workspaces/{workspace_id}`
@@ -724,7 +724,7 @@ reads come from workspace ownership and lifecycle context (see
 | `apps/{id}` | `Map` | references (map binding) |
 | `apps/{id}` | `ArtifactRef` | references (bundle and bound artifacts) |
 | `apps/{id}` | app-template registry entry | references (template binding via `App.templateId`; standalone shape deferred) |
-| `published-services/{id}` | `StyleRef` | references (styling bound to the service, shape deferred to `honua-server#730`) |
+| `published-services/{id}` | `StyleRef` | references (styling bound to the service, shape deferred upstream) |
 | `deployments/{id}` | `App` \| `Map` \| `PublishedService` \| `ProcessDefinition` (opaque) \| `PipelineDefinition` (opaque) | references (`targetRef`); navigable for families with MCP resource contracts; `ProcessDefinition` and `PipelineDefinition` targets are opaque identifiers in this version |
 | `deployments/{id}` | `ArtifactRef` | references (delivery artifacts) |
 | `ArtifactRef` | `workspaces/{wsid}/artifacts/{aid}` | inspected through workspace ownership and lifecycle context (not via `ArtifactRef.uri`) |
@@ -741,7 +741,7 @@ branch, `Map`, and `ProvenanceRecord`; builder results reference
 Expressing edges by canonical object name keeps the graph stable when
 upstream field names evolve. Upstream field additions or renames in
 `Map`, `App`, `Deployment`, and `PublishedService` (still
-finalizing in `honua-server#730`/`#731`/`#732`) flow through by
+finalizing upstream) flow through by
 reference.
 
 ### Artifact Addressing Rule
@@ -753,7 +753,7 @@ to the artifact payload within the workspace namespace; it is not the MCP
 inspection URI `honua://workspaces/{wsid}/artifacts/{aid}`. Shapes
 that reference artifacts (`Map`, `App`, `Deployment`) carry
 artifact references through canonical fields whose concrete names are
-finalizing in `honua-server#731`/`#732`. Regardless of final spelling,
+finalizing upstream. Regardless of final spelling,
 these references identify artifacts without embedding a result-package or
 workspace inspection URI. Consumers therefore:
 
@@ -1041,7 +1041,7 @@ on and add resource-level signals where behavior changes:
   on result reads.
 - **Publication state visibility** -- emit `Deployment.publicationState`
   and published service refresh state on promotion-surface reads (concrete
-  field name deferred until `honua-server#730` finalizes the
+  field name deferred until upstream finalizes the
   `PublishedService` shape).
 - **Artifact lifecycle state** -- emit `ArtifactLifecycleState` on
   artifact reads through either URI view; emit derived
@@ -1079,11 +1079,7 @@ implementation details.
 | [`honua-sdk-js#29`](https://github.com/honua-io/honua-sdk-js/issues/29) | Map and app packaging in the JS runtime |
 
 Sequencing: the resource grammar, inspection fields, lifecycle visibility,
-and relationship graph above are the stable interface. Downstream tickets
-finalize the concrete canonical shapes: `PublishedService` and
-`PublishingResultPackage` in `honua-server#730`; `Map` and
-`App` in the packaging lifecycle ticket (`honua-server#731` per the
-Technical Plan; the AI Operator Contract references `#730` in some
-sections — downstream consumers should follow the ticket that lands the
-concrete type).
+and relationship graph above are the stable interface. Downstream contracts
+finalize the concrete canonical shapes for `PublishedService`,
+`PublishingResultPackage`, `Map`, and `App`.
 Resource URIs remain valid because they reference those shapes by name.

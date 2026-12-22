@@ -42,14 +42,12 @@ validates the manifest document against `manifest.schema.json`. Pass `--strict`
 a hard failure instead of a silently skipped schema check (install:
 `pip install -r conformance/requirements.txt`).
 
-`--strict` additionally hardens the reference implementation's gate (A5,
-geospatial-mcp#41): for a manifest flagged `isReferenceImplementation`, any
-coverage gap against the index's `implemented` surface (a served tool or
-resource family the reference stops advertising — i.e. tool-count / served-family
-drift) becomes a hard FAIL instead of a silent drop to MAPPED. Resource
-`uriForm` drift from the standard already fails unconditionally, and `known-gap`
-families stay informational. This makes the reference manifest un-driftable in
-CI once it has been regenerated from the server surface (A4).
+`--strict` additionally hardens the reference implementation's gate: for a
+manifest flagged `isReferenceImplementation`, any coverage gap against the
+index's `implemented` surface (a served tool or resource family the reference
+stops advertising — i.e. tool-count / served-family drift) becomes a hard FAIL
+instead of a silent drop to MAPPED. Resource `uriForm` drift from the standard
+already fails unconditionally, and `known-gap` families stay informational.
 
 Exit code 0 = every checked manifest is at least MAPPED; non-zero otherwise.
 """
@@ -89,9 +87,9 @@ def check_manifest(path, index, strict=False):
     When ``strict`` is set and the manifest is the reference implementation,
     coverage gaps against the index's ``implemented`` surface are promoted from
     warnings to hard errors, so tool-count / served-family drift on the
-    reference manifest fails CI instead of silently dropping to ``MAPPED`` (A5,
-    geospatial-mcp#41). URI-template drift already errors unconditionally via
-    the ``uriForm`` check below; ``known-gap`` families stay informational.
+    reference manifest fails CI instead of silently dropping to ``MAPPED``.
+    URI-template drift already errors unconditionally via the ``uriForm`` check
+    below; ``known-gap`` families stay informational.
     """
     errors = []
     warnings = []

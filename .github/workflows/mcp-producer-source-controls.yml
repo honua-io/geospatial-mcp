@@ -150,6 +150,5 @@ jobs:
             certification/.source-controls/check_protocol_certification.py
             certification/.source-controls/digests.py
             certification/requirements-pins.json
-            certification/test/fixtures/historical-execute-plan-39284007212.json
           if-no-files-found: warn
           retention-days: 90

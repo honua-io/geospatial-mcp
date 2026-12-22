@@ -285,9 +285,7 @@ defined in the sibling documents
 This contract is implemented and exercised downstream, not in this repository:
 
 - `honua-io/honua-server` — the reference `/mcp` surface implements the session,
-  streaming, and revision contract (epic `honua-io/honua-server#1948`; sessions
-  & streaming `honua-io/honua-server#1954`; transport-symmetric surface
-  `honua-io/honua-server#1950`).
+  streaming, and revision contract.
 - `honua-io/honua-sdk-js` — the stdio surface and client integrations bind the
   same contract.
 

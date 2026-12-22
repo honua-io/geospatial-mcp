@@ -560,7 +560,6 @@ standard MCP tools:
 | `geocode_addresses` | Analysis and geoprocessing (reference shape) | a batched `Geoprocess` plan step bound to a `ProcessDefinition` ([planning.md §4](planning.md#4-per-family-planning-behavior)) |
 | `solve_route` | Analysis and geoprocessing (reference shape) | a `Geoprocess` plan step bound to a `ProcessDefinition` ([planning.md §4](planning.md#4-per-family-planning-behavior)) |
 | `cancel_job` | Execution (reference shape) | post-handoff `ExecutionJob` lifecycle, owned by `ProcessService` ([planning.md §5.3](planning.md#53-post-handoff-execution--orchestration-plane)) |
-| `propose_operation` | Control-plane proposal (reference shape) | a control-plane proposal; no v1 standard MCP tool. `known-gap`: retired from the reference by honua-server#3782 and replaced by typed proposal tools (see [§Platform Operations](#platform-operations-reference-shape)) |
 | `propose_rollback` | Control-plane proposal (reference shape) | a control-plane rollback proposal (a new forward Deploy to the prior revision); no v1 standard MCP tool |
 | `ops_health` | Platform operations (reference shape) | admin observability roll-up read; no v1 standard MCP tool |
 | `ops_findings` | Platform operations (reference shape) | deterministic-findings read (list/get); no v1 standard MCP tool |
@@ -582,12 +581,7 @@ family of reference-shape tools so an agent can *observe* a server — health,
 deterministic findings, alert history, the fused operate timeline, and its
 platform-release / server-upgrade state — and *propose* (never execute) a
 rollback. These mirror the honua-server admin observability and control-plane
-endpoints (epic [`honua-server#2552`](https://github.com/honua-io/honua-server/issues/2552);
-read tools [`#2555`](https://github.com/honua-io/honua-server/pull/2555),
-deploy-operations wire contract pinned by
-[`#2562`/#2577](https://github.com/honua-io/honua-server/pull/2577)) and are kept
-in sync with the vendored schema copy per
-[`honua-server#2496`](https://github.com/honua-io/honua-server/issues/2496).
+endpoints and are kept in sync with the vendored schema copy.
 
 - **Read tools** (read-only, paginated where they list):
   - `ops_health` — consolidated operational-health snapshot; response is the
@@ -619,15 +613,10 @@ These use `platform_release` / `server_upgrade` vocabulary throughout;
 **"deployment"** always refers to the distinct hosted-content
 [`honua://deployments/{deployment_id}`](resources.md#honuadeploymentsdeployment_id)
 family. Like the other reference-shape tools they are not v1 standard vocabulary.
-`propose_operation` is retired from the reference by
-[`honua-server#3782`](https://github.com/honua-io/honua-server/pull/3782) and
-is now a `known-gap` in the index (no `referenceToolName`). The reference
-replaces the generic proposal with typed proposal tools —
+The reference implementation exposes typed, approval-gated proposal tools —
 `honua_propose_finding`, `honua_propose_deploy_operation`,
 `honua_propose_rollback`, `honua_propose_platform_release_convergence`, and
-`honua_propose_metadata_release` — each approval-gated in the same way. The
-`propose_operation` schema (including its historical `x-honua-supported-kinds`
-annotation) is kept for wire compatibility only.
+`honua_propose_metadata_release`.
 
 ## Non-Goals
 

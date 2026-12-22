@@ -6,14 +6,6 @@ renames take effect outright, with no deprecated aliases.
 
 ## Unreleased
 
-### `list_capabilities` paging
-
-The `list_capabilities` schema now declares the `toolCursor`, `resourceCursor`
-and `fullExport` arguments, and `tools/list_capabilities.result.schema.json`
-describes the result, including `nextToolCursor` and `nextResourceCursor`. Unless
-`fullExport` is true, a call without a cursor returns the first page of tools
-and of resources, not the whole surface; the two lists page independently.
-
 ### Renamed
 
 Standard names adopt the Honua vocabulary

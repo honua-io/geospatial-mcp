@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "geospatial-mcp JSON Schema index",
-  "description": "Machine-readable map from standard MCP tool names and resource family URIs to their JSON Schema (draft 2020-12) files. 'standardName' is the bare taxonomy.md tool name; 'referenceToolName' is the name the reference implementation (Honua /mcp) advertises. 'implementationStatus' records whether the reference implementation ships the tool/resource family today (implemented) or whether it is a standard family not yet served by the reference (known-gap). For resources, 'implementationStatus' gates the FULL conformance level the same way it does for tools: a manifest must advertise every 'implemented' resource family to reach FULL; 'known-gap' families are reported as informational notes only. 'profile' (optional; default 'base') assigns a tool to a conformance profile: 'base' tools are required for the base FULL verdict; tools in an additive profile such as 'mutation' are required for FULL only when a manifest declares that profile, and are otherwise reported as informational notes (see /CONFORMANCE.md §Conformance Profiles).",
+  "description": "Machine-readable map from standard MCP tool names and resource family URIs to their JSON Schema (draft 2020-12) files. 'standardName' is the bare taxonomy.md tool name; 'referenceToolName' is the name the reference implementation (Honua /mcp) advertises. 'implementationStatus' records whether the reference implementation ships the tool/resource family today (implemented) or whether it is a standard family not yet served by the reference (known-gap). For resources, 'implementationStatus' gates the FULL conformance level the same way it does for tools: a manifest must advertise every 'implemented' resource family to reach FULL; 'known-gap' families are reported as informational notes only. 'profile' (optional; default 'base') assigns a tool to a conformance profile: 'base' tools are required for the base FULL verdict; tools in an additive profile such as 'mutation' are required for FULL only when a manifest declares that profile, and are otherwise reported as informational notes (see /CONFORMANCE.md \u00a7Conformance Profiles).",
   "date": "2026-08-12",
   "dialect": "https://json-schema.org/draft/2020-12/schema",
   "tools": [
@@ -43,13 +43,6 @@
       "implementationStatus": "implemented"
     },
     {
-      "standardName": "refine_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/refine_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
       "standardName": "get_style",
       "referenceToolName": "honua_get_style",
       "family": "Style inspection",
@@ -65,33 +58,12 @@
       "notes": "Result identity schema: tools/apply_style_preset.result.schema.json."
     },
     {
-      "standardName": "compose_mixed_protocol_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/compose_mixed_protocol_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "standardName": "preview_map",
-      "referenceToolName": null,
-      "family": "Map composition",
-      "schema": "tools/preview_map.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "standardName": "preview_app",
-      "referenceToolName": null,
-      "family": "App composition",
-      "schema": "tools/preview_app.schema.json",
-      "implementationStatus": "known-gap"
-    },
-    {
       "standardName": "publish_result",
       "referenceToolName": "honua_publish_result",
       "family": "Publishing",
       "schema": "tools/publish_result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "honua_publish_result promotes a completed analysis job's materialized FeatureLayer/Table artifact (sourceId = the job id) into a hosted published service + layer, routing through the same canonical service.publish promotion as honua_publish_service. The standard schema requires only sourceId; the reference tool adds honua extension selectors (artifactId / serviceName / layerName) under additionalProperties. Analyze / Publish Data (published_service) is implemented; Build App (deployment) promotion is deferred."
+      "notes": "honua_publish_result promotes a completed analysis job's materialized FeatureLayer/Table artifact (sourceId = the job id) into a hosted published service + layer, routing through the same canonical service.publish promotion as honua_publish_service. The standard schema requires only sourceId; the reference tool adds honua extension selectors (artifactId / serviceName / layerName) under additionalProperties. Analyze / Publish Data (published_service) is implemented; deployment promotion is deferred."
     },
     {
       "standardName": "list_layers",
@@ -108,15 +80,6 @@
       "schema": "tools/query_features.schema.json",
       "implementationStatus": "implemented",
       "notes": "Result identity schema: tools/query_features.result.schema.json."
-    },
-    {
-      "standardName": "edit_features",
-      "referenceToolName": null,
-      "family": "Feature editing",
-      "schema": "tools/edit_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "mutation",
-      "notes": "Sole member of the optional mutation conformance profile (docs/adr/0028-governed-feature-mutation.md). Governed transactional editing: an implementation must require an authenticated, authorized caller and authorize each edit type (insert/update/delete) independently. The reference implementation (Honua) does NOT serve this tool — Honua does not support AI operational data editing (honua-server ADR-0028, founder-reaffirmed 2026-07-06); its referenceToolName is null and its implementationStatus is known-gap. Base-profile (read-only) implementations conform without advertising this tool; it is required for FULL only when an adopter's manifest declares the mutation profile."
     },
     {
       "standardName": "render_map",
@@ -146,60 +109,6 @@
       "family": "Analysis and geoprocessing (reference shape)",
       "schema": "tools/solve_route.schema.json",
       "implementationStatus": "implemented"
-    },
-    {
-      "standardName": "buffer_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/buffer_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb; member of the opt-in analysis conformance profile (docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Single-step buffer, an alternative to a plan_analysis/execute_plan Geoprocess step. The reference implementation does not ship a direct verb yet; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "overlay_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/overlay_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Two-input overlay: intersect/union/difference/erase/clip. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "summarize_statistics",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/summarize_statistics.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Group-by + statistics over a layer or a prior overlay/verb result. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "reproject_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/reproject_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Reproject a dataset to a targetSrid; the sibling verbs also carry an optional outSrid output-CRS param. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "join_features",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/join_features.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Attribute or spatial join of two datasets. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
-    },
-    {
-      "standardName": "export_dataset",
-      "referenceToolName": null,
-      "family": "Analysis verbs",
-      "schema": "tools/export_dataset.schema.json",
-      "implementationStatus": "known-gap",
-      "profile": "analysis",
-      "notes": "Direct geoprocessing verb (analysis profile; docs/adr/0029-direct-geoprocessing-verbs.md, geospatial-mcp#53). Materialize a layer/result to a GeoJSON/GeoPackage/CSV/Parquet artifact. Advertised readOnlyHint:false (writes a new artifact) but non-destructive and not a mutation-profile tool. Not yet shipped by the reference; required for FULL only when a manifest declares the analysis profile."
     },
     {
       "standardName": "cancel_job",
@@ -281,22 +190,6 @@
       "notes": "Native divergence from publish_result: honua_publish_service publishes a source table as a new hosted service (connectionId/schema/table/layerName), whereas the standard publish_result promotes an existing result (sourceId). publish_result stays a known-gap until the standard finalizes a service-publish contract."
     },
     {
-      "standardName": "validate_content",
-      "referenceToolName": null,
-      "family": "Map and App review (reference shape)",
-      "schema": "tools/validate_content.schema.json",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
-    },
-    {
-      "standardName": "preview_content",
-      "referenceToolName": null,
-      "family": "Map and App review (reference shape)",
-      "schema": "tools/preview_content.schema.json",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this tool: honua-server ADR-0081 removed the draft Map and App composition tools from MCP. Its referenceToolName is null and its implementationStatus is known-gap."
-    },
-    {
       "standardName": "resolve_entity",
       "referenceToolName": "honua_resolve_entity",
       "family": "Discovery and grounding (Honua extension)",
@@ -335,22 +228,6 @@
   ],
   "resources": [
     {
-      "family": "Result package",
-      "uriForm": "honua://results/{result_package_id}",
-      "schema": "resources/result-package.schema.json",
-      "shapeFidelity": "concrete",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation does not serve a stand-alone result-package URI keyed by result_package_id; result data is reached through the owning job at honua://jobs/{job_id}/results (job-keyed), which is outside the standard resource vocabulary. Known-gap until the standard reconciles the addressing model."
-    },
-    {
-      "family": "Result artifact",
-      "uriForm": "honua://results/{result_package_id}/artifacts/{artifact_id}",
-      "schema": "resources/artifact.schema.json",
-      "shapeFidelity": "concrete",
-      "implementationStatus": "known-gap",
-      "notes": "Per-artifact result sub-resource is not served by the reference implementation; artifacts are inspected inline on the job results view. Known-gap."
-    },
-    {
       "family": "Result provenance",
       "uriForm": "honua://results/{result_package_id}/provenance",
       "schema": "resources/provenance.schema.json",
@@ -366,54 +243,9 @@
       "implementationStatus": "implemented"
     },
     {
-      "family": "Workspace artifact",
-      "uriForm": "honua://workspaces/{workspace_id}/artifacts/{artifact_id}",
-      "schema": "resources/artifact.schema.json",
-      "shapeFidelity": "concrete",
-      "implementationStatus": "known-gap",
-      "notes": "Per-artifact workspace sub-resource is not served as a stand-alone URI by the reference implementation. Known-gap."
-    },
-    {
-      "family": "Map",
-      "uriForm": "honua://maps/{mapId}",
-      "schema": "resources/map.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
-    },
-    {
-      "family": "App",
-      "uriForm": "honua://apps/{appId}",
-      "schema": "resources/app.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap",
-      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
-    },
-    {
       "family": "Style",
       "uriForm": "honua://styles/{style_id}",
       "schema": "resources/style.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "Theme",
-      "uriForm": "honua://themes/{theme_id}",
-      "schema": "resources/theme.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "Map template",
-      "uriForm": "honua://templates/maps/{map_template_id}",
-      "schema": "resources/map-template.schema.json",
-      "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
-    },
-    {
-      "family": "App template",
-      "uriForm": "honua://templates/apps/{app_template_id}",
-      "schema": "resources/app-template.schema.json",
       "shapeFidelity": "responsibility-level",
       "implementationStatus": "known-gap"
     },
@@ -446,6 +278,38 @@
       "shapeFidelity": "concrete-reference",
       "implementationStatus": "implemented",
       "notes": "Read-only, admin-gated deterministic ops findings (recommendedAction {kind, summary, reason} + evidence refs); mirror of honua-server OpsFindingsListResponse. Same gated pattern as the promotion-surface resources. Response of the ops_findings tool."
+    },
+    {
+      "family": "Result artifact",
+      "uriForm": "honua://results/{result_package_id}/artifacts/{artifact_id}",
+      "schema": "resources/artifact.schema.json",
+      "shapeFidelity": "concrete",
+      "implementationStatus": "known-gap",
+      "notes": "Per-artifact result sub-resource is not served by the reference implementation; artifacts are inspected inline on the job results view. Known-gap."
+    },
+    {
+      "family": "Workspace artifact",
+      "uriForm": "honua://workspaces/{workspace_id}/artifacts/{artifact_id}",
+      "schema": "resources/artifact.schema.json",
+      "shapeFidelity": "concrete",
+      "implementationStatus": "known-gap",
+      "notes": "Per-artifact workspace sub-resource is not served as a stand-alone URI by the reference implementation. Known-gap."
+    },
+    {
+      "family": "Map",
+      "uriForm": "honua://maps/{mapId}",
+      "schema": "resources/map.schema.json",
+      "shapeFidelity": "responsibility-level",
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
+    },
+    {
+      "family": "App",
+      "uriForm": "honua://apps/{appId}",
+      "schema": "resources/app.schema.json",
+      "shapeFidelity": "responsibility-level",
+      "implementationStatus": "known-gap",
+      "notes": "The reference implementation (Honua) no longer serves this draft resource: honua-server ADR-0081 removed it with the Map and App composition tools."
     }
   ],
   "common": [

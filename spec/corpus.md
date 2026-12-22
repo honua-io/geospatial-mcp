@@ -607,9 +607,9 @@ Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal
 and its standard reconciliation
 ([docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)),
 *autonomous* AI source-data mutation is excluded from the operator contract.
-*Governed* transactional editing is modelled only through the opt-in `mutation`
-profile's `edit_features` tool — an explicit, authenticated, per-edit-type
-authorized call. Corpus fixtures that model data mutation otherwise do so only
+The unshipped `mutation` profile (`edit_features`) has been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json). Corpus fixtures that model data
+mutation otherwise do so only
 within Publish Data pipeline step boundaries (`clean_records`, `dedupe`,
 `enrich`, `normalize_crs`) that operate on materialized output under operator
 intent; the corpus does not define scenarios that present AI-authored edits to

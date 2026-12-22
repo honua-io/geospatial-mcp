@@ -48,19 +48,15 @@ into a hard failure instead of a silent skip. Markdown is linted by
 
 ## Architecture
 
-The standard covers four operator workflow families. A fifth, *Edit Data*, is
-admitted only as the opt-in **`mutation` conformance profile** (governed,
-authenticated, per-edit-type authorized, transactional `edit_features`);
-*autonomous* AI mutation of geospatial records remains excluded. See
+The standard covers operator workflow families. *Autonomous* AI mutation of
+geospatial records is excluded. See
 [`docs/adr/0028-governed-feature-mutation.md`](docs/adr/0028-governed-feature-mutation.md).
 
 | Family | Status |
 |---|---|
 | Analyze | v1 |
 | Publish Data | v1 |
-| Build App | v1 |
 | Automate / Deploy | deferred |
-| Edit Data | mutation profile (opt-in); autonomous editing excluded |
 
 Layer boundary the spec enforces:
 
@@ -90,14 +86,7 @@ referenced by name in these specs, not redefined here.
 - Each spec doc carries a `**Status:**`, `**Date:**`, and `**Scope:**` header
   block — preserve this convention when adding or editing docs.
 - *Autonomous* Edit Data workflows are out of scope by design (honua-server
-  ADR-0028). Do not add autonomous agent data-mutation capabilities. *Governed*
-  transactional editing is the opt-in `mutation` profile (`edit_features`);
-  extending it requires a new standard ADR under `docs/adr/`.
-- **Direct geoprocessing verbs are the opt-in `analysis` profile**
-  (`buffer_features`, `overlay_features`, `summarize_statistics`,
-  `reproject_features`, `join_features`, `export_dataset`; ADR-0029), layered
-  over the base plan/execute analysis floor. Adding a verb to the profile
-  requires a new standard ADR under `docs/adr/`.
+  ADR-0028). Do not add autonomous agent data-mutation capabilities.
 - Downstream consumer work (harnesses, fixtures, runners) is tracked in other
   runtime implementation repos, not here.
 

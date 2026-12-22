@@ -39,24 +39,19 @@ Use this bottom-to-top order unless the evidence requires a documented change:
 - Suppress parcel outlines, minor roads, and dense labels at overview scales.
 - Require text, pattern, shape, or boundary cues when color alone is ambiguous.
 
-## Mixed sources and Map paths
+## Mixed sources and composition paths
 
-Keep stable source identity and CRS explicit for every binding. Use
-`compose_mixed_protocol_map` when advertised source bindings span protocols.
-Otherwise use `refine_map` only for properties
-their live schemas advertise. Never silently substitute a similarly titled
-layer or assume every source shares the first layer's CRS, extent, freshness,
-visibility, or access policy.
+Keep stable source identity and CRS explicit for every binding. Never silently
+substitute a similarly titled layer or assume every source shares the first
+layer's CRS, extent, freshness, visibility, or access policy.
 
-Prefer server-side or Map-level composition. Do not download full layers
-to manufacture a local overlay when a bounded preview or configured rendering
-path is available.
+Prefer server-side composition. Do not download full layers to manufacture a
+local overlay when a bounded preview or configured rendering path is available.
 
 ## Preview and removal test
 
-Use `preview_map` for an isolated draft Map. Use `render_map` only for
-already configured layers; it accepts layers and an extent, not invented
-palette or class-break inputs.
+Use `render_map` for already configured layers; it accepts layers and an
+extent, not invented palette or class-break inputs.
 
 Inspect the full extent and representative dense, sparse, overlap, edge, and
 label-collision areas. Test the target display size, grayscale, common

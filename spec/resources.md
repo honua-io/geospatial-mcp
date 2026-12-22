@@ -1009,9 +1009,9 @@ Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal
 and its standard reconciliation
 ([docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)),
 AI may inspect but must not *autonomously* edit source data. Resource reads are
-read-only and never grant edit paths; the only sanctioned mutation is an
-explicit, authorized `edit_features` call under the opt-in `mutation` conformance
-profile, which is a tool, not a resource.
+read-only and never grant edit paths; the unshipped `mutation` profile
+(`edit_features`) has been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json).
 
 ### 5. No Parallel Taxonomy, URI Scheme, or Error Envelope
 

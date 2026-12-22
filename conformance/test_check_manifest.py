@@ -170,47 +170,52 @@ class AnalysisProfileGatingTest(unittest.TestCase):
         cls.index = cm.load_json(cm.INDEX_PATH)
         cls.reference = cm.load_json(REFERENCE_MANIFEST)
 
-    def test_verbs_are_tagged_analysis_profile_and_known_gap(self):
+    def test_verbs_removed_from_index(self):
         by_name = {t["standardName"]: t for t in self.index.get("tools", [])}
         for verb in self.ANALYSIS_VERBS:
-            self.assertIn(verb, by_name, f"index must define '{verb}'")
-            self.assertEqual(by_name[verb].get("profile"), "analysis")
-            # Reference does not ship the direct verbs yet: honest status.
-            self.assertEqual(by_name[verb].get("implementationStatus"), "known-gap")
+            self.assertNotIn(verb, by_name, f"index must omit removed '{verb}'")
 
-    def test_base_only_manifest_ignores_analysis_verbs(self):
-        """Even if a verb were `implemented`, an undeclared `analysis` profile
+    def test_base_only_manifest_ignores_undeclared_profile_tool(self):
+        """Even if an additive-profile tool is `implemented`, an undeclared profile
         must not require it for FULL — the tool is informational, not load-bearing."""
         index = copy.deepcopy(self.index)
-        for t in index["tools"]:
-            if t["standardName"] == "buffer_features":
-                t["implementationStatus"] = "implemented"
+        index["tools"].append({
+            "standardName": "direct_verb_probe",
+            "referenceToolName": None,
+            "family": "Analysis verbs",
+            "schema": "tools/query_features.schema.json",
+            "implementationStatus": "implemented",
+            "profile": "analysis",
+        })
         manifest = copy.deepcopy(self.reference)  # base-only reference
         level, errors, warnings = _check(manifest, index, strict=True)
         self.assertEqual(errors, [])
         self.assertEqual(level, "FULL")
         self.assertTrue(
-            any("buffer_features" in w and "analysis" in w for w in warnings),
+            any("direct_verb_probe" in w and "analysis" in w for w in warnings),
             "an implemented, undeclared-profile verb should be an informational note",
         )
 
     def test_declaring_analysis_requires_the_verb(self):
         """Declaring `analysis` makes an `implemented` verb load-bearing for FULL."""
         index = copy.deepcopy(self.index)
-        for t in index["tools"]:
-            if t["standardName"] == "buffer_features":
-                t["implementationStatus"] = "implemented"
+        index["tools"].append({
+            "standardName": "direct_verb_probe",
+            "referenceToolName": None,
+            "family": "Analysis verbs",
+            "schema": "tools/query_features.schema.json",
+            "implementationStatus": "implemented",
+            "profile": "analysis",
+        })
         manifest = copy.deepcopy(self.reference)
         manifest["implementation"]["profiles"] = ["base", "analysis"]
-        # Not advertising buffer_features -> loses FULL (non-strict: MAPPED).
         level, errors, warnings = _check(manifest, index, strict=False)
         self.assertEqual(errors, [])
         self.assertEqual(level, "MAPPED")
-        self.assertTrue(any("buffer_features" in w for w in warnings))
-        # Advertising it -> FULL again.
+        self.assertTrue(any("direct_verb_probe" in w for w in warnings))
         manifest["tools"].append({
-            "standardName": "buffer_features",
-            "advertisedName": "honua_buffer_features",
+            "standardName": "direct_verb_probe",
+            "advertisedName": "honua_direct_verb_probe",
             "workflowFamily": "Execution",
         })
         level, errors, _warnings = _check(manifest, index, strict=True)
@@ -350,7 +355,11 @@ class RetiredNameTest(unittest.TestCase):
         "preview_package": "preview_content",
     }
     RENAMED_FAMILIES = {"Map package": "Map", "App package": "App"}
-    REMOVED_TOOLS = {"create_map", "create_app"}
+    REMOVED_TOOLS = {
+        "create_map", "create_app",
+        "refine_map", "preview_map", "preview_app",
+        "validate_content", "preview_content",
+    }
 
     @classmethod
     def setUpClass(cls):
@@ -384,7 +393,7 @@ class RetiredNameTest(unittest.TestCase):
         for former, current in self.RENAMED_TOOLS.items():
             manifest = copy.deepcopy(self.reference)
             manifest["tools"].append({"standardName": former, "advertisedName": f"x_{current}",
-                                      "workflowFamily": "Build App"})
+                                      "workflowFamily": "Analyze"})
             level, errors, _warnings = _check(manifest, self.index)
             self.assertEqual(level, "FAIL", former)
             self.assertTrue(any(f"unknown standardName '{former}'" in e for e in errors), former)
@@ -392,23 +401,27 @@ class RetiredNameTest(unittest.TestCase):
     def test_former_family_name_is_rejected(self):
         for former, current in self.RENAMED_FAMILIES.items():
             manifest = copy.deepcopy(self.reference)
-            uri_form = next(r["uriForm"] for r in self.index["resources"] if r["family"] == current)
-            manifest["resources"].append({"family": former, "uriForm": uri_form})
+            manifest["resources"].append({"family": former, "uriForm": f"honua://{current.lower()}s/{{id}}"})
             level, errors, _warnings = _check(manifest, self.index)
             self.assertEqual(level, "FAIL", former)
             self.assertTrue(any(f"'{former}' is not a standard family" in e for e in errors), former)
 
     def test_former_profile_name_claims_no_profile(self):
         index = copy.deepcopy(self.index)
-        for t in index["tools"]:
-            if t["standardName"] == "edit_features":
-                t["implementationStatus"] = "implemented"
+        index["tools"].append({
+            "standardName": "mutation_probe",
+            "referenceToolName": None,
+            "family": "Feature editing",
+            "schema": "tools/query_features.schema.json",
+            "implementationStatus": "implemented",
+            "profile": "mutation",
+        })
         manifest = copy.deepcopy(self.reference)
         manifest["implementation"]["profiles"] = ["base", "composition"]
         level, errors, warnings = _check(manifest, index, strict=True)
         self.assertEqual(errors, [])
         self.assertEqual(level, "FULL")
-        self.assertTrue(any("'edit_features' belongs to the 'mutation' conformance "
+        self.assertTrue(any("'mutation_probe' belongs to the 'mutation' conformance "
                             "profile, which this manifest does not declare" in w for w in warnings))
 
 

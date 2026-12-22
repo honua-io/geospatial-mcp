@@ -272,68 +272,28 @@ Lifecycle: `DeploymentIntent` -> `DeploymentPlan` -> provisioning ->
 
 ### Edit Data (Mutation Profile)
 
-Feature editing is admitted as the opt-in **`mutation` conformance profile**,
-whose sole v1 member is the `edit_features` tool. This is *governed* mutation,
-not the *autonomous* mutation honua-server ADR-0028 forbids: an implementation
-MUST require an authenticated, authorized caller, MUST authorize each edit type
-(insert/update/delete) independently, and applies the edits as one all-or-nothing
-transaction by default. An implementation MAY be read-only and still conform to
-the base profile without advertising `edit_features`. The `mutation` profile is
-**optional** and is not implemented by the reference implementation (Honua),
-which declares `base` only and does not support AI operational data editing
-(honua-server ADR-0028). Standard reconciliation and reference-posture addendum:
+*Withdrawn.* The unshipped `mutation` profile (`edit_features`) has been removed
+from [`spec/schemas/index.json`](schemas/index.json) and is no longer an active
+conformance profile. Historical context remains in
 [docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md).
 
 Autonomous, unapproved editing remains excluded: agents must not mutate
 attributes, create or reshape geometry, or publish edits as authoritative source
-changes on their own initiative. `edit_features` is always an explicit, named,
-authorized tool call — never a side effect of analysis or planning. Outside the
-mutation profile, AI may inspect, profile, validate, recommend fixes, and propose
-edit plans for human review.
+changes on their own initiative. AI may inspect, profile, validate, recommend
+fixes, and propose edit plans for human review.
 
 ### Direct Analysis Verbs (Analysis Profile)
 
-The Analyze family's floor is the plan/execute orchestration surface:
-`plan_analysis` -> `validate_plan` -> `execute_plan`, where each operation is a
-`Geoprocess` plan step. That indirection is right for multi-step analysis with
-dependencies, clarification, and a packaged `AnalysisResultPackage`. For the
-single, self-contained GIS verbs an operator agent reaches for constantly, the
-standard additionally admits **direct geoprocessing verbs** under the opt-in
-**`analysis` conformance profile**, so an agent can call one operation by name —
-the same way it already calls `query_features` / `render_map` directly rather
-than planning a read. Standard decision:
+*Withdrawn.* The unshipped `analysis` profile (`buffer_features`,
+`overlay_features`, `summarize_statistics`, `reproject_features`,
+`join_features`, `export_dataset`) has been removed from
+[`spec/schemas/index.json`](schemas/index.json) and is no longer an active
+conformance profile. Historical context remains in
 [docs/adr/0029-direct-geoprocessing-verbs.md](../docs/adr/0029-direct-geoprocessing-verbs.md).
 
-The v1 members are `buffer_features`, `overlay_features` (intersect / union /
-difference / erase / clip), `summarize_statistics` (group-by + statistics),
-`reproject_features`, `join_features` (attribute or spatial), and
-`export_dataset` (layer/result -> GeoJSON / GeoPackage / CSV / Parquet artifact).
-
-- **When to use.** Call a direct verb for a single self-contained step; use
-  `plan_analysis` + `execute_plan` for multi-step analysis with dependencies,
-  clarification, and a packaged result.
-- **Source.** Each verb operates on EITHER a published layer (`LayerRef`:
-  `serviceId` + `layerId`, where `layerId` carries the service-local index that
-  `list_layers` returns as `serviceLayerIndex`) OR a prior-result `ArtifactRef` (`artifactId`), so
-  verbs chain onto earlier job/verb outputs without a plan.
-- **Async posture.** A verb returns an `ExecutionJob` handle
-  (`honua://jobs/{job_id}`) for durable, long-running work — pollable, and
-  cancelable via `cancel_job` — or an inline result for small/fast computations.
-  This reuses the `execute_plan` handoff; no new job shape is introduced.
-- **Reprojection is both a verb and a param.** `reproject_features` reprojects a
-  whole dataset when reprojection is the goal; the sibling verbs carry an
-  optional `outSrid` output-CRS param (matching `query_features` / `solve_route`)
-  when a caller only needs a verb's output in a given CRS.
-- **Read-only, except export.** The verbs are read-only analysis
-  (`readOnlyHint: true`) and mutate no server state; `export_dataset` writes a
-  new downloadable artifact (`readOnlyHint: false`) but is non-destructive and
-  idempotent, and is **not** a `mutation`-profile tool. An implementation MAY
-  offer only the base plan/execute surface and remain FULL on `base` without
-  advertising any direct verb.
-
-The reference implementation does not ship the direct verbs yet: each is
-`known-gap` in [`spec/schemas/index.json`](schemas/index.json) and carries
-`profile: analysis`. Adding further verbs to the profile requires a new ADR.
+The Analyze family's surface is plan/execute orchestration:
+`plan_analysis` -> `validate_plan` -> `execute_plan`, where each operation is a
+`Geoprocess` plan step.
 
 ### Earth Observation Async GPU Packs (EO-GPU Profile)
 
@@ -463,12 +423,6 @@ not read `v1` in this matrix as "available in the reference".
 - **v1** -- covered in the first version of the standard
 - **deferred** -- recognized but not specified in v1
 - **excluded** -- explicitly out of scope per architectural decisions
-- **mutation** -- available only under the opt-in `mutation` conformance
-  profile (governed `edit_features`; see
-  [Edit Data (Mutation Profile)](#edit-data-mutation-profile))
-- **analysis** -- available only under the opt-in `analysis` conformance
-  profile (direct geoprocessing verbs; see
-  [Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile))
 - **eo-gpu** -- available only under the opt-in `eo-gpu` conformance profile
   (bounded STAC discovery and release-governed async GPU process invocation;
   see [Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile))
@@ -486,10 +440,8 @@ not read `v1` in this matrix as "available in the reference".
 | Result packaging | v1 | v1 | v1 | deferred |
 | Artifact publishing | v1 | v1 | v1 | deferred |
 | Deployment orchestration | -- | -- | -- | deferred |
-| Direct geoprocessing verbs (analysis profile) | analysis | analysis | -- | -- |
 | Earth Observation async GPU packs (`search_stac_catalog`, `start_process`, eo-gpu profile) | eo-gpu | eo-gpu | -- | -- |
 | Autonomous source-data mutation | excluded | excluded | excluded | excluded |
-| Governed feature editing (`edit_features`, mutation profile) | mutation | mutation | mutation | mutation |
 
 ### By MCP Primitive
 
@@ -516,29 +468,19 @@ not read `v1` in this matrix as "available in the reference".
 | `preview_map` | v1 | -- | v1 |
 | `preview_app` | -- | -- | v1 |
 | `publish_result` | v1 | v1 | v1 |
-| `buffer_features` (analysis profile) | analysis | analysis | -- |
-| `overlay_features` (analysis profile) | analysis | analysis | -- |
-| `summarize_statistics` (analysis profile) | analysis | analysis | -- |
-| `reproject_features` (analysis profile) | analysis | analysis | -- |
-| `join_features` (analysis profile) | analysis | analysis | -- |
-| `export_dataset` (analysis profile) | analysis | analysis | -- |
 | `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
 | `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
-| `edit_features` (mutation profile) | mutation | mutation | mutation |
 
-Automate / Deploy tools are deferred and not listed. The direct geoprocessing
-verbs (`buffer_features` … `export_dataset`) are the members of the opt-in
-`analysis` conformance profile, `search_stac_catalog` and `start_process` are
-the members of the opt-in `eo-gpu` conformance profile (ADR-0033), and
-`edit_features` is the sole member of the
-opt-in `mutation` conformance profile; each is `v1` only for implementations that
-declare its profile: a cell reading `eo-gpu` means the tool is required for FULL conformance only when
-an implementation declares that profile, exactly as `analysis` and `mutation` behave
-elsewhere in this table (see
-[Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile),
-[Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile),
-[Edit Data (Mutation Profile)](#edit-data-mutation-profile), and
-[/CONFORMANCE.md §Conformance Profiles](../CONFORMANCE.md#conformance-profiles)).
+Automate / Deploy tools are deferred and not listed. `search_stac_catalog` and
+`start_process` are the members of the opt-in `eo-gpu` conformance profile
+(ADR-0033): a cell reading `eo-gpu` means the tool is required for FULL
+conformance only when an implementation declares that profile (see
+[Earth Observation Async GPU Packs (EO-GPU Profile)](#earth-observation-async-gpu-packs-eo-gpu-profile)
+and [/CONFORMANCE.md §Conformance Profiles](../CONFORMANCE.md#conformance-profiles)).
+The unshipped `analysis` and `mutation` profiles have been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json) (see
+[Direct Analysis Verbs (Analysis Profile)](#direct-analysis-verbs-analysis-profile)
+and [Edit Data (Mutation Profile)](#edit-data-mutation-profile)).
 
 ### Reference-Shape Tools (Non-Normative)
 
@@ -627,11 +569,10 @@ are not deferred features; they are architectural boundaries.
 
 *Autonomous* AI mutation of source data is not allowed: AI may inspect, profile,
 validate, and recommend, but must not edit source data on its own initiative.
-*Governed* transactional editing — an explicit, authenticated, per-edit-type
-authorized `edit_features` call — is not a non-goal; it is the opt-in `mutation`
-conformance profile (see [Edit Data (Mutation Profile)](#edit-data-mutation-profile)
-and [docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)).
-Adding further mutation members requires a new ADR.
+The unshipped `mutation` profile (`edit_features`) has been withdrawn from
+[`spec/schemas/index.json`](schemas/index.json) (see
+[Edit Data (Mutation Profile)](#edit-data-mutation-profile) and historical
+[docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)).
 
 ### 2. Replacing gRPC Contracts
 

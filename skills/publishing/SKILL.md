@@ -28,19 +28,17 @@ condition. A successful preview is not publication authorization.
 ## Private-to-public promotion
 
 1. Discover the live operation schemas with `tools/list`.
-2. Retain a private, immutable candidate Map only when it binds the intended
-   sources and view.
-3. Use `preview_map`; inspect the full extent, representative edge and
-   no-data cases, attribution, legend, keyboard access, text alternatives,
-   target dimensions, and performance.
-4. Reconcile the candidate against its release contract. Record validation
+2. Preview the candidate result or configured layer; inspect the full extent,
+   representative edge and no-data cases, attribution, legend, keyboard
+   access, text alternatives, target dimensions, and performance.
+3. Reconcile the candidate against its release contract. Record validation
    results and obtain explicit human approval for the exact destination,
-  visibility, and deployment route when applicable.
-5. Call `publish_result` once with the approved `sourceId`, `targetKind`, and
+   visibility, and deployment route when applicable.
+4. Call `publish_result` once with the approved `sourceId`, `targetKind`, and
    `visibility`. Include `routePrefix` only for a `deployment`; omit it for a
    `published_service`. Do not retry blindly after an ambiguous timeout;
    inspect whether the target already exists first.
-6. Verify the published endpoint independently: identity, accessibility,
+5. Verify the published endpoint independently: identity, accessibility,
    visibility, content revision, extent, feature or aggregate counts, style,
    attribution, and health. If verification fails, do not announce success.
 

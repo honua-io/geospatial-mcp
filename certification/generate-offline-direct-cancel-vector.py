@@ -74,6 +74,7 @@ print(json.dumps(value,allow_nan=False))
                   "generatorBinding": {"sourceSha": pins["sourceSha"], "files": {
                       path: {"sha256": digest, "gitBlob": blob} for path, (_, digest, blob) in retained.items()}}, **value}
         target = ROOT / "test/fixtures/offline-direct-cancel-oracle-vector.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(vector, indent=2) + "\n")
         print("Generated explicitly offline direct cancel vector from protected source", pins["sourceSha"])
 

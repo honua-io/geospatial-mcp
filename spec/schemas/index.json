@@ -24,7 +24,8 @@
       "referenceToolName": "honua_clarify_intent",
       "family": "Intent and planning",
       "schema": "tools/clarify_intent.schema.json",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented",
+      "notes": "Known reference-implementation gaps against planning.md §2.6 and §2.8: the Honua reference uses fixed questionId values (workflow_family, dataset.selection, process.selection, destructive.confirm, publish.source, publish.target, workflow_family.blocked) instead of unique per-round lifecycle IDs; ignores unknown questionId keys in ClarificationAnswerResolver.Parse instead of rejecting them (rejecting only blank IDs/values); and does not enforce a maximum-round clarification budget or blocked-planning deadline."
     },
     {
       "standardName": "validate_plan",
@@ -33,14 +34,15 @@
       "schema": "tools/validate_plan.schema.json",
       "dryRunResultSchema": "tools/dry_run_plan.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Reference also advertises honua_dry_run_plan with the same partial-plan input schema; dry-run preview response schema: tools/dry_run_plan.result.schema.json."
+      "notes": "Reference also advertises honua_dry_run_plan with the same partial-plan input schema; dry-run preview response schema: tools/dry_run_plan.result.schema.json. Schema currently validates AnalysisPlan and the five Analyze step kinds only; PublishingPlan step kinds are deferred until the PipelineService contract lands."
     },
     {
       "standardName": "execute_plan",
       "referenceToolName": "honua_execute_plan",
       "family": "Execution",
       "schema": "tools/execute_plan.schema.json",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented",
+      "notes": "Known reference-implementation and schema gaps: (1) for agent callers without prior human approval, the Honua reference returns an approval-proposal receipt rather than creating an ExecutionJob directly (no edition or setting switch); (2) the schema currently covers AnalysisPlan and the five Analyze step kinds only, with PublishingPlan step kinds deferred until the PipelineService contract lands (ingest_dataset, publish_service, and publish_result are separate direct tools); (3) planning.md §5.6 specifies (intentId, planId) as the idempotency key, whereas the schema leaves intentId optional and exposes an optional idempotencyKey, and the reference deduplicates only when idempotencyKey is supplied."
     },
     {
       "standardName": "get_style",

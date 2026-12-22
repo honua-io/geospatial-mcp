@@ -38,7 +38,7 @@ defined in [`spec/taxonomy.md` §Standard Version](spec/taxonomy.md#standard-ver
 
 - **MINOR** — backward-compatible additions: new tools, resource families,
   reason codes, optional fields, or moving a capability from `deferred` to `v1`.
-  A new additive profile (like `mutation`) is a MINOR change: existing adopters
+  A new additive profile (like `eo-gpu`) is a MINOR change: existing adopters
   keep conforming to the profiles they already declared.
 - **MAJOR** — backward-incompatible changes: removing or renaming vocabulary,
   tightening an optional contract into a required one, or moving a published
@@ -52,8 +52,8 @@ independent version; consumers pin against `SPEC_VERSION`.
 
 Conformance is scoped by profile (see
 [CONFORMANCE.md §Conformance Profiles](CONFORMANCE.md#conformance-profiles)).
-`base` is the read-only floor; additive profiles (`mutation`, `analysis`,
-`eo-gpu`) gate only
+`base` is the read-only floor; opt-in additive profiles (currently `eo-gpu`;
+the unshipped `mutation` and `analysis` profiles have been withdrawn) gate only
 against implementations that declare them. A new profile is introduced by ADR,
 carries at least one tool with a `profile` tag in
 [`index.json`](spec/schemas/index.json), and must not make an existing
@@ -75,4 +75,4 @@ Extension keys are non-normative: a conformance checker ignores unknown `x-`
 keys, and their presence never changes an implementation's level. A capability
 that graduates from a vendor extension into the standard drops its
 `x-<vendor>-extension` marker and gains a real `index.json` entry (and a profile,
-if it is not `base`) through the ADR process — as `edit_features` did.
+if it is not `base`) through the ADR process.

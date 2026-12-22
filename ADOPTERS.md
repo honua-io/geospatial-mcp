@@ -8,7 +8,7 @@ named pinned revision of this repo.
 
 | Implementation | Level | Profiles | Manifest | Notes |
 |---|---|---|---|---|
-| **Honua** (`honua-server` `/mcp`) | FULL | base | [`conformance/manifests/honua.manifest.json`](conformance/manifests/honua.manifest.json) | Reference implementation (see [CONFORMANCE.md](CONFORMANCE.md)). Vendors these schemas byte-for-byte and enforces byte-identity in CI. Declares `base` only: it does not implement the optional `mutation` profile — Honua does not support AI operational data editing (honua-server ADR-0028). |
+| **Honua** (`honua-server` `/mcp`) | FULL | base | [`conformance/manifests/honua.manifest.json`](conformance/manifests/honua.manifest.json) | Reference implementation (see [CONFORMANCE.md](CONFORMANCE.md)). Vendors these schemas byte-for-byte and enforces byte-identity in CI. Declares `base` only (does not declare the opt-in `eo-gpu` profile). |
 
 ## Reference skills corpus
 
@@ -35,8 +35,9 @@ software:
 1. Emit a manifest from your `tools/list` and `resources/templates/list`
    advertisement, conforming to
    [`spec/schemas/conformance/manifest.schema.json`](spec/schemas/conformance/manifest.schema.json).
-   Declare the profiles you support (`base`, and `mutation` if you offer
-   governed editing).
+   Declare the active profiles you support (`base`, and `eo-gpu` if you offer
+   Earth Observation async GPU packs). The unshipped `mutation` and `analysis`
+   profiles have been withdrawn.
 2. Validate your tool inputs against the published
    [JSON Schemas](spec/schemas/) with
    [`conformance/fixtures/validate.py`](conformance/fixtures/validate.py).

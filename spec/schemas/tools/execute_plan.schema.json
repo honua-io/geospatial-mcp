@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://geospatial-mcp.honua.io/spec/schemas/tools/execute_plan.schema.json",
   "title": "execute_plan inputSchema",
-  "description": "Argument shape for the execute_plan tool (Analyze, Publish Data; handoff returns an ExecutionJob reference for Analyze). Reference advertised name: honua_execute_plan. Submission rejects a missing planId or empty steps, so the executable plan REQUIRES planId and at least one step (contrast validate_plan). See planning.md §5.2.",
+  "description": "Argument shape for the execute_plan tool (Analyze `AnalysisPlan` only; `PublishingPlan` step kinds are deferred until the PipelineService contract lands). Reference advertised name: honua_execute_plan. Handoff returns an ExecutionJob reference, or an approval-proposal receipt when an approval-gated host receives an agent call without prior approval. Planning.md §5.6 specifies (intentId, planId) as the idempotency key; this schema currently leaves intentId optional and exposes an optional idempotencyKey (which the reference requires for replay deduplication). Submission rejects a missing planId or empty steps (contrast validate_plan). See planning.md §5.2 and §5.6.",
   "type": "object",
   "required": ["plan"],
   "properties": {

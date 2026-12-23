@@ -6,6 +6,11 @@ renames take effect outright, with no deprecated aliases.
 
 ## Unreleased
 
+### Coverage
+
+`validate_plan` and `execute_plan` are v1 for Analyze only. Publish Data and
+Build App plans are deferred, as the published schemas already state.
+
 ### Renamed
 
 Standard names adopt the Honua vocabulary

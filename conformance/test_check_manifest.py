@@ -720,6 +720,9 @@ class SpecProseIndexAlignmentTest(unittest.TestCase):
             self.assertIn(f"| {capability} | v1 | deferred | deferred | deferred |", taxonomy)
         conformance = self._read_repo_file("spec", "conformance.md")
         self.assertIn("Tool fixtures for `validate_plan` (Analyze only;", conformance)
+        planning = self._read_repo_file("spec", "planning.md")
+        self.assertIn("`validate_plan` and `execute_plan` are v1 only for Analyze", planning)
+        self.assertNotIn("through `validate_plan` or direct family tools", planning + conformance)
 
     def test_execute_plan_documents_idempotency_gap(self):
         tools = {t["standardName"]: t for t in self.index["tools"]}

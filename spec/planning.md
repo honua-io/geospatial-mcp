@@ -49,8 +49,8 @@ preserves.
 The clarification loop is the deterministic protocol for resolving
 underspecified intents before a plan is produced. In v1, `plan_analysis`
 is the only named MCP tool that emits a plan directly; Publish Data,
-Build App, and Automate / Deploy surface canonical plan semantics to MCP
-through `validate_plan` or direct family tools until
+Build App, and Automate / Deploy surface their work to MCP
+through direct family tools until
 [taxonomy.md](taxonomy.md) names additional plan-emitting tools. Across
 those planner-facing surfaces, the planner decides whether to emit a
 plan or a `ClarificationRequest`, and the client agent returns a
@@ -359,7 +359,8 @@ kind requires a taxonomy change and a matching extension in this document.
   `publish_service`; this ordering is a convention surfaced through plan
   warnings, not a protocol constraint.
 - **Pre-execution warnings.** Every plan that contains `publish_service`
-  MUST be driven to a `PublishAction` clarification before handoff unless
+  MUST be driven to a `PublishAction` clarification before handoff, and in v1
+  before the direct publishing tool call (Section 5), unless
   policy suppresses it (which it may not, by Section 2.3). `clean_records`,
   `dedupe`, `enrich`, and `normalize_crs` emit `DestructiveAction`
   clarification because they mutate the materialized output.
@@ -460,9 +461,13 @@ the only family with an upstream-standardized `ExecutionJob` handoff model
 today (`ProcessService.SubmitPlanJob` in `AI_OPERATOR_CONTRACT.md`). Publish
 Data plan validation and execution are deferred: the published schemas do not
 accept a `PublishingPlan`, and upstream does not yet standardize a shared job
-object, job-status vocabulary, or terminal-state contract for that family. The
-Publish Data rules in Sections 5.1 to 5.6 state how that handoff will work and
-apply once the schemas accept the plan. Build App plan validation is deferred
+object, job-status vocabulary, or terminal-state contract for that family. In
+v1, Publish Data uses direct publishing tools instead: `publish_result`, and the
+reference-shape tools `ingest_dataset` and `publish_service`. The Publish Data
+rules for submitting a plan through `execute_plan` (Sections 5.1, 5.2, 5.4, 5.5
+and 5.6) apply once the schema accepts the plan. The ownership and freshness
+rules in Section 5.3 apply in v1 to publications started by a direct publishing
+tool. Build App plan validation is deferred
 as well, and Build App does not enter the `ExecutionJob` handoff model
 described in Sections 5.2 and 5.3. Automate /
 Deploy execution is deferred; its plan shape is specified in Section 4.4 for
@@ -579,7 +584,7 @@ Post-handoff ownership is family-specific in v1.
 **Publish Data (`PipelineService`).**
 
 - execution, refresh, retry, cancellation, and final-publication state are
-  owned by `PipelineService` after handoff
+  owned by `PipelineService` after handoff or a direct publishing tool call
 - MCP MAY inspect Publish Data execution state only through the publishing
   contract surfaces exposed by `PipelineService`; it MUST NOT invent a shared
   `ExecutionJob`-style status set or terminal-state rule for that family
@@ -810,14 +815,14 @@ frameworks are implementation choices.
   (`AskAlways`, `AskWhenMaterial`, `UseDefaults`), the distribution of
   questions asked versus questions suppressed, broken down by reason code.
 - **Plan validation outcomes.** Before handoff, the rate of `validate_plan`
-  results (valid, warnings, errors) per workflow family.
+  results (valid, warnings, errors) for each family whose plans it accepts.
 - **Handoff boundary rejections.** Attempts from the MCP plane to cross
   runtime, approval, or artifact-lifecycle surfaces that the execution host
   rejects as out of scope for interaction semantics.
 - **Planning-to-execution success ratio.** For Analyze, the fraction of
   handed-off plans that reach `Succeeded` `ExecutionJob.status` versus those
   that reach `Failed` or `Cancelled`. For Publish Data, the fraction of
-  handed-off plans that `PipelineService` reports as successful publication
+  publications that `PipelineService` reports as successful publication
   versus non-successful final outcomes under the publishing contract.
 - **Full-catalog resource reads.** Frequency of full-catalog resource
   enumeration during planning (a smell per Section 3.1).

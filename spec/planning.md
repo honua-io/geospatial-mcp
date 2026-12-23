@@ -49,8 +49,8 @@ preserves.
 The clarification loop is the deterministic protocol for resolving
 underspecified intents before a plan is produced. In v1, `plan_analysis`
 is the only named MCP tool that emits a plan directly; Publish Data,
-Build App, and Automate / Deploy surface canonical plan semantics to MCP
-through `validate_plan` or direct family tools until
+Build App, and Automate / Deploy surface their work to MCP
+through direct family tools until
 [taxonomy.md](taxonomy.md) names additional plan-emitting tools. Across
 those planner-facing surfaces, the planner decides whether to emit a
 plan or a `ClarificationRequest`, and the client agent returns a
@@ -359,7 +359,8 @@ kind requires a taxonomy change and a matching extension in this document.
   `publish_service`; this ordering is a convention surfaced through plan
   warnings, not a protocol constraint.
 - **Pre-execution warnings.** Every plan that contains `publish_service`
-  MUST be driven to a `PublishAction` clarification before handoff unless
+  MUST be driven to a `PublishAction` clarification before handoff, and in v1
+  before the direct publishing tool call (Section 5), unless
   policy suppresses it (which it may not, by Section 2.3). `clean_records`,
   `dedupe`, `enrich`, and `normalize_crs` emit `DestructiveAction`
   clarification because they mutate the materialized output.
@@ -367,7 +368,8 @@ kind requires a taxonomy change and a matching extension in this document.
   `PublishedService` shape (protocol set, dataset identity) the intent
   requests, even if the planner leaves implementation details to the
   execution host.
-- **Dry-run vs. submit.** Same as Analyze.
+- **Dry-run vs. submit.** Deferred. The published `validate_plan` and
+  `execute_plan` schemas do not accept a `PublishingPlan` (Section 5).
 
 ### 4.3 Build App
 
@@ -400,9 +402,11 @@ kind requires a taxonomy change and a matching extension in this document.
   follow the current upstream Builder examples verbatim until that
   vocabulary is unified there. The plan still resolves to an
   `App` resource object; if the app itself is to be published,
-  `PublishAction` clarification fires before handoff (see Section 2.1).
-- **Dry-run vs. submit.** `validate_plan` validates template binding and
-  artifact references. `execute_plan` is not in scope in v1 for Build
+  `PublishAction` clarification fires before the publishing tool call (see
+  Section 2.1).
+- **Dry-run vs. submit.** Deferred. When `validate_plan` accepts a
+  `BuilderPlan`, it validates template binding and artifact references.
+  `execute_plan` is not in scope in v1 for Build
   App, and the draft `preview_app` MCP tool has been removed from
   `spec/schemas/index.json` (`spec/taxonomy.md` §MCP Tools to Workflow
   Family Mapping). `preview_app` and `generate_project` remain
@@ -452,15 +456,21 @@ families. Downstream orchestration hosts consume those same contracts
 (see `AI_OPERATOR_AGENT_HANDOFF.md` §Repo Ownership and
 `AI_OPERATOR_TECHNICAL_PLAN.md` §7 for service assignments).
 
-**V1 scope.** `execute_plan` is v1 only for Analyze and Publish Data
-(`AnalysisPlan`, `PublishingPlan`) per the capability matrix in
-`spec/taxonomy.md`. Analyze is the only family with an upstream-standardized
-`ExecutionJob` handoff model today (`ProcessService.SubmitPlanJob` in
-`AI_OPERATOR_CONTRACT.md`). Publish Data crosses the same MCP boundary via
-`PipelineService`, but upstream does not yet standardize a shared job object,
-job-status vocabulary, or terminal-state contract for that family. Build App
-keeps v1 planning and validation semantics (`validate_plan`), but does not enter the
-`ExecutionJob` handoff model described in Sections 5.2 and 5.3. Automate /
+**V1 scope.** `validate_plan` and `execute_plan` are v1 only for Analyze
+(`AnalysisPlan`) per the capability matrix in `spec/taxonomy.md`. Analyze is
+the only family with an upstream-standardized `ExecutionJob` handoff model
+today (`ProcessService.SubmitPlanJob` in `AI_OPERATOR_CONTRACT.md`). Publish
+Data plan validation and execution are deferred: the published schemas do not
+accept a `PublishingPlan`, and upstream does not yet standardize a shared job
+object, job-status vocabulary, or terminal-state contract for that family. In
+v1, Publish Data uses direct publishing tools instead: `publish_result`, and the
+reference-shape tools `ingest_dataset` and `publish_service`. The Publish Data
+rules for submitting a plan through `execute_plan` (Sections 5.1, 5.2, 5.4, 5.5
+and 5.6) apply once the schema accepts the plan. The ownership and freshness
+rules in Section 5.3 apply in v1 to publications started by a direct publishing
+tool. Build App plan validation is deferred
+as well, and Build App does not enter the `ExecutionJob` handoff model
+described in Sections 5.2 and 5.3. Automate /
 Deploy execution is deferred; its plan shape is specified in Section 4.4 for
 forward compatibility. Sections 5.1 and 5.2 below therefore distinguish
 between the common submission boundary and the family-specific post-handoff
@@ -468,35 +478,34 @@ state models.
 
 ### 5.1 Pre-Handoff (MCP Planning Plane)
 
-Applies to the v1 handoff families (Analyze, Publish Data) at the submission
-boundary. The same rules describe the handoff shape Builder and Deployment
-plans will follow when those families become v1; post-handoff state handling
+Applies to Analyze, the v1 handoff family, at the submission
+boundary. The same rules describe the handoff shape Publishing, Builder and
+Deployment plans will follow when their handoff becomes v1; post-handoff state handling
 remains family-specific as described in Section 5.3.
 
-- the planner emits a canonical plan object (`AnalysisPlan` or
-  `PublishingPlan` in v1; `BuilderPlan` / `DeploymentPlan` for forward
+- the planner emits a canonical plan object (`AnalysisPlan` in v1;
+  `PublishingPlan` / `BuilderPlan` / `DeploymentPlan` for forward
   compatibility) with `specVersion` set to the `SPEC_VERSION` it targets
   ([taxonomy.md §Standard Version](taxonomy.md#standard-version))
 - the planner MAY call `validate_plan` to obtain structural validation, an
   authorization preview, and a cost or coverage estimate surface without
-  persisting state. `validate_plan` is v1 for Analyze, Publish Data, and
-  Build App per the taxonomy matrix. For Analyze, `validate_plan` maps to
+  persisting state. `validate_plan` is v1 for Analyze only per the
+  taxonomy matrix. For Analyze, `validate_plan` maps to
   `ProcessService.ValidatePlan` and `ProcessService.DryRunPlan`. For
-  Publish Data, `validate_plan` maps to `PipelineService` ("validate
+  Publish Data, `validate_plan` will map to `PipelineService` ("validate
   publishing plan" per `AI_OPERATOR_TECHNICAL_PLAN.md` §7.4); the exact
   `PipelineService` method name is deferred until the `geospatial-grpc`
-  contract lands. The published `validate_plan.schema.json` currently covers
+  contract lands. The published `validate_plan.schema.json` covers
   `AnalysisPlan` and the five Analyze step kinds only (`QueryFeatures`,
   `Geoprocess`, `Aggregate`, `RenderMap`, `Export`); `PublishingPlan` step
-  kinds remain deferred until `PipelineService` lands. Build App also exposes `validate_plan` in the v1 MCP
-  surface, but upstream has not yet named a Builder validation RPC; this
-  document therefore constrains only the MCP-side semantics of that tool
+  kinds remain deferred until `PipelineService` lands. Build App use of
+  `validate_plan` is deferred too: upstream has not yet named a Builder
+  validation RPC. This document describes only its MCP-side semantics
   (template binding and artifact-reference checks) and does not assign
   it a job-producing handoff path
 - calling `validate_plan` is RECOMMENDED, not REQUIRED, before
-  `execute_plan` for Analyze and Publish Data. For Build App, it is an
-  optional preflight before the direct Builder tool calls in the v1 MCP
-  surface
+  `execute_plan`. For Build App, it will be an optional preflight before the
+  direct Builder tool calls
 - validation warnings are planning-plane concerns; validation errors that
   indicate destructive or publish actions MUST escalate back through
   clarification (`DestructiveAction`, `PublishAction`) rather than being
@@ -504,8 +513,8 @@ remains family-specific as described in Section 5.3.
 
 ### 5.2 Handoff Operation
 
-In v1, `execute_plan` is the single MCP tool that crosses the boundary
-for Analyze and Publish Data. After the call returns, the MCP plane no
+In v1, `execute_plan` is the single MCP tool that crosses the boundary,
+and it does so for Analyze only. After the call returns, the MCP plane no
 longer owns runtime or publication state for that plan.
 
 - Analyze `execute_plan` submits to `ProcessService.SubmitPlanJob` and
@@ -514,7 +523,7 @@ longer owns runtime or publication state for that plan.
   approval-proposal receipt for human review instead of directly creating a
   job. The Honua reference always files a proposal receipt for agent callers
   with no edition or configuration switch.
-- Publish Data `execute_plan` submits to `PipelineService` ("execute
+- Publish Data `execute_plan` is deferred. It will submit to `PipelineService` ("execute
   ingest/transform/publish" per `AI_OPERATOR_TECHNICAL_PLAN.md` §7.4).
   The submission result, refresh-run identity, and follow-up inspection
   contract remain `PipelineService`-owned; this document does not assign
@@ -576,7 +585,7 @@ Post-handoff ownership is family-specific in v1.
 **Publish Data (`PipelineService`).**
 
 - execution, refresh, retry, cancellation, and final-publication state are
-  owned by `PipelineService` after handoff
+  owned by `PipelineService` after handoff or a direct publishing tool call
 - MCP MAY inspect Publish Data execution state only through the publishing
   contract surfaces exposed by `PipelineService`; it MUST NOT invent a shared
   `ExecutionJob`-style status set or terminal-state rule for that family
@@ -807,14 +816,14 @@ frameworks are implementation choices.
   (`AskAlways`, `AskWhenMaterial`, `UseDefaults`), the distribution of
   questions asked versus questions suppressed, broken down by reason code.
 - **Plan validation outcomes.** Before handoff, the rate of `validate_plan`
-  results (valid, warnings, errors) per workflow family.
+  results (valid, warnings, errors) for each family whose plans it accepts.
 - **Handoff boundary rejections.** Attempts from the MCP plane to cross
   runtime, approval, or artifact-lifecycle surfaces that the execution host
   rejects as out of scope for interaction semantics.
 - **Planning-to-execution success ratio.** For Analyze, the fraction of
   handed-off plans that reach `Succeeded` `ExecutionJob.status` versus those
   that reach `Failed` or `Cancelled`. For Publish Data, the fraction of
-  handed-off plans that `PipelineService` reports as successful publication
+  publications that `PipelineService` reports as successful publication
   versus non-successful final outcomes under the publishing contract.
 - **Full-catalog resource reads.** Frequency of full-catalog resource
   enumeration during planning (a smell per Section 3.1).

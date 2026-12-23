@@ -518,6 +518,7 @@ standard MCP tools:
 | `platform_release_status` | Platform operations (reference shape) | platform-release co-versioning/skew read; no v1 standard MCP tool |
 | `deploy_operations` | Platform operations (reference shape) | platform-release/server-upgrade operation read (list/get); no v1 standard MCP tool |
 | `ingest_dataset` | Publishing | the ingest step of the Publish Data workflow ([§Publish Data](#publish-data)); the standard's file/URL ingest contract finalizes upstream |
+| `publish_service` | Publishing | the publish step of the Publish Data workflow ([§Publish Data](#publish-data)): publishes a source table as a new service, where `publish_result` promotes an existing result |
 
 Reference-shape tools MUST NOT be treated as v1 standard vocabulary; promoting
 one into the standard requires a change to the matrix above. The bare standard

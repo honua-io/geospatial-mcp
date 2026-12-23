@@ -402,7 +402,8 @@ kind requires a taxonomy change and a matching extension in this document.
   follow the current upstream Builder examples verbatim until that
   vocabulary is unified there. The plan still resolves to an
   `App` resource object; if the app itself is to be published,
-  `PublishAction` clarification fires before handoff (see Section 2.1).
+  `PublishAction` clarification fires before the publishing tool call (see
+  Section 2.1).
 - **Dry-run vs. submit.** Deferred. When `validate_plan` accepts a
   `BuilderPlan`, it validates template binding and artifact references.
   `execute_plan` is not in scope in v1 for Build

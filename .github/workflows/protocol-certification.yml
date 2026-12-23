@@ -61,7 +61,7 @@ env:
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
   CONFORMANCE_CORPUS_TREE: "dfe485df7ab37c434fc2ae01a3713b3d7e366319"
-  SPEC_TREE: "3a81392eb68c2cb132995337f7b0f26b80e4d605"
+  SPEC_TREE: "eb52e3209d8cafc7b96e4e5cd95f01bfacc623c0"
   PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
   PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 

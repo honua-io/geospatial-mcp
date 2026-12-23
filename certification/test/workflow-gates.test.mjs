@@ -166,7 +166,7 @@ function triggerPaths(workflow, event) {
 test("source controls run for every file their controls read", () => {
   for (const event of ["pull_request", "push"]) {
     const paths = triggerPaths(SOURCE_CONTROLS_WORKFLOW, event);
-    for (const required of ["certification/**", "conformance/**", "spec/**", ".github/workflows/protocol-certification.yml",
+    for (const required of ["certification/**", "conformance/**", "spec/**", ".github/workflows/protocol-certification.yml", ".github/workflows/docs.yml",
       ".github/workflows/mcp-producer-source-controls.yml", ".github/requirements/mcp-ops.lock"]) {
       assert.ok(paths.includes(required), `${event} does not run for ${required}`);
     }

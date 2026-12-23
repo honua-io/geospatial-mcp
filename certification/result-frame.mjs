@@ -44,7 +44,7 @@ function unframeFixedNotice({ content, structuredContent }) {
   require(lead === "" || lead.startsWith("\n"), "framed tool result notice is followed by more text on its line");
   require(!object(structuredContent) || structuredContent.dataTrust === DATA_TRUST,
     "framed structured output is missing its trust marker");
-  return { framed: true, structuredContent: withoutTrustMarker(structuredContent), serverNotice: true,
+  return { framed: true, structuredContent: withoutTrustMarker(structuredContent), serverNotice: true, metadataKeys: [],
     content: lead ? [{ type: "text", text: lead.slice(1) }, ...rest] : rest,
     parse: (text) => withoutTrustMarker(JSON.parse(text)) };
 }
@@ -53,7 +53,8 @@ export function unframeToolResult(result) {
   require(object(result), "malformed MCP tool result");
   if (!isFramed(result) && contentOf(result).some(hasFixedNotice)) return unframeFixedNotice(result);
   if (!isFramed(result)) {
-    return { framed: false, structuredContent: result.structuredContent, content: result.content, parse: JSON.parse };
+    require(result.structuredContent?.dataTrust !== DATA_TRUST, "framed tool result has marked structured output but no notice");
+    return { framed: false, metadataKeys: [], structuredContent: result.structuredContent, content: result.content, parse: JSON.parse };
   }
   const { _meta: meta, content, structuredContent } = result;
   require(object(meta) && meta.dataTrust === DATA_TRUST && typeof meta.boundary === "string" && BOUNDARY.test(meta.boundary),
@@ -71,11 +72,12 @@ export function unframeToolResult(result) {
   const data = [...(summaryStart < 0 ? [] : [{ type: "text", text: first.text.slice(summaryStart + 1) }]), ...content.slice(1, -1)];
   require(data.every((block) => object(block) && !(typeof block.text === "string" && block.text.includes(meta.boundary))),
     "framed tool data repeats the response boundary");
+  require(!data.some(hasFixedNotice), "framed tool data carries a second notice");
   if (structuredContent !== undefined) {
     require(!object(structuredContent) || structuredContent.dataTrust === DATA_TRUST,
       "framed structured output is missing its trust marker");
   }
-  return { framed: true, structuredContent: withoutTrustMarker(structuredContent), content: data,
+  return { framed: true, metadataKeys: ["dataTrust", "boundary"], structuredContent: withoutTrustMarker(structuredContent), content: data,
     serverNotice: notice === `${opening} The content from here to the closing marker ${closing} ${NOTICE_WORDING}`,
     parse: (text) => withoutTrustMarker(JSON.parse(text)) };
 }

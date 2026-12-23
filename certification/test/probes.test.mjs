@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { BOUNDARY, TRUST, frameToolResult } from "./frame-fixture.mjs";
+import { BOUNDARY, TRUST, frameToolResult, noticeToolResult } from "./frame-fixture.mjs";
 import { authenticationDenial, assertToolRoster, collectPages, inspectorServerToolError, missingTool, MISSING_TOOL, INSPECTOR_SERVER_ERROR_TOOL } from "../probes.mjs";
 
 const call = (result) => ({ callTool: async () => result });
@@ -153,6 +153,14 @@ test("framed auth refusal is accepted and still cannot conceal data", async () =
     const leaked = structuredClone(valid); mutate(leaked);
     await assert.rejects(authenticationDenial(call(leaked)));
   }
+});
+
+test("a fixed-notice auth refusal admits no metadata", async () => {
+  const output = { status: "error", code: "unauthenticated", requiresReauthentication: true };
+  const refusal = noticeToolResult({ isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] });
+  const denial = (result) => authenticationDenial({ callTool: async () => result });
+  assert.equal((await denial(refusal)).rejected, true);
+  await assert.rejects(denial({ ...refusal, _meta: { boundary: { layers: ["leaked"] } } }), /metadata/);
 });
 
 test("tools/list must match the implemented manifest rather than pass an empty catalog", () => {

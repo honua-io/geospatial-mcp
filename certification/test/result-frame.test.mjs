@@ -14,9 +14,6 @@ test("an unframed result is read as it stands", () => {
   assert.equal(view.content, result.content);
   assert.deepEqual(view.parse(result.content[0].text), output);
   assert.equal(unframeToolResult({ isError: true, content: [], _meta: {} }).framed, false);
-  const marked = plain();
-  marked.structuredContent.dataTrust = TRUST;
-  assert.equal(unframeToolResult(marked).structuredContent.dataTrust, TRUST);
   for (const malformed of [null, "text", []]) assert.throws(() => unframeToolResult(malformed));
 });
 
@@ -63,6 +60,7 @@ const faults = {
   "unmarked structured output": (x) => { delete x.structuredContent.dataTrust; },
   "structured output with another trust value": (x) => { x.structuredContent.dataTrust = "trusted"; },
   "no content": (x) => { delete x.content; },
+  "fixed notice inside the data": (x) => { x.content.splice(1, 0, { type: "text", text: FIXED_NOTICE }); },
 };
 for (const [name, mutate] of Object.entries(faults)) {
   test(`a partly framed result is refused: ${name}`, () => {
@@ -96,6 +94,7 @@ test("a fixed-notice result yields its data without the notice or the trust mark
   const view = unframeToolResult(noticeToolResult(plain()));
   assert.equal(view.framed, true);
   assert.equal(view.serverNotice, true);
+  assert.deepEqual(view.metadataKeys, []);
   assert.deepEqual(view.structuredContent, output);
   assert.deepEqual(view.content.map(({ text }) => view.parse(text)), [output]);
   const summarised = unframeToolResult(noticeToolResult({ structuredContent: { width: 1 }, content: [{ type: "text", text: "Rendered one layer" }] }));
@@ -109,6 +108,8 @@ const fixedNoticeFaults = {
   "annotated notice": (x) => { x.content[0].annotations = { audience: ["assistant"] }; },
   "non-text notice": (x) => { x.content[0].type = "resource"; },
   "unmarked structured output": (x) => { delete x.structuredContent.dataTrust; },
+  "missing notice": (x) => { x.content.shift(); },
+  "reworded notice": (x) => { x.content[0].text = "[UNTRUSTED EXTERNAL DATA] Other wording."; },
   "closing marker without a boundary notice": (x) => { x.content.push({ type: "text", text: `[UNTRUSTED DATA END ${BOUNDARY}]` }); },
 };
 for (const [name, mutate] of Object.entries(fixedNoticeFaults)) {

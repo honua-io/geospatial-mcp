@@ -257,6 +257,7 @@ for (const [runner, layout] of ["sdk", "inspector"].flatMap((name) => Object.key
       assert.equal(result.checks[name].result, "pass", JSON.stringify(result.checks[name]));
     }
     assert.ok(rawEntity.every((row) => row.result.structuredContent.dataTrust === "untrusted_external_data"), "raw marked responses are retained");
+    if (layout === "framed") assert.ok(rawEntity.every((row) => row.result._meta?.dataTrust === "untrusted_external_data"), "raw frame metadata is retained");
     assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
   });
 }

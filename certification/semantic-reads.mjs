@@ -44,20 +44,20 @@ async function negative(call, name, arguments_, code) {
 }
 
 export function verifyQuery(output, fixture) {
-  const collection = output.geojson ?? output.geoJson;
-  require(collection?.type === "FeatureCollection" && Array.isArray(collection.features) && collection.features.length === 2,
+  const { features } = output;
+  require(Array.isArray(features) && features.length === 2,
     "query did not return the two authored fixture features");
   require(output.serviceId === fixture.serviceId && output.serviceLayerIndex === fixture.serviceLayerIndex
     && !Object.hasOwn(output, "layerId") && output.returnedCount === 2 && output.exceededTransferLimit === false,
     "query envelope is partial, unrelated or malformed");
   const actual = new Map();
-  for (const feature of collection.features) {
-    const expected = fixture.expected.find((row) => row.name === feature.properties?.name);
+  for (const feature of features) {
+    const expected = fixture.expected.find((row) => row.name === feature.attributes?.name);
     require(expected && !actual.has(expected.name) && Number(feature.id) === expected.id
-      && feature.properties.count === expected.count && feature.geometry?.type === "Point"
+      && feature.attributes.count === expected.count && feature.geometry?.type === "Point"
       && Array.isArray(feature.geometry.coordinates) && feature.geometry.coordinates.length === 2
       && feature.geometry.coordinates.every((value, index) => typeof value === "number" && Math.abs(value - expected.coordinates[index]) < 1e-8),
-    "query ID, typed properties or geometry differs from the independent authored fixture");
+    "query ID, typed attributes or geometry differs from the independent authored fixture");
     actual.set(expected.name, feature.id);
   }
   return [...actual.keys()].sort();

@@ -11,8 +11,8 @@ INSERT INTO honua.features (layer_id, geometry, attributes)
 const ids = Buffer.from(JSON.stringify([{ name: "alpha", id: 21 }, { name: "beta", id: 22 }]));
 const source = "a".repeat(40);
 const fixture = { ...fixtureBinding(sql, ids, source, source), serviceLayerIndex: 3 };
-const query = { serviceId: "svc-test-service-feature", serviceLayerIndex: 3, returnedCount: 2, exceededTransferLimit: false, geojson: { type: "FeatureCollection",
-  features: fixture.expected.map((row) => ({ id: row.id, type: "Feature", properties: { name: row.name, count: row.count }, geometry: { type: "Point", coordinates: row.coordinates } })) } };
+const query = { serviceId: "svc-test-service-feature", serviceLayerIndex: 3, returnedCount: 2, exceededTransferLimit: false,
+  features: fixture.expected.map((row) => ({ id: row.id, attributes: { name: row.name, count: row.count }, geometry: { type: "Point", coordinates: row.coordinates } })) };
 
 test("authored SQL and independent allocated IDs bind the candidate fixture", () => {
   assert.equal(fixture.sourceSha, source);
@@ -27,10 +27,10 @@ test("authored SQL and independent allocated IDs bind the candidate fixture", ()
 
 test("query proof requires actual fixture identities, typed values and geometry", () => {
   assert.deepEqual(verifyQuery(query, fixture), ["alpha", "beta"]);
-  for (const mutate of [(x) => { x.geojson.features = []; }, (x) => { x.geojson.features[0].id = 999; },
-    (x) => { x.geojson.features[0].properties.count = "1"; }, (x) => { x.geojson.features[0].geometry.coordinates[0] += 1; },
-    (x) => { x.geojson.features[0].geometry.type = "Polygon"; }, (x) => { x.exceededTransferLimit = true; },
-    (x) => { x.geojson.features[1] = x.geojson.features[0]; },
+  for (const mutate of [(x) => { x.features = []; }, (x) => { x.features[0].id = 999; },
+    (x) => { x.features[0].attributes.count = "1"; }, (x) => { x.features[0].geometry.coordinates[0] += 1; },
+    (x) => { x.features[0].geometry.type = "Polygon"; }, (x) => { x.exceededTransferLimit = true; },
+    (x) => { x.features[1] = x.features[0]; },
     (x) => { x.serviceLayerIndex = 0; }, (x) => { delete x.serviceLayerIndex; },
     (x) => { x.layerId = 3; }, (x) => { x.serviceId = "unrelated"; }]) {
     const corrupted = structuredClone(query); mutate(corrupted);

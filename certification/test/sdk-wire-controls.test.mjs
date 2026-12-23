@@ -5,13 +5,15 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { frameToolResult } from "./frame-fixture.mjs";
+import { frameToolResult, noticeToolResult } from "./frame-fixture.mjs";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, ListResourcesRequestSchema,
   ListResourceTemplatesRequestSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
 
 const manifest = JSON.parse(await readFile(new URL("../../conformance/manifests/honua.manifest.json", import.meta.url), "utf8"));
+
+const LAYOUTS = { framed: frameToolResult, "fixed-notice": noticeToolResult };
 
 function unknownTool(mode, name) {
   const text = `Unknown MCP tool '${name}'.`;
@@ -83,10 +85,10 @@ async function execute(mode, runner = "sdk") {
           return { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
         }
         if (value.params.arguments.serviceLayerIndex !== 0 || Object.hasOwn(value.params.arguments, "layerId")) return error("invalid_argument");
-        return okay({ serviceId: "svc-test-service-feature", serviceLayerIndex: 0, returnedCount: 2, exceededTransferLimit: false, geojson: { type: "FeatureCollection", features: [
-          { id: 21, type: "Feature", properties: { name: "alpha", count: 1 }, geometry: { type: "Point", coordinates: [mode === "query-corrupt" ? 0 : -122.49, 37.71] } },
-          { id: 22, type: "Feature", properties: { name: "beta", count: 2 }, geometry: { type: "Point", coordinates: [-122.475, 37.72] } },
-        ] } });
+        return okay({ serviceId: "svc-test-service-feature", serviceLayerIndex: 0, returnedCount: 2, exceededTransferLimit: false, features: [
+          { id: 21, attributes: { name: "alpha", count: 1 }, geometry: { type: "Point", coordinates: [mode === "query-corrupt" ? 0 : -122.49, 37.71] } },
+          { id: 22, attributes: { name: "beta", count: 2 }, geometry: { type: "Point", coordinates: [-122.475, 37.72] } },
+        ] });
       }
       if (value.params.name === "honua_validate_plan") {
         const invalid = value.params.arguments?.plan?.steps?.[0]?.inputs?.wkb === "not-base64";
@@ -114,7 +116,7 @@ async function execute(mode, runner = "sdk") {
     };
     server.setRequestHandler(CallToolRequestSchema, async (value) => {
       const result = await callTool(value);
-      return mode === "framed" ? frameToolResult(result) : result;
+      return LAYOUTS[mode]?.(result) ?? result;
     });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     response.on("close", () => { void transport.close(); void server.close(); });
@@ -246,15 +248,15 @@ for (const runner of ["sdk", "inspector"]) {
   });
 }
 
-for (const runner of ["sdk", "inspector"]) {
-  test(`real ${runner} certifies the same semantics when every tool result is framed`, async () => {
-    const { result, calls, rawEntity } = await execute("framed", runner);
+for (const [runner, layout] of ["sdk", "inspector"].flatMap((name) => Object.keys(LAYOUTS).map((key) => [name, key]))) {
+  test(`real ${runner} certifies the same semantics when every tool result uses the ${layout} layout`, async () => {
+    const { result, calls, rawEntity } = await execute(layout, runner);
     // The plan oracle is pinned from the release source and judges its own retained observations.
     for (const name of ["behavior/auth", "behavior/error", "tools/call:list_capabilities", "tools/call:list_layers",
       "tools/call:query_features", "tools/call:resolve_entity"]) {
       assert.equal(result.checks[name].result, "pass", JSON.stringify(result.checks[name]));
     }
-    assert.ok(rawEntity.every((row) => row.result._meta?.dataTrust === "untrusted_external_data"), "raw framed responses are retained");
+    assert.ok(rawEntity.every((row) => row.result.structuredContent.dataTrust === "untrusted_external_data"), "raw marked responses are retained");
     assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
   });
 }

@@ -266,14 +266,16 @@ invalid-WKB rejection. `build-fragment.mjs` reruns that same oracle and checks i
 source, fixture and candidate binding before admitting this one operation. All
 70 governed rows and existing authentication/error/cancellation/pagination gates
 remain required; this producer does not submit a GP job or qualify missing rows.
-The probes and the entity oracle read a tool result in either of two layouts.
-A plain result is read as it stands. A framed result opens with a notice block
+The probes and the entity oracle read a tool result in any of three layouts.
+A plain result is read as it stands. A fixed-notice result leads with one
+constant untrusted-data notice block and marks its structured object with
+`"dataTrust": "untrusted_external_data"`. A framed result opens with a notice block
 and ends with a closing marker block; both carry one per-response boundary,
 which `_meta` repeats beside `"dataTrust": "untrusted_external_data"`, and a
 structured object carries the same `dataTrust` marker. `result-frame.mjs`
-checks the notice, the marker, the boundary and the metadata together, then
+checks every part of the layout together, then
 hands the enclosed blocks to the same assertions as a plain result. A result
-that carries a marker block or the trust metadata without the rest is refused.
+that carries part of a marked layout without the rest is refused.
 The anonymous refusal additionally admits only the reference notice wording,
 because no other assertion reads that line. The unknown-tool proof also accepts
 a server-worded JSON-RPC message when a marked `error.data.detail` names the

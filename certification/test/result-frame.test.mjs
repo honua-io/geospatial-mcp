@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { unframeToolResult } from "../result-frame.mjs";
-import { BOUNDARY, TRUST, frameToolResult } from "./frame-fixture.mjs";
+import { BOUNDARY, FIXED_NOTICE, TRUST, frameToolResult, noticeToolResult } from "./frame-fixture.mjs";
 
 const output = { layerCount: 1, layers: [{ serviceName: "test_service" }] };
 const plain = () => ({ structuredContent: structuredClone(output), content: [{ type: "text", text: JSON.stringify(output) }] });
@@ -91,3 +91,30 @@ test("framing signals without the full layout are refused", () => {
   reworded.content[0].text = `[UNTRUSTED DATA BEGIN ${BOUNDARY}] Other wording.`;
   assert.equal(unframeToolResult(reworded).serverNotice, false);
 });
+
+test("a fixed-notice result yields its data without the notice or the trust marker", () => {
+  const view = unframeToolResult(noticeToolResult(plain()));
+  assert.equal(view.framed, true);
+  assert.equal(view.serverNotice, true);
+  assert.deepEqual(view.structuredContent, output);
+  assert.deepEqual(view.content.map(({ text }) => view.parse(text)), [output]);
+  const summarised = unframeToolResult(noticeToolResult({ structuredContent: { width: 1 }, content: [{ type: "text", text: "Rendered one layer" }] }));
+  assert.deepEqual(summarised.content, [{ type: "text", text: "Rendered one layer" }]);
+});
+
+const fixedNoticeFaults = {
+  "notice after the data": (x) => { x.content.reverse(); },
+  "repeated notice": (x) => { x.content.push({ type: "text", text: FIXED_NOTICE }); },
+  "text on the notice line": (x) => { x.content[0].text += " trailing"; },
+  "annotated notice": (x) => { x.content[0].annotations = { audience: ["assistant"] }; },
+  "non-text notice": (x) => { x.content[0].type = "resource"; },
+  "unmarked structured output": (x) => { delete x.structuredContent.dataTrust; },
+  "closing marker without a boundary notice": (x) => { x.content.push({ type: "text", text: `[UNTRUSTED DATA END ${BOUNDARY}]` }); },
+};
+for (const [name, mutate] of Object.entries(fixedNoticeFaults)) {
+  test(`a malformed fixed-notice result is refused: ${name}`, () => {
+    const noticed = noticeToolResult(plain());
+    mutate(noticed);
+    assert.throws(() => unframeToolResult(noticed), /framed/);
+  });
+}

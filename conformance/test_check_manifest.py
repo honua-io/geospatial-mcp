@@ -708,6 +708,19 @@ class SpecProseIndexAlignmentTest(unittest.TestCase):
             self.assertNotIn("Argument shape for the execute_plan tool (Analyze, Publish Data", schema["description"])
             self.assertIn("PublishingPlan", schema["description"])
 
+    def test_plan_tools_are_v1_only_for_families_their_schemas_accept(self):
+        analyze_step_kinds = ["QueryFeatures", "Geoprocess", "Aggregate", "RenderMap", "Export"]
+        taxonomy = self._read_repo_file("spec", "taxonomy.md")
+        for tool in ("validate_plan", "execute_plan"):
+            with self.subTest(tool=tool):
+                schema = cm.load_json(os.path.join(cm.REPO, "spec", "schemas", "tools", f"{tool}.schema.json"))
+                self.assertEqual(schema["$defs"]["planStepKind"]["enum"], analyze_step_kinds)
+                self.assertIn(f"| `{tool}` | v1 | deferred | deferred |", taxonomy)
+        for capability in ("Plan validation", "Plan execution"):
+            self.assertIn(f"| {capability} | v1 | deferred | deferred | deferred |", taxonomy)
+        conformance = self._read_repo_file("spec", "conformance.md")
+        self.assertIn("Tool fixtures for `validate_plan` (Analyze only;", conformance)
+
     def test_execute_plan_documents_idempotency_gap(self):
         tools = {t["standardName"]: t for t in self.index["tools"]}
         notes = tools["execute_plan"].get("notes", "")

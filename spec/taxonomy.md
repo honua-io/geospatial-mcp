@@ -435,8 +435,8 @@ not read `v1` in this matrix as "available in the reference".
 |---|---|---|---|---|
 | Intent capture | v1 | v1 | v1 | deferred |
 | Clarification / elicitation | v1 | v1 | v1 | deferred |
-| Plan validation | v1 | v1 | v1 | deferred |
-| Plan execution | v1 | v1 | deferred | deferred |
+| Plan validation | v1 | deferred | deferred | deferred |
+| Plan execution | v1 | deferred | deferred | deferred |
 | Map composition and styling | v1 | -- | v1 | -- |
 | App composition | -- | -- | v1 | -- |
 | Result packaging | v1 | v1 | v1 | deferred |
@@ -461,13 +461,18 @@ not read `v1` in this matrix as "available in the reference".
 | `plan_analysis` | v1 | -- | -- |
 | `ground_candidates` | v1 | v1 | -- |
 | `clarify_intent` | v1 | v1 | v1 |
-| `validate_plan` | v1 | v1 | v1 |
-| `execute_plan` | v1 | v1 | -- |
+| `validate_plan` | v1 | deferred | deferred |
+| `execute_plan` | v1 | deferred | deferred |
 | `get_style` | v1 | v1 | v1 |
 | `apply_style_preset` | v1 | -- | v1 |
 | `publish_result` | v1 | v1 | v1 |
 | `search_stac_catalog` (eo-gpu profile) | eo-gpu | -- | -- |
 | `start_process` (eo-gpu profile) | eo-gpu | eo-gpu | -- |
+
+`validate_plan` and `execute_plan` accept an `AnalysisPlan` only: their
+published schemas list the five Analyze step kinds. `PublishingPlan` and
+`BuilderPlan` support is deferred until the upstream `PipelineService` and
+`BuilderService` contracts define it.
 
 The draft Map and App composition tools (`refine_map`,
 `compose_mixed_protocol_map`, `preview_map`, `preview_app`) were removed from

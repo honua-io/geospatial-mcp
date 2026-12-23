@@ -41,6 +41,8 @@ jobs:
       - name: Install validation dependencies
         run: |
           python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements/conformance.lock
+      - name: Check content tree pins
+        run: node --test certification/test/corpus-trees.test.mjs
       - name: Validate fixtures against published schemas
         run: python3 conformance/fixtures/validate.py --strict
       - name: Check reference manifest conformance

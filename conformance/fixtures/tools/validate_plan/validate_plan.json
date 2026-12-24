@@ -8,7 +8,7 @@
       "intentId": "intent_8c21",
       "steps": [
         { "stepId": "s1", "kind": "QueryFeatures", "inputs": { "datasetId": "critical_facilities" } },
-        { "stepId": "s2", "kind": "Geoprocess", "processId": "buffer", "inputs": { "distance": "500" }, "dependsOn": ["s1"] },
+        { "stepId": "s2", "kind": "Geoprocess", "processId": "geometry.buffer", "inputs": { "wkb": "AQEAAAAFxY8xd7tjwHQkl/+QTjVA", "srid": "4326", "distance": "500", "geodesic": "true" }, "dependsOn": ["s1"] },
         { "stepId": "s3", "kind": "Aggregate", "dependsOn": ["s2"] }
       ],
       "outputs": ["FeatureLayer", "Report"]

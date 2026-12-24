@@ -50,8 +50,16 @@ These keys are a fixture-tree convenience, not new standard vocabulary.
 
 ## Validating
 
-With [`check-jsonschema`](https://github.com/python-jsonschema/check-jsonschema)
-or any draft 2020-12 validator, validate each fixture's `inputs` against its
-`schemaRef`. A reference one-liner is provided in
-[`validate.py`](validate.py) (pure-stdlib JSON load + structural checks;
-optionally uses `jsonschema` if installed for full validation).
+[`validate.py`](validate.py) validates each fixture's `inputs` against its
+`schemaRef`:
+
+```sh
+pip install -r conformance/requirements.txt
+python3 conformance/fixtures/validate.py --strict                 # the bundled fixtures
+python3 conformance/fixtures/validate.py --strict my-fixtures/    # your own fixtures
+```
+
+It fails when a path cannot be used, when a given folder holds no `.json` file, and when a
+fixture lacks a field of the envelope, names an `expected` shape that §2.3 does not
+define or names a schema that is not published. Without `--strict` and without the
+packages it checks only the schemas and the envelopes, and says so.

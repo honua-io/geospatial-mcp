@@ -43,6 +43,8 @@ jobs:
           python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements/conformance.lock
       - name: Validate fixtures against published schemas
         run: python3 conformance/fixtures/validate.py --strict
+      - name: Run fixture validator regression tests
+        run: python3 -m unittest conformance.test_validate_fixtures
       - name: Check reference manifest conformance
         # The reference manifest is generated from the live honua-server /mcp
         # surface by scripts/conformance/mcp/manifest-gen in honua-server

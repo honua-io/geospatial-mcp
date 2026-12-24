@@ -10,6 +10,6 @@
     "catalogId": "earth-search.aws.element84.com",
     "limit": 10
   },
-  "expected": "tool_call",
+  "expected": "tool_result",
   "canonicalRefs": ["CapabilityCatalog"]
 }

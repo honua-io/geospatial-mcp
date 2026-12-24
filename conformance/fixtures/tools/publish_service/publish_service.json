@@ -1,0 +1,16 @@
+{
+  "id": "publish_service.table_as_layer",
+  "schemaRef": "tools/publish_service.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "connectionId": "9c1f0a52-6f0e-4f0b-9a44-3f6d1f0c2b7e",
+    "schema": "public",
+    "table": "parcels",
+    "layerName": "Parcels",
+    "serviceName": "county_parcels"
+  },
+  "expected": "tool_result",
+  "canonicalRefs": [
+    "PublishedService"
+  ]
+}

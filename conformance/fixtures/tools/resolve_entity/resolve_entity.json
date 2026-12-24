@@ -1,0 +1,15 @@
+{
+  "id": "resolve_entity.layer_by_name",
+  "schemaRef": "tools/resolve_entity.schema.json",
+  "validates": "inputs",
+  "inputs": {
+    "text": "parcels",
+    "entityType": "layer",
+    "limit": 5
+  },
+  "expected": "tool_result",
+  "canonicalRefs": [
+    "CapabilityCatalog",
+    "LayerRef"
+  ]
+}

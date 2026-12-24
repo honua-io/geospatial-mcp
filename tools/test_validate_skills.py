@@ -73,5 +73,13 @@ class ValidateSkillsTests(unittest.TestCase):
         self.assertTrue(any("lack live-surface assertions" in error for error in validate(self.root)))
 
 
+class PublishedSkillTests(unittest.TestCase):
+    def test_layer_composition_previews_raster_and_feature_layers_separately(self) -> None:
+        skill = Path(__file__).resolve().parents[1] / "skills" / "layer-composition" / "SKILL.md"
+        text = skill.read_text(encoding="utf-8")
+        self.assertRegex(text, r"One call takes either raster\s+layers or feature layers")
+        self.assertIn("- Sending raster and feature layers in one `render_map` call.", text)
+
+
 if __name__ == "__main__":
     unittest.main()

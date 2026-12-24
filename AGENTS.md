@@ -21,12 +21,12 @@ what CI does), install the optional deps:
 python3 -m pip install -r conformance/requirements.txt
 ```
 
-Without them the checkers still run in a degraded *structural-only* mode and say
-so explicitly (they no longer claim full validation occurred).
+Without them `check_manifest.py` fails, and `validate.py` checks only the
+structure and says so.
 
 ## Commands
 
-The repo ships pure-stdlib Python checks (the same ones CI runs):
+The repo ships Python checks (the same ones CI runs):
 
 ```sh
 # Validate every fixture's inputs against its JSON Schema (strict requires deps):
@@ -61,7 +61,8 @@ geospatial records is excluded. See
 Layer boundary the spec enforces:
 
 - **MCP** — agent interaction and orchestration (tools, resources, prompts,
-  elicitation). Read-only inspection projections in the base profile; governed mutation is opt-in as above.
+  elicitation). Resources are read-only; the base tools that change server state
+  need a human approval, and none edits feature records.
 - **gRPC** (`geospatial-grpc`) — typed deterministic execution.
 - **Server internals** (`honua-server`) — private runtime (worker routing,
   queues, provider adapters, storage). Must not leak into MCP or gRPC surfaces.

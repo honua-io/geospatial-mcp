@@ -6,7 +6,7 @@ Accepted (2026-07-06) as an **optional** standard profile, but see the
 **[Addendum (2026-07-06)](#addendum-2026-07-06-the-reference-implementation-does-not-implement-the-mutation-profile)**:
 the reference implementation (Honua) does **not** implement the `mutation`
 profile. The attempt to reconcile
-[honua-server ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md)
+[honua-server ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md)
 by having the reference serve governed mutation was rejected by the founder the
 same day; honua-server ADR-0028 stands unreconciled. The profile remains in the
 standard as an optional capability for other adopters. Relates to
@@ -133,7 +133,7 @@ The reconciliation above proposed that the reference implementation (Honua)
 declare and serve the `mutation` profile. That reconciliation was **rejected by
 the Honua founder the same day**: Honua does not support AI operational data
 editing — the prohibition in
-[honua-server ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md)
+[honua-server ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md)
 stands unreconciled, and a "governed mutation profile" is not an accepted
 exception to it. Accordingly:
 

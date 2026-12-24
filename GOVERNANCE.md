@@ -52,7 +52,8 @@ independent version; consumers pin against `SPEC_VERSION`.
 
 Conformance is scoped by profile (see
 [CONFORMANCE.md §Conformance Profiles](CONFORMANCE.md#conformance-profiles)).
-`base` is the read-only floor; opt-in additive profiles (currently `eo-gpu`;
+`base` is the default surface, which includes approval-gated write tools but no
+feature editing; opt-in additive profiles (currently `eo-gpu`;
 the unshipped `mutation` and `analysis` profiles have been withdrawn) gate only
 against implementations that declare them. A new profile is introduced by ADR,
 carries at least one tool with a `profile` tag in

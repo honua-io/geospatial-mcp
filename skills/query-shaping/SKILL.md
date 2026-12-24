@@ -12,7 +12,8 @@ that the result is complete enough for the claim being made.
 
 1. State the statistic, feature set, or display decision the query must support.
 2. Discover operation schemas with `tools/list`; use `list_layers` for layer
-   identity, fields, geometry, extent, CRS, record limits, and capabilities.
+   identity, geometry type, extent, and CRS. Read the fields with the server's
+   layer description tool (`honua_describe_layer` on the reference server).
 3. Declare the predicate, projected fields, spatial bound and its SRID, output
    SRID, geometry requirement, precision, ordering, limit, and completeness
    check before retrieving rows.
@@ -22,13 +23,13 @@ that the result is complete enough for the claim being made.
 
 - Put attribute predicates in `where` and spatial predicates in `bbox` with an
   explicit `bboxSrid`. Request only necessary `outFields`.
-- Use `returnCountOnly` before sampling. Compile bounded summary work
-  with `plan_analysis`, check the returned plan with `validate_plan`, obtain
-  operator approval for its inputs and cost, and submit the validated plan with
+- Use `returnCountOnly` before sampling. Write bounded summary work
+  as an `AnalysisPlan` whose steps name processes from the server's process
+  catalog, check it with `validate_plan`, obtain operator approval for its inputs and cost, and submit the validated plan with
   `execute_plan`. Use an `idempotencyKey` when a retry could duplicate work.
 - Request `returnGeometry: false` for schema checks, counts, and statistics.
 - Set `outSrid` deliberately when geometry is required; otherwise use
-  `plan_analysis` or stop rather than silently reprojecting client-side.
+  a plan or stop rather than silently reprojecting client-side.
 - Lower `geometryPrecision` only when the decision and display scale tolerate
   the loss, and record the chosen precision.
 
@@ -56,7 +57,7 @@ convenience first page is not a sample.
 - Client-side joins or transforms that a canonical plan can execute near data.
 
 An `AnalysisPlan` is not a result. Do not report counts, medians, or rows from
-`plan_analysis` alone. If the plan cannot be validated, approved, executed, or
+a plan alone. If the plan cannot be validated, approved, executed, or
 observed to successful completion, return the unresolved plan and cost risk.
 Do not degrade silently to an unbounded read.
 
@@ -70,7 +71,7 @@ Do not degrade silently to an unbounded read.
 - Sampling when an exact aggregate is required, or presenting a sample as exact.
 - Returning sensitive identifiers that are irrelevant to the decision.
 - Retrying an expensive query unchanged after truncation or timeout.
-- Treating a compiled or validated plan as executed analysis evidence.
+- Treating a written or validated plan as executed analysis evidence.
 
 ## Completion check
 

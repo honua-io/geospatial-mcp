@@ -12,9 +12,12 @@
       "enum": [
         "ValidationFailed",
         "AuthorizationDenied",
+        "ApprovalRequired",
         "UnknownDataset",
         "UnknownProcess",
+        "PreconditionFailed",
         "ExecutionFailed",
+        "Conflict",
         "Timeout",
         "Cancelled",
         "OutputBindingFailed"

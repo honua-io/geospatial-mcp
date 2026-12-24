@@ -22,7 +22,7 @@ protocol vocabulary):
 - [AI Operator Technical Plan](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md)
 - [AI-First Operator Architecture](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_ARCHITECTURE.md)
 - [Deterministic Operator Workflow Results](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/developer/DETERMINISTIC_OPERATOR_WORKFLOW_RESULTS.md)
-- [ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md) — reconciled by the standard's [ADR-0028: Governed Feature Mutation](../docs/adr/0028-governed-feature-mutation.md)
+- [ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md) — reconciled by the standard's [ADR-0028: Governed Feature Mutation](../docs/adr/0028-governed-feature-mutation.md)
 - [geospatial-grpc `spatial_types.proto`](https://github.com/honua-io/geospatial-grpc/blob/trunk/geospatial/v1/spatial_types.proto)
 - [Taxonomy, Capability Matrix, and Non-Goals](taxonomy.md)
 - [MCP Resource Contracts](resources.md)
@@ -603,7 +603,7 @@ runs against.
 
 ### 3. No Autonomous AI Data Mutation Fixtures
 
-Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md)
+Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md)
 and its standard reconciliation
 ([docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)),
 *autonomous* AI source-data mutation is excluded from the operator contract.

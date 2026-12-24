@@ -35,12 +35,17 @@ const servedResourceOperation = ({ uriForm }) => {
   const name = (templated ? base.replace(/s$/, "") : base).replace(/[-/]/g, " ");
   return `resources/read:${name[0].toUpperCase()}${name.slice(1)}`;
 };
+// The governed catalog and the selected server still have `plan_analysis`, which the standard
+// removed, and the catalog has no `Style` row yet.
+const governedOnlyOperations = [["mcp.tool", "tools/call:plan_analysis"]];
+const ungovernedOperations = new Set(["resources/read:Style"]);
 const expectedOperations = [
   ...["initialize", "ping", "tools/list", "resources/templates/list"].map((operation) => ["mcp.transport", operation]),
   ...publishedManifest.resources.map((resource) => ["mcp.resource", servedResourceOperation(resource)]),
   ...publishedIndex.tools.filter(({ implementationStatus }) => implementationStatus === "implemented")
     .map((tool) => ["mcp.tool", servedToolOperation(tool)]),
-];
+  ...governedOnlyOperations,
+].filter(([, operation]) => !ungovernedOperations.has(operation));
 const requirements = { schema: "honua.protocol-certification-requirements/v1", receipt_schema_min: "v2", complete: true,
   revision: "test-owned-catalog/v1", requirements: expectedOperations.flatMap(([capability_key, operation]) => Object.values(CLIENTS).map((client) => ({
     capability_key, surface: "mcp", operation, canonical_client: client.canonicalClient, client_version: client.version,

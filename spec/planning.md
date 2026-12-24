@@ -47,12 +47,13 @@ preserves.
 ## 2. Clarification and Elicitation Semantics
 
 The clarification loop is the deterministic protocol for resolving
-underspecified intents before a plan is produced. In v1, `plan_analysis`
-is the only named MCP tool that emits a plan directly; Publish Data,
-Build App, and Automate / Deploy surface their work to MCP
-through direct family tools until
-[taxonomy.md](taxonomy.md) names additional plan-emitting tools. Across
-those planner-facing surfaces, the planner decides whether to emit a
+underspecified intents before a plan is produced. No named MCP
+tool emits a plan. For Analyze the planner is the client agent: it writes
+the `AnalysisPlan` from the server's process catalog and checks it with
+`validate_plan`. Publish Data, Build App, and Automate / Deploy surface
+their work to MCP through direct family tools until
+[taxonomy.md](taxonomy.md) names plan-emitting tools. Across those
+planner-facing surfaces, the planner decides whether to emit a
 plan or a `ClarificationRequest`, and the client agent returns a
 `ClarificationResponse` that rebinds onto the originating intent.
 
@@ -578,9 +579,10 @@ Post-handoff ownership is family-specific in v1.
   work in this repository and is out of scope here)
 - errors surfaced at or after handoff use the upstream
   `GeoprocessingError.kind` vocabulary (`ValidationFailed`,
-  `AuthorizationDenied`, `UnknownDataset`, `UnknownProcess`,
-  `ExecutionFailed`, `Timeout`, `Cancelled`, `OutputBindingFailed`); MCP does
-  not define local error codes
+  `AuthorizationDenied`, `ApprovalRequired`, `UnknownDataset`,
+  `UnknownProcess`, `PreconditionFailed`, `ExecutionFailed`, `Conflict`,
+  `Timeout`, `Cancelled`, `OutputBindingFailed`); MCP does not define local
+  error codes
 
 **Publish Data (`PipelineService`).**
 

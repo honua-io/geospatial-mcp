@@ -34,17 +34,6 @@
     },
     {
       "skill": "choosing-a-visualization",
-      "standardTool": "plan_analysis",
-      "profile": "base",
-      "requiredFields": [
-        "intent"
-      ],
-      "requiredProperties": [
-        "context"
-      ]
-    },
-    {
-      "skill": "choosing-a-visualization",
       "standardTool": "apply_style_preset",
       "profile": "base",
       "requiredFields": [
@@ -144,17 +133,6 @@
         "returnCountOnly",
         "outSrid",
         "geometryPrecision"
-      ]
-    },
-    {
-      "skill": "query-shaping",
-      "standardTool": "plan_analysis",
-      "profile": "base",
-      "requiredFields": [
-        "intent"
-      ],
-      "requiredProperties": [
-        "context"
       ]
     },
     {

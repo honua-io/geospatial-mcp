@@ -6,13 +6,6 @@
   "dialect": "https://json-schema.org/draft/2020-12/schema",
   "tools": [
     {
-      "standardName": "plan_analysis",
-      "referenceToolName": "honua_plan_analysis",
-      "family": "Intent and planning",
-      "schema": "tools/plan_analysis.schema.json",
-      "implementationStatus": "implemented"
-    },
-    {
       "standardName": "ground_candidates",
       "referenceToolName": "honua_ground_candidates",
       "family": "Intent and planning",
@@ -56,8 +49,8 @@
       "referenceToolName": "honua_apply_style_preset",
       "family": "Map composition (reference shape)",
       "schema": "tools/apply_style_preset.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Result identity schema: tools/apply_style_preset.result.schema.json."
+      "resultSchema": "tools/apply_style_preset.result.schema.json",
+      "implementationStatus": "implemented"
     },
     {
       "standardName": "publish_result",
@@ -72,24 +65,25 @@
       "referenceToolName": "honua_list_layers",
       "family": "Discovery and query (reference shape)",
       "schema": "tools/list_layers.schema.json",
+      "resultSchema": "tools/list_layers.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Reference-implementation discovery tool over the open-core data-access surface; the bare taxonomy models discovery as a CapabilityCatalog read. Result identity schema: tools/list_layers.result.schema.json."
+      "notes": "Reference-implementation discovery tool over the open-core data-access surface; the bare taxonomy models discovery as a CapabilityCatalog read."
     },
     {
       "standardName": "query_features",
       "referenceToolName": "honua_query_features",
       "family": "Discovery and query (reference shape)",
       "schema": "tools/query_features.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Result identity schema: tools/query_features.result.schema.json."
+      "resultSchema": "tools/query_features.result.schema.json",
+      "implementationStatus": "implemented"
     },
     {
       "standardName": "render_map",
       "referenceToolName": "honua_render_map",
       "family": "Discovery and query (reference shape)",
       "schema": "tools/render_map.schema.json",
-      "implementationStatus": "implemented",
-      "notes": "Result identity schema: tools/render_map.result.schema.json."
+      "resultSchema": "tools/render_map.result.schema.json",
+      "implementationStatus": "implemented"
     },
     {
       "standardName": "geocode_address",
@@ -140,32 +134,36 @@
       "referenceToolName": "honua_alert_events",
       "family": "Platform operations (reference shape)",
       "schema": "tools/alert_events.schema.json",
+      "resultSchema": "tools/alert_events.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only, cursor-paged alert-event query (filters: source gis|ops, severity, rule, lifecycle state, time range). Mirror of the honua-server Console Operate alert-event API. Response envelope in tools/alert_events.result.schema.json."
+      "notes": "Read-only, cursor-paged alert-event query (filters: source gis|ops, severity, rule, lifecycle state, time range). Mirror of the honua-server Console Operate alert-event API."
     },
     {
       "standardName": "operate_events",
       "referenceToolName": "honua_operate_events",
       "family": "Platform operations (reference shape)",
       "schema": "tools/operate_events.schema.json",
+      "resultSchema": "tools/operate_events.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only, paged fused Operate timeline (filters: kind, correlationId, operationId, releaseId, time range). Mirror of honua-server GET /api/v1/admin/observability/events. Response envelope in tools/operate_events.result.schema.json."
+      "notes": "Read-only, paged fused Operate timeline (filters: kind, correlationId, operationId, releaseId, time range). Mirror of honua-server GET /api/v1/admin/observability/events."
     },
     {
       "standardName": "platform_release_status",
       "referenceToolName": "honua_platform_release_status",
       "family": "Platform operations (reference shape)",
       "schema": "tools/platform_release_status.schema.json",
+      "resultSchema": "tools/platform_release_status.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform_release / server_upgrade co-versioning + skew snapshot (declared release, co-versioning, per-plane serving/execution projections, skewed plane ids). Mirror of the honua-server platformRelease projection (DeployPreflightPlatformRelease). Distinct from the hosted-content Deployment resource. Response in tools/platform_release_status.result.schema.json."
+      "notes": "Read-only platform_release / server_upgrade co-versioning + skew snapshot (declared release, co-versioning, per-plane serving/execution projections, skewed plane ids). Mirror of the honua-server platformRelease projection (DeployPreflightPlatformRelease). Distinct from the hosted-content Deployment resource."
     },
     {
       "standardName": "deploy_operations",
       "referenceToolName": "honua_deploy_operations",
       "family": "Platform operations (reference shape)",
       "schema": "tools/deploy_operations.schema.json",
+      "resultSchema": "tools/deploy_operations.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Read-only platform_release / server_upgrade operation surface (list/get via optional operationId; list filters status, kind, page, pageSize). Paged response envelope {items, page, pageSize, totalCount, hasMore} copied VERBATIM from the pinned wire contract (tools/deploy_operations.result.schema.json). Distinct from the hosted-content Deployment resource."
+      "notes": "Read-only platform_release / server_upgrade operation surface (list/get via optional operationId; list filters status, kind, page, pageSize). Paged response envelope {items, page, pageSize, totalCount, hasMore} copied VERBATIM from the pinned wire contract. Distinct from the hosted-content Deployment resource."
     },
     {
       "standardName": "propose_rollback",
@@ -196,8 +194,9 @@
       "referenceToolName": "honua_resolve_entity",
       "family": "Discovery and grounding (Honua extension)",
       "schema": "tools/resolve_entity.schema.json",
+      "resultSchema": "tools/resolve_entity.result.schema.json",
       "implementationStatus": "implemented",
-      "notes": "Honua extension: NL/text -> ranked service/layer references grounded in the live catalog. Pending formalization in the standard; schema marks x-honua-extension. Result identity schema: tools/resolve_entity.result.schema.json."
+      "notes": "Honua extension: NL/text -> ranked service/layer references grounded in the live catalog. Pending formalization in the standard; schema marks x-honua-extension."
     },
     {
       "standardName": "list_capabilities",
@@ -216,7 +215,7 @@
       "resultSchema": "tools/start_process.result.schema.json",
       "implementationStatus": "proposed",
       "profile": "eo-gpu",
-      "notes": "ADR-0033 optional eo-gpu profile: generic single-process async invocation with release-governed compute sizing (no caller resourceHints) and deterministic tile/GPU-minute estimation. Required for FULL only when a manifest declares the eo-gpu profile. Result schema: tools/start_process.result.schema.json."
+      "notes": "ADR-0033 optional eo-gpu profile: generic single-process async invocation with release-governed compute sizing (no caller resourceHints) and deterministic tile/GPU-minute estimation. Required for FULL only when a manifest declares the eo-gpu profile."
     },
     {
       "standardName": "search_stac_catalog",
@@ -226,7 +225,7 @@
       "resultSchema": "tools/search_stac_catalog.result.schema.json",
       "implementationStatus": "proposed",
       "profile": "eo-gpu",
-      "notes": "ADR-0033 optional eo-gpu profile: read-only, bounded (limit <= 20) STAC scene discovery over internal and operator-allowlisted STAC endpoints. Required for FULL only when a manifest declares the eo-gpu profile. Result schema: tools/search_stac_catalog.result.schema.json."
+      "notes": "ADR-0033 optional eo-gpu profile: read-only, bounded (limit <= 20) STAC scene discovery over internal and operator-allowlisted STAC endpoints. Required for FULL only when a manifest declares the eo-gpu profile."
     }
   ],
   "resources": [
@@ -250,7 +249,7 @@
       "uriForm": "honua://styles/{style_id}",
       "schema": "resources/style.schema.json",
       "shapeFidelity": "responsibility-level",
-      "implementationStatus": "known-gap"
+      "implementationStatus": "implemented"
     },
     {
       "family": "Published service",

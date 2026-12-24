@@ -18,8 +18,9 @@ server's advertised schema as authoritative and use only bare
    `list_layers` discovers geospatial layers, not MCP tool schemas. Then inspect
    geometry type, field types, missingness, category cardinality, numeric range,
    sign, skew, units, denominator, and coordinate reference system with
-   `list_layers` and a bounded `query_features` request. Request summary steps
-   through `plan_analysis`.
+   `list_layers`, the server's layer description tool (`honua_describe_layer` on
+   the reference server) for the fields, and a bounded `query_features` request.
+   Request summaries as the `query-shaping` skill describes.
 4. Ask a focused clarification instead of inferring a denominator, semantic
    midpoint, category ordering, or publication audience.
 

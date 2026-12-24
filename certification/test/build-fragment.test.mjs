@@ -14,8 +14,9 @@ import { tmpdir } from "node:os";
 import { join, delimiter } from "node:path";
 import test from "node:test";
 import { spawnSync } from "node:child_process";
-import { buildFragment as build, operationScopeComplete } from "../build-fragment.mjs";
-import { CLIENTS, CONTRACT_REVISION, FIXTURE_REVISION, OPERATIONS } from "../requirements.mjs";
+import { buildFragment as build } from "../build-fragment.mjs";
+import { operationScopeComplete } from "../certificate-review.mjs";
+import { CLIENTS, CONTRACT_REVISION, FIXTURE_REVISION, OPERATIONS, UNPROVEN_ROWS_ISSUE } from "../requirements.mjs";
 import { syntheticCancellationProof } from "./cancellation-fixture.mjs";
 import { syntheticInspectorPaginationProof } from "./pagination-fixture.mjs";
 import { syntheticInspectorCancellationProof } from "./inspector-cancellation-fixture.mjs";
@@ -478,7 +479,7 @@ test("emits the complete governed denominator and truthful execution identity", 
     assert.match(row.request_url, /^https?:\/\//);
     assert.ok(["mcp-typescript-sdk", "mcp-inspector"].includes(row.runner_lane));
     if (row.result === "skip") {
-      assert.match(row.skip_reason, /release\/issues\/123/);
+      assert.ok(row.skip_reason.endsWith(UNPROVEN_ROWS_ISSUE), row.skip_reason);
       assert.equal(row.evidence_receipt, null);
     } else {
       const canonical = (value) => Array.isArray(value) ? `[${value.map(canonical).join(",")}]`
@@ -509,7 +510,7 @@ test("scope is complete only when every row passed an executing check", () => {
     assert.equal(row.evidence_receipt, null);
   }
   assert.equal(fragment.operation_scope.complete, false);
-  assert.equal(fragment.operation_scope.owner_issue, "https://github.com/honua-io/geospatial-mcp/issues/95");
+  assert.equal(fragment.operation_scope.owner_issue, UNPROVEN_ROWS_ISSUE);
 });
 
 test("a failed executing check stays fail and cannot complete the scope", () => {
@@ -880,7 +881,7 @@ test("render claims without retained bound oracle proof never receive receipts",
     const row = fragment.observations.find((item) => item.operation === "tools/call:render_map" && item.canonical_client === CLIENTS.sdk.canonicalClient);
     assert.equal(row.result, "skip");
     assert.equal(row.evidence_receipt, null);
-    assert.match(row.skip_reason, /candidate-bound semantic proof did not pass:.*release\/issues\/123/);
+    assert.equal(row.skip_reason, `candidate-bound semantic proof did not pass: ${UNPROVEN_ROWS_ISSUE}`);
     assert.equal(fragment.observations.length, 70);
   }
 });

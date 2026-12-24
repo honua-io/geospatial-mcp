@@ -98,6 +98,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TIER: ${{ inputs.tier }}
+          NIGHTLY_DISPATCH_ID: ${{ inputs.nightly_dispatch_id }}
           INPUT_IMAGE: ${{ inputs.server_image }}
           INPUT_SOURCE_SHA: ${{ inputs.server_source_sha }}
           INPUT_SEED_REF: ${{ inputs.server_seed_ref }}
@@ -109,6 +110,10 @@ jobs:
           tier="${INPUT_TIER:-pr}"
           [[ "${EVENT_NAME}" == schedule ]] && tier=nightly
           [[ "${EVENT_NAME}" == pull_request || "${EVENT_NAME}" == push ]] && tier=pr
+          if [[ "${tier}" == pr && -n "${NIGHTLY_DISPATCH_ID}" ]]; then
+            echo '::error::A nightly dispatch must select the nightly or release tier: the pr tier certifies nothing.'
+            exit 1
+          fi
           image="${INPUT_IMAGE:-${PINNED_SERVER_IMAGE}}"
           source_sha="${INPUT_SOURCE_SHA:-${PINNED_SERVER_SOURCE_SHA}}"
           seed_ref="${INPUT_SEED_REF:-${source_sha}}"
@@ -770,7 +775,23 @@ jobs:
       - name: Enforce MCP certification failure semantics
         if: always()
         run: |
-          if [[ "${{ steps.roster.outcome }}" != "success" || "${{ steps.roster.outputs.status }}" != "pass" || "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
+          if [[ "${{ steps.roster.outcome }}" != "success" || "${{ steps.roster.outputs.status }}" != "pass" || "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.owned-authorization-candidate.outcome }}" != "success" || "${{ steps.owned-authorization-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
             echo "MCP certification runner step(s) failed; downstream workflows must not pass this lane as green."
             exit 1
           fi
+
+      - name: Require a complete certificate
+        if: always()
+        env:
+          EXECUTED_TIER: ${{ steps.identity.outputs.tier }}
+        run: node certification/check-certificate.mjs artifacts/mcp/protocol-certification-fragment.json "${EXECUTED_TIER}"
+
+      - name: Require that receipts name the tested contract
+        # A pull request run issues no receipts.
+        if: always() && steps.identity.outputs.tier != 'pr'
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(node --input-type=module -e 'import { CORPUS_SHA } from "./certification/requirements.mjs"; process.stdout.write(CORPUS_SHA);')"
+          git fetch --no-tags --depth=1 origin "${revision}"
+          node certification/check-contract-revision.mjs

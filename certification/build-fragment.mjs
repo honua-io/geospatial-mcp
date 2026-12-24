@@ -17,7 +17,8 @@ import { verifyEntityResolution } from "./entity-resolution.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { CLIENTS, CONTRACT_REVISION, FIXTURE_REVISION, OPERATIONS, RELEASE_123 } from "./requirements.mjs";
+import { CLIENTS, CONTRACT_REVISION, FIXTURE_REVISION, OPERATIONS, UNPROVEN_ROWS_ISSUE } from "./requirements.mjs";
+import { operationScopeComplete } from "./certificate-review.mjs";
 import { verifyCancellationProof } from "./cancellation-proof.mjs";
 import { verifyInspectorPaginationProof, paginationCheck } from "./pagination-proof.mjs";
 import { verifyInspectorCancellationProof } from "./inspector-cancellation-proof.mjs";
@@ -64,13 +65,6 @@ function verifiedProducerRun(run) {
     throw new Error("invalid producer_run: must be exactly this producer's dispatched run");
   }
   return { ...run };
-}
-
-// A governed row is certified only when its own check passed and minted a receipt.
-// An empty set, a skip, or a fail is not a complete scope.
-export function operationScopeComplete(observations) {
-  return observations.length > 0 && observations.every((row) =>
-    row.result === "pass" && row.evidence_receipt?.result === "pass");
 }
 
 export function buildFragment({ identity, results, requirements, authPolicy, executedTier, producerRun: suppliedRun, now = new Date().toISOString() }) {
@@ -234,12 +228,12 @@ export function buildFragment({ identity, results, requirements, authPolicy, exe
         result,
         skip_reason: result === "skip"
           ? !tierSatisfied ? `executed ${executedTier} tier does not satisfy required ${context.required_tier} tier`
-            : !executable ? `blocked on deterministic terminal-journey adapter: ${RELEASE_123}`
-            : execution?.result !== "pass" ? `${client.canonicalClient} check did not pass: ${RELEASE_123}`
-            : !(semanticPassed && entityPassed && planPassed && renderPassed && ingestPublishPassed && stylePassed && executePassed && publishResultPassed && locationPassed && opsHealthPassed && opsEventsPassed && groundingStatusPassed && planningPassed && deploymentWorkspacePassed && directCancelPassed) ? `candidate-bound semantic proof did not pass: ${RELEASE_123}`
-            : !authorityPassed ? `candidate-bound caller/session authority proof did not pass: ${RELEASE_123}`
-            : !behaviorPassed ? `candidate-bound global behavior proof did not pass: ${RELEASE_123}`
-            : `${client.canonicalClient} check did not pass: ${RELEASE_123}`
+            : !executable ? `blocked on deterministic terminal-journey adapter: ${UNPROVEN_ROWS_ISSUE}`
+            : execution?.result !== "pass" ? `${client.canonicalClient} check did not pass: ${UNPROVEN_ROWS_ISSUE}`
+            : !(semanticPassed && entityPassed && planPassed && renderPassed && ingestPublishPassed && stylePassed && executePassed && publishResultPassed && locationPassed && opsHealthPassed && opsEventsPassed && groundingStatusPassed && planningPassed && deploymentWorkspacePassed && directCancelPassed) ? `candidate-bound semantic proof did not pass: ${UNPROVEN_ROWS_ISSUE}`
+            : !authorityPassed ? `candidate-bound caller/session authority proof did not pass: ${UNPROVEN_ROWS_ISSUE}`
+            : !behaviorPassed ? `candidate-bound global behavior proof did not pass: ${UNPROVEN_ROWS_ISSUE}`
+            : `${client.canonicalClient} check did not pass: ${UNPROVEN_ROWS_ISSUE}`
           : null,
         source_sha: identity.sourceSha,
         producer_source_sha: identity.producerSourceSha,
@@ -264,7 +258,7 @@ export function buildFragment({ identity, results, requirements, authPolicy, exe
     candidate: { source_sha: identity.sourceSha, image_digest: identity.imageDigest, cut_at: identity.cutAt },
     operation_scope: {
       complete: operationScopeComplete(observations),
-      owner_issue: "https://github.com/honua-io/geospatial-mcp/issues/95",
+      owner_issue: UNPROVEN_ROWS_ISSUE,
     },
     observations,
   };

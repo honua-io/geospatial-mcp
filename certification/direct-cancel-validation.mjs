@@ -30,7 +30,7 @@ export function verifiedDirectCancelSource() {
   }
   return { directory, sourceSha: pins.sourceSha,
     sha256: Object.fromEntries(names.slice(1).map(name => [name, pins.sha256[prefix + name]])),
-    bootstrapPath: process.env.HONUA_MCP_RENDER_BOOTSTRAP ?? fileURLToPath(new URL("./artifacts/render-bootstrap.json", import.meta.url)) };
+    bootstrapPath: process.env.HONUA_MCP_OWNED_AUTHORIZATION_BOOTSTRAP ?? process.env.HONUA_MCP_RENDER_BOOTSTRAP ?? fileURLToPath(new URL("./artifacts/render-bootstrap.json", import.meta.url)) };
 }
 
 const initial = verifiedDirectCancelSource();

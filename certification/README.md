@@ -94,8 +94,8 @@ SDK receipt producer's reviewed governance-fetch contract. `build-fragment.mjs I
 requires one matching governed row for every declared operation/client/version,
 including its maturity, tier, facets, and fixture/contract/auth policy revisions.
 Receipt v2 records that producer-owned context. Missing, duplicate, stale-version,
-or incompatible context fails closed. The default catalog at protected commit `5f539290`, revision
-`2026-10-26-complete.26`, pins SDK `1.32.1` and Inspector `2.10.1`, matching
+or incompatible context fails closed. The default catalog is the one that
+`requirements-pins.json` names, revision `2026-10-26-complete.26`. It pins SDK `1.32.1` and Inspector `2.10.1`, matching
 the installed package lock.
 Candidate source/image, the original governed manifest, tier and runtime still
 require independent agreement; matching client versions does not qualify the
@@ -185,7 +185,7 @@ gaps, so the producer has no rows for any of them. The governed catalog must dro
 run can join it. Tests construct their expected catalog independently from the
 published vocabulary, so a stale producer entry cannot validate itself.
 Most tool/resource workflows still
-need executable semantic scenarios and candidate evidence under geospatial-mcp#95
+need executable semantic scenarios and candidate evidence under [geospatial-mcp#284](https://github.com/honua-io/geospatial-mcp/issues/284)
 and honua-release#123/#652.
 A green synthetic/unit check is never candidate certification. The workflow's
 retained fragment, source/image binding, required facets, and final release gate
@@ -289,8 +289,8 @@ candidate, seed and global behavior evidence before admitting either row.
 
 The fixed-launcher journeys (ingest/publication, canonical style, plan execution
 and worker result publication) consume the same authenticated `npm run prepare:render`
-path, extended to twenty-three files from one protected immutable release revision
-(the eight render/setup dependencies plus the shared Python/JavaScript helpers, the
+path, extended to the files that `render-validation-pins.json` lists, all from one protected
+immutable release revision (the eight render/setup dependencies plus the shared Python/JavaScript helpers, the
 transparent wire observer, fixed launcher/SDK runner, package-file manifest and
 three ingest/publication execution/state/oracle files and three canonical-style
 execution/state/oracle files plus three canonical plan-execution files). Hashes bind the complete set before import/setup
@@ -403,7 +403,7 @@ future receipt. Test-only synthetic schema/observation fixtures are not runtime
 qualification evidence.
 
 Refs [release695](https://github.com/honua-io/honua-release/issues/695) and
-[issue120](https://github.com/honua-io/geospatial-mcp/issues/120): matching cohort
+[issue284](https://github.com/honua-io/geospatial-mcp/issues/284): matching cohort
 preparation, actual selected-candidate authority execution and missing primary
 journeys remain. All 70 candidate rows remain unqualified; the currently authored
 35 primary paths and at least 47 missing primary flows receive no new execution
@@ -508,7 +508,7 @@ auth, global behavior, exact clients and tier; they qualify no actual candidate.
 
 `prepare:direct-cancel` authenticates the complete protected release-owned
 cancellation bundle. The runner extends both original canonical client lanes
-before restart-sensitive journeys. It requires a genuinely Running owned job,
+after the baseline journeys. It requires a genuinely Running owned job,
 normal anonymous/read-only/other-tenant refusals, the owner's cancellation,
 durable Cancelled readback, an empty result package and a bounded late read
 without outputs. An acknowledgement alone cannot qualify either row. Missing
@@ -537,10 +537,27 @@ normal identity binding or original client evidence remains NONPASS. A rollback
 proposal proves neither approval nor actuation or deployment health. Offline
 source controls preserve the 70-row denominator and grant no candidate credit.
 
-The owned certification boot explicitly composes the protected tenant and Studio
-end-user authorization options with the existing declared ControlPlane options
-before starting the image. The separate public declaration identifies this
-nondefault test posture and grants no qualification. Each complete journey still
-requires the original safe Docker configuration observation and independent
-normal caller, tenant, owner and role joins. Normal admin bypass remains part of
-the tested policy.
+The run boots the certified image with the install defaults, the documented
+anonymous discovery setting and the declared ControlPlane options. Every journey
+runs on that server, except the two that need callers of several tenants: direct
+cancellation and this cohort. For those, `start-candidate.sh` boots the same
+image again on an empty database with the protected tenant and Studio end-user
+authorization options. The separate public declaration identifies this nondefault
+test posture and grants no qualification. Each complete journey still requires
+the original safe Docker configuration observation and independent normal caller,
+tenant, owner and role joins. Normal admin bypass remains part of the tested policy.
+
+## What fails the job
+
+- `check-certificate.mjs` reads the emitted fragment and fails when it is missing
+  or unreadable, or when a row is absent, repeated or not a pass with its receipt.
+  It names each such row. A scheduled run therefore stays red until every row can
+  pass; [#284](https://github.com/honua-io/geospatial-mcp/issues/284) lists what is
+  missing. A pull request run executes at the `pr` tier and cannot prove a row that
+  needs a higher tier: it reports those skips as a warning and certifies nothing.
+  A nightly dispatch is therefore refused at the `pr` tier.
+- `check-contract-revision.mjs` fails a run that can issue receipts when `spec/` or
+  `conformance/` differs from the revision that the receipts name (`CORPUS_SHA`).
+  The governed catalog names the same revision, so both change together.
+- `check-geocoder-egress.sh` reads the complete log of every candidate and fails on
+  a public geocoder call, and also when a log cannot be read.

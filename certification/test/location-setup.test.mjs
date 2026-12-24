@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const workflow = readFileSync(new URL("../../.github/workflows/protocol-certification.yml", import.meta.url), "utf8");
+const startCandidate = readFileSync(new URL("../start-candidate.sh", import.meta.url), "utf8");
 
 test("certify provisions the candidate's own pgRouting and local geocoder fixture", () => {
   assert.match(workflow, /image: pgrouting\/pgrouting:17-3\.5-3\.7\.3@sha256:5e6767abbd1fd9ead84c9988aa31bac71ca292ef8a1fc2e4a5ee2b613ac6a7bb/);
@@ -11,7 +12,7 @@ test("certify provisions the candidate's own pgRouting and local geocoder fixtur
     "tests/seed/sdk-protocol-v1/manifest.json", "tests/seed/sdk-protocol-v1/geocoder.csv", "docker/routing/init-routing.sql"])
     assert.ok(workflow.includes(path), path);
   assert.match(workflow, /verify-sdk-protocol-fixture\.py" --server-env/);
-  assert.match(workflow, /--env-file "\$\{HONUA_MCP_LOCATION_ENV_FILE\}" "\$\{SERVER_IMAGE\}"/);
+  assert.match(startCandidate, /--env-file "\$\{HONUA_MCP_LOCATION_ENV_FILE\}" "\$\{SERVER_IMAGE\}"/);
   assert.match(workflow, /seed-sdk-protocol-fixture\.py --apply/);
   assert.match(workflow, /HONUA_PROTOCOL_FIXTURE_TARGET: ephemeral/);
   // Seeding precedes the first location proof (run-sdk.mjs), so no restart is needed.
@@ -32,6 +33,6 @@ test("certify can never reach a public geocoder", () => {
     assert.ok(workflow.includes(`grep -qx '${required}'`), required);
   const guard = workflow.slice(workflow.indexOf("- name: Refuse any public geocoder egress"));
   assert.match(guard.slice(0, 700), /if: always\(\)/);
-  assert.match(guard.slice(0, 700), /openstreetmap/);
+  assert.match(guard.slice(0, 700), /certification\/check-geocoder-egress\.sh/);
   assert.ok(workflow.indexOf("- name: Refuse any public geocoder egress") < workflow.indexOf("- name: Emit normalized digest-bound fragment"));
 });

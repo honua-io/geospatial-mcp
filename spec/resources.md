@@ -116,8 +116,10 @@ reduce its FULL level.
 
 A layer schema is not a resource: `honua://published-services/{published_service_id}`
 describes the operator-published service, and `list_layers` returns the identity,
-geometry type, extent and CRS of its layers. The fields of a layer come only from
-`honua_describe_layer`, a tool of the reference that the standard does not define (see
+geometry type, extent and CRS of its layers. A caller without administrator rights
+reads the fields of a layer only from `honua_describe_layer`; an administrator can also
+use `honua_admin_layer_fields_get`. Both are tools of the reference that the standard
+does not define (see
 [ai-agents-mcp.md](https://github.com/honua-io/honua-server/blob/trunk/docs/guides/connect/ai-agents-mcp.md)).
 
 ### Collection Reads — Pagination and Limits

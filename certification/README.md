@@ -558,6 +558,6 @@ tenant, owner and role joins. Normal admin bypass remains part of the tested pol
   A nightly dispatch is therefore refused at the `pr` tier.
 - `check-contract-revision.mjs` fails a run that can issue receipts when `spec/` or
   `conformance/` differs from the revision that the receipts name (`CORPUS_SHA`).
-  The governed catalog names the same revision, so both change together.
+  The pinned governed catalog names the same revision, so both change together.
 - `check-geocoder-egress.sh` reads the complete log of every candidate and fails on
   a public geocoder call, and also when a log cannot be read.

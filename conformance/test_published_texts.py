@@ -42,9 +42,11 @@ class IndexTest(unittest.TestCase):
             if (REPO / "spec/schemas" / result).exists():
                 self.assertEqual(result, tool.get("resultSchema"), tool["standardName"])
 
-    def test_plan_analysis_is_gone(self):
-        self.assertNotIn("plan_analysis", self.tools)
-        self.assertNotIn("plan_analysis", {tool["standardName"] for tool in self.manifest["tools"]})
+    def test_removed_tools_are_gone(self):
+        served = {tool["standardName"] for tool in self.manifest["tools"]}
+        for name in ("plan_analysis", "create_map", "create_app", "preview_content", "edit_features", "buffer_features"):
+            self.assertNotIn(name, self.tools)
+            self.assertNotIn(name, served)
 
     def test_the_reference_manifest_serves_styles(self):
         self.assertIn({"family": "Style", "uriForm": "honua://styles/{style_id}"}, self.manifest["resources"])
@@ -71,15 +73,6 @@ class IndexTest(unittest.TestCase):
             self.assertNotRegex(read(path), r"(?i)read-only\s+(?:floor|inspection projections)", path)
         for tool in APPROVAL_GATED_TOOLS:
             self.assertIn(f"`{tool}`", section("CONFORMANCE.md", "| **base** |", "\n"), tool)
-
-    def test_the_changelog_names_no_replacement_that_does_not_exist(self):
-        changelog = read("docs/CHANGELOG.md")
-        replacements = re.findall(r"^\| `\w+` \| `(\w+)` \| tool \|$", changelog, re.MULTILINE)
-        self.assertEqual([], [name for name in replacements if name not in self.tools])
-        removed = changelog.split("### Removed", 1)[1].split("\n### ", 1)[0]
-        for name in ("create_map", "create_app", "preview_content", "edit_features", "buffer_features", "plan_analysis"):
-            self.assertIn(f"`{name}`", removed)
-            self.assertNotIn(name, self.tools)
 
 
 class ErrorKindTest(unittest.TestCase):

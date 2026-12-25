@@ -59,6 +59,13 @@ class GivenPathsTest(unittest.TestCase):
         empty.mkdir()
         self.assert_refused(f"{empty}: no .json file in this folder", self.write("route.json", SOLVE_ROUTE), empty)
 
+    def test_a_file_that_looks_like_a_fixture_is_not_skipped_silently(self):
+        self.write("route.json", SOLVE_ROUTE)
+        for name in ("ROUTE.JSON", "route.jsonc", "route.json.bak"):
+            skipped = self.write(name, SOLVE_ROUTE)
+            self.assert_refused(f"{skipped}: not a .json file", self.folder)
+            skipped.unlink()
+
     def test_a_document_without_the_full_envelope_fails(self):
         for field in ("id", "schemaRef", "inputs", "expected", "canonicalRefs"):
             fixture = copy.deepcopy(SOLVE_ROUTE)

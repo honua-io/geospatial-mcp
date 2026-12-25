@@ -64,12 +64,18 @@ def input_validator(schemas):
     return lambda name, inputs: Draft202012Validator(schemas[name], registry=registry).validate(inputs)
 
 
+def misnamed_fixtures(folder):
+    return sorted(file for file in folder.rglob("*")
+                  if file.is_file() and file.suffix != ".json" and ".json" in file.name.lower())
+
+
 def fixture_files(paths):
     files, errors = [], []
     for path in paths:
         if path.is_dir():
             found = sorted(path.rglob("*.json"))
             files.extend(found)
+            errors.extend(f"{file}: not a .json file" for file in misnamed_fixtures(path))
             if not found:
                 errors.append(f"{path}: no .json file in this folder")
         elif not path.exists():

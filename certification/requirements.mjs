@@ -1,7 +1,7 @@
 export const CORPUS_SHA = "5e052a76b6485edbe78c3482488c58f66700bd59";
 export const CONTRACT_REVISION = `geospatial-mcp@${CORPUS_SHA}`;
 export const FIXTURE_REVISION = `conformance@${CORPUS_SHA}`;
-export const RELEASE_123 = "https://github.com/honua-io/honua-release/issues/123";
+export const UNPROVEN_ROWS_ISSUE = "https://github.com/honua-io/geospatial-mcp/issues/284";
 
 export const OPERATIONS = [
   ["mcp.transport", "initialize"],

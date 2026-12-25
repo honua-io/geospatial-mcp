@@ -69,8 +69,8 @@ Standard tools the index marks `known-gap` (a standard family with no discrete
 reference tool yet — e.g. the map/app composition and publish families) are
 reported as informational notes and **do not** reduce an implementation's level:
 they describe the standard's own roadmap, not a defect in the implementation.
-Resource families the index marks `known-gap` (e.g. `Style`, `Theme`, and
-`Map template`, which the reference does not yet serve) are treated identically —
+Resource families the index marks `known-gap` (e.g. `Result artifact`, `Map` and
+`App`, which the reference does not serve) are treated identically —
 surfaced as notes, never gating the level. FULL therefore requires advertising
 every tool **and** resource family the index marks `implemented`; omitting an
 `implemented` resource family downgrades FULL to MAPPED with a note, exactly as
@@ -85,7 +85,7 @@ gates only against the tools in the declared profiles.
 
 | Profile | Meaning |
 |---|---|
-| **base** | The read-only floor. Every standard tool outside an additive profile — including the full plan/execute analysis surface (`plan_analysis`, `validate_plan`, `execute_plan`, …). An implementation that offers only orchestrated, planned analysis and never mutates feature records declares only `base` and can reach **FULL** without advertising any editing tool or direct verb. This is the default when `profiles` is omitted. |
+| **base** | The default surface: every standard tool outside an additive profile. It reads and analyses, and it includes tools that change server state behind a human approval: `execute_plan`, `publish_result`, `publish_service`, `ingest_dataset`, `apply_style_preset`, `cancel_job` and `propose_rollback`. **FULL** needs them all; an implementation that offers only the reading tools reaches **MAPPED**. No base tool edits feature records. This is the default when `profiles` is omitted. |
 | **eo-gpu** | Additive. **Earth Observation async GPU packs and bounded STAC discovery** — `search_stac_catalog` (read-only, allowlisted STAC scene search capped at `limit <= 20`) and `start_process` (pack-agnostic single-process async invocation with release-governed compute sizing, no caller `resourceHints`, deterministic tile/GPU-minute estimation, heavy-operation confirmation proposals, and server-stamped provenance fields `releaseLockDigest`, `runtimeImageDigest`, `weightsSha256`, `computeDevice`; see [`docs/adr/0033-eo-async-gpu-and-skills-profile.md`](docs/adr/0033-eo-async-gpu-and-skills-profile.md) and [taxonomy.md §Earth Observation Async GPU Packs (EO-GPU Profile)](spec/taxonomy.md#earth-observation-async-gpu-packs-eo-gpu-profile)). An implementation conforms to `eo-gpu` by declaring the profile and advertising both `search_stac_catalog` and `start_process`; outputs remain staged until promoted through governed `publish_result`. |
 
 The unshipped `mutation` (`edit_features`; historical [`docs/adr/0028-governed-feature-mutation.md`](docs/adr/0028-governed-feature-mutation.md)) and `analysis` (direct geoprocessing verbs; historical [`docs/adr/0029-direct-geoprocessing-verbs.md`](docs/adr/0029-direct-geoprocessing-verbs.md)) profiles have been withdrawn from [`spec/schemas/index.json`](spec/schemas/index.json) and are no longer active conformance profiles; manifests must not declare them. See [taxonomy.md §Edit Data (Mutation Profile)](spec/taxonomy.md#edit-data-mutation-profile) and [taxonomy.md §Direct Analysis Verbs (Analysis Profile)](spec/taxonomy.md#direct-analysis-verbs-analysis-profile).
@@ -106,7 +106,7 @@ A conformant server produces its manifest from its `tools/list` and
 `resources/templates/list` capability advertisement, conforming to
 [`spec/schemas/conformance/manifest.schema.json`](spec/schemas/conformance/manifest.schema.json).
 Each advertised tool maps to its bare standard name; vendor-prefixed advertised
-names (e.g. `honua_plan_analysis`) are expected and carried alongside the
+names (e.g. `honua_validate_plan`) are expected and carried alongside the
 standard name.
 
 Check it:
@@ -119,9 +119,10 @@ python3 conformance/check_manifest.py
 python3 conformance/check_manifest.py path/to/your.manifest.json
 ```
 
-The checker is pure-stdlib; if the optional `jsonschema` package is installed it
-additionally validates the manifest document against the manifest schema.
-Exit code `0` means every checked manifest is at least **MAPPED**.
+The checker validates the manifest document against the manifest schema and needs
+the packages in [`conformance/requirements.txt`](conformance/requirements.txt);
+without them it exits with code `2`. Exit code `0` means every checked manifest is
+at least **MAPPED**.
 
 ## Relationship to the Scenario Rubric
 

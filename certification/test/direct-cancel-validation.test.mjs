@@ -55,11 +55,13 @@ test("direct-cancel bridge requires exact source/Git blob/directory binding and 
 });
 
 
-test("direct cancellation stays before restarts and retains failures and original raw evidence", () => {
+test("direct cancellation runs on its candidate before any restart and retains failures and original raw evidence", () => {
   const workflow = readFileSync(new URL("../../.github/workflows/protocol-certification.yml", import.meta.url), "utf8");
   const sourceControls = readFileSync(new URL("../../.github/workflows/mcp-producer-source-controls.yml", import.meta.url), "utf8");
   const runner = readFileSync(new URL("../run-direct-cancel.mjs", import.meta.url), "utf8");
-  assert.ok(workflow.indexOf("run: node run-direct-cancel.mjs") < workflow.indexOf("run: node run-ingest-publish.mjs"));
+  const cancellation = workflow.indexOf("run: node run-direct-cancel.mjs");
+  assert.ok(workflow.indexOf("id: owned-authorization-bootstrap") < cancellation);
+  assert.ok(cancellation < workflow.indexOf("run: node run-deployment-workspace.mjs"));
   for (const body of [workflow, sourceControls]) {
     assert.ok(body.includes("npm run prepare:direct-cancel"));
     assert.ok(body.includes("python3 generate-offline-direct-cancel-vector.py"));

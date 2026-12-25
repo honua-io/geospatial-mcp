@@ -11,6 +11,6 @@
     },
     "idempotencyKey": "wildfire:S2A_20230801:S2B_20230816:maui-west"
   },
-  "expected": "tool_call",
+  "expected": "tool_result",
   "canonicalRefs": ["ProcessDefinition", "ExecutionJob"]
 }

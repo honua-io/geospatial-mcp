@@ -13,7 +13,8 @@ not provide.
 
 1. State the takeaway, audience, viewing scale, and primary evidence layer.
 2. Discover MCP operation schemas with `tools/list`; use `list_layers` only to
-   inspect layer identity, geometry, extent, CRS, fields, and source protocol.
+   inspect layer identity, geometry type, extent, and CRS. Read the fields with the
+   server's layer description tool (`honua_describe_layer` on the reference server).
 3. Assign every candidate one role: primary evidence, comparison, reference,
    labels, or background. Drop candidates with no distinct role.
 4. Record source order, opacity, scale range, label priority, and the condition
@@ -51,7 +52,10 @@ local overlay when a bounded preview or configured rendering path is available.
 ## Preview and removal test
 
 Use `render_map` for already configured layers; it accepts layers and an
-extent, not invented palette or class-break inputs.
+extent, not invented palette or class-break inputs. One call takes either raster
+layers or feature layers. For a map with both, preview the two groups in separate
+calls with the same extent and size, and report that you did not see them drawn
+together.
 
 Inspect the full extent and representative dense, sparse, overlap, edge, and
 label-collision areas. Test the target display size, grayscale, common
@@ -69,6 +73,7 @@ verified, or it cannot remain legible at the target scale.
 - Treating `list_layers` as MCP tool-schema discovery.
 - Assuming mixed-protocol sources share CRS, freshness, rights, or visibility.
 - Sending palette or class-break properties to `render_map`.
+- Sending raster and feature layers in one `render_map` call.
 - Mutating a shared Layer solely to obtain a composition preview.
 
 ## Completion check

@@ -99,10 +99,10 @@ serves a given family today is tracked in
 reference conformance manifest (`conformance/manifests/honua.manifest.json`),
 and is enforced by `conformance/check_manifest.py --strict`. As of this writing
 the reference serves the **Published
-service**, **Deployment**, **Ops health**, **Ops findings**, and **Workspace**
-families under the URIs above. The
+service**, **Deployment**, **Ops health**, **Ops findings**, **Style**, and
+**Workspace** families under the URIs above. The
 **Map**, **App**, **Result package**, **Result artifact**, **Result provenance**, **Workspace
-artifact**, **Style**, **Theme**, **Map template**, and **App template**
+artifact**, **Theme**, **Map template**, and **App template**
 families are **known-gaps**: the grammar is normative but the reference does not
 yet project them as MCP resources (**Map** and **App** were removed from the
 reference surface by honua-server ADR-0081). In particular, the reference does not serve
@@ -114,18 +114,18 @@ standard defines no `honua://jobs` resource family; see
 Known-gap families are informational in the conformance manifest and do not
 reduce its FULL level.
 
-The open-core data-access surface already uses
-`honua://published-services/{encodedServiceId}/layers/{layerId}` for catalog-backed
-layer schema inspection (see
+A layer schema is not a resource: `honua://published-services/{published_service_id}`
+describes the operator-published service, and `list_layers` returns the identity,
+geometry type, extent and CRS of its layers. A caller without administrator rights
+reads the fields of a layer only from `honua_describe_layer`; an administrator can also
+use `honua_admin_layer_fields_get`. Both are tools of the reference that the standard
+does not define (see
 [ai-agents-mcp.md](https://github.com/honua-io/honua-server/blob/trunk/docs/guides/connect/ai-agents-mcp.md)).
-`honua://published-services/{published_service_id}` coexists with that usage: the
-former is operator-published service metadata, the latter is a layer schema
-view. Both resolve under a single scheme; clients distinguish by path.
 
 ### Collection Reads — Pagination and Limits
 
 Collection reads — a family root with no `{instance_id}` (for example
-`honua://published-services`, `honua://styles`) and any future collection root — are
+`honua://published-services`) and any future collection root — are
 **bounded**. A conformant surface MUST NOT return an unbounded enumeration of a
 large catalog; unbounded full-catalog reads are a smell telemetered against in
 [planning.md §3.1](planning.md#31-resource-scoping-contract) and
@@ -429,16 +429,15 @@ resource name).
 | `title` | Human-readable style title |
 | `description` | Optional free-form description / abstract |
 | `styleVersion` | Author-managed integer version of the style document |
-| `encodings[]` | `StyleEncoding` entries: `{ encoding, contentType, inlineBody? \| storageRef? }`. Canonical `encoding` values: `mapbox-style`, `sld-1.0.0`, `sld-1.1.0`, `esri-drawing-info`, `esri-image-renderer`, `3d-tiles-styling` |
+| `encodings[]` | `StyleEncoding` entries: `{ encoding, mediaType, inlineBody }`. Canonical `encoding` values: `mapbox-style`, `sld-1.0.0`, `sld-1.1.0`, `esri-drawing-info`, `esri-image-renderer`, `3d-tiles-styling` |
 | `legendUrl` | Optional legend graphic URL |
 
-The MapLibre/Mapbox encoding (`mapbox-style`) is inlined (`inlineBody`); the
-derived SLD encodings are advertised by reference (`storageRef` = the
-`/ogc/styles/{styleId}` stylesheet URL, content-negotiated by `Accept`).
+This resource carries every available encoding in `inlineBody`, the derived SLD
+encodings included.
 
-A styles catalog is also addressable at `honua://styles` — the list of
-available styles, each with its `styleId`, `title`, and canonical
-`honua://styles/{id}` URI, plus the server-designated `default` when present.
+There is no resource for the list of styles. `get_style` without arguments lists
+the available styles, each with its `styleId`, `title` and canonical
+`honua://styles/{style_id}` URI.
 
 Edges: renderer, label, and popup composition are owned by the canonical
 `StyleRef`; styles are consumed by `Map` style composition and by
@@ -861,7 +860,7 @@ envelope verbatim:
 
 | Field | Role |
 |---|---|
-| `kind` | `GeoprocessingErrorKind` (`ValidationFailed`, `AuthorizationDenied`, `UnknownDataset`, `UnknownProcess`, `ExecutionFailed`, `Timeout`, `Cancelled`, `OutputBindingFailed`) |
+| `kind` | `GeoprocessingErrorKind` (`ValidationFailed`, `AuthorizationDenied`, `ApprovalRequired`, `UnknownDataset`, `UnknownProcess`, `PreconditionFailed`, `ExecutionFailed`, `Conflict`, `Timeout`, `Cancelled`, `OutputBindingFailed`) |
 | `message` | Human-readable summary |
 | `stepId?` | Plan step identifier when applicable |
 | `violations[]` | Structured validation failures (`code`, `message`, `fieldPath`) |
@@ -888,10 +887,8 @@ catalog, and inspection surfaces that return descriptive metadata about a
 source, layer, collection, capability, style, theme, template, or process:
 
 - catalog and capability metadata (`CapabilityCatalog`);
-- dataset and layer descriptors (`DatasetRef`, `LayerRef`, field and schema
-  reads, including the open-core
-  `honua://published-services/{encodedServiceId}/layers/{layerId}` route per
-  [ai-agents-mcp.md](https://github.com/honua-io/honua-server/blob/trunk/docs/guides/connect/ai-agents-mcp.md));
+- dataset and layer descriptors (`DatasetRef`, `LayerRef` read through
+  `list_layers`), and the field reads of the reference (`honua_describe_layer`);
 - process and pipeline descriptions (`ProcessDefinition`,
   `PipelineDefinition`);
 - style, theme, and template inspection (`StyleRef`, `ThemeSpec`,
@@ -1006,7 +1003,7 @@ produced them.
 
 ### 4. No Autonomous AI Data Editing
 
-Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md)
+Per [ADR-0028](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md)
 and its standard reconciliation
 ([docs/adr/0028-governed-feature-mutation.md](../docs/adr/0028-governed-feature-mutation.md)),
 AI may inspect but must not *autonomously* edit source data. Resource reads are

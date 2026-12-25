@@ -5,7 +5,7 @@
     {
       "id": "spec-schemas",
       "sourceRepository": "honua-io/geospatial-mcp",
-      "pinnedAt": "2026-12-21",
+      "pinnedAt": "2026-12-24",
       "maxStalenessDays": 30,
       "scan": {
         "roots": [
@@ -17,10 +17,10 @@
         "recursive": true
       },
       "files": {
-        "spec/schemas/common/geoprocessing-error.schema.json": "c2e56b4aadf6177475e5ac1ab00ee7b5ad64fb68d0cddb8018dcc5bffc9b2015",
+        "spec/schemas/common/geoprocessing-error.schema.json": "bb218456b0ba069d23b4d374a9c2d8fd3eb8251d076676e217c501bfbddc489f",
         "spec/schemas/common/service-layer-reference.schema.json": "dca5612242b0d1bc78cb353ffdc47816f9109a3a7014ba1c3a5e169c3d9956c9",
-        "spec/schemas/conformance/manifest.schema.json": "fa47703625522d26e83609d4022a73331e41752d4663e11a4ef4686fe81f61af",
-        "spec/schemas/index.json": "ee71ddbb81a0dd0ee6ea1bc8027514e5e0cb4fd9359b3a113e5d6165fc82d63e",
+        "spec/schemas/conformance/manifest.schema.json": "027b6590cc379732eb6940479787cfbbe903a80ddf213e5d222c0735a9e2cc1f",
+        "spec/schemas/index.json": "2931f6f4008245584266062ace05f80bb892b1fe87720f3951eb22582722e8df",
         "spec/schemas/resources/app.schema.json": "18213b8629970ff087df3bb2d5da25d6fd535b590b5a5fc280100d7635139c07",
         "spec/schemas/resources/artifact.schema.json": "7427fc8701e0d8349bb02160090cc8ac3de6b27e92123e2edf2648521d8ea60b",
         "spec/schemas/resources/deployment.schema.json": "9a2cbf261ed2134c50dca37426f7a46e69252a70d4566d118c4bb5fcf6950451",
@@ -54,7 +54,6 @@
         "spec/schemas/tools/operate_events.schema.json": "ff333acf9b19d8a047dc277f664b46987620a0985c95241abd359dc2297e7224",
         "spec/schemas/tools/ops_findings.schema.json": "075735ed2b445887b0594932e74e72448f257bb5331502f9850137b6a3f94368",
         "spec/schemas/tools/ops_health.schema.json": "576797bde0c41f40718ce8fa8ef840df258c37386fddb1bb86659da8457609a6",
-        "spec/schemas/tools/plan_analysis.schema.json": "12f8d638f63ec16fe910212c71b088ef82af2fd74c36fb22b389428d41ab43a8",
         "spec/schemas/tools/platform_release_status.result.schema.json": "80576011be2903679a352e9b7cc6f0d2e6fc7ac7fbe790f18728e1443c6aec8a",
         "spec/schemas/tools/platform_release_status.schema.json": "7919b9a7610ce65703116d19955a4011d0b5cb20b40d95f164c4cfe90ae789e2",
         "spec/schemas/tools/propose_rollback.schema.json": "dbd21f85b64cb95410e35cac2579b3efb2006de1cd029236521e51198cf8d3cd",
@@ -77,7 +76,7 @@
     {
       "id": "conformance-fixtures",
       "sourceRepository": "honua-io/geospatial-mcp",
-      "pinnedAt": "2026-12-21",
+      "pinnedAt": "2026-12-24",
       "maxStalenessDays": 30,
       "scan": {
         "roots": [
@@ -106,7 +105,7 @@
         "conformance/fixtures/tools/deploy_operations/deploy_operations_list.json": "47980e816ae93ed83f17d66951224f619f3f1c50954bb1b892deaa4df9a38434",
         "conformance/fixtures/tools/deploy_operations/deploy_operations_result.json": "7446ecb77d366423b7a3ac443e3c55f752b460508ace41b4dc0fe156af669860",
         "conformance/fixtures/tools/deploy_operations/deploy_operations_result_posture.json": "1cf509c071b7ccfe8288fa1f51d394514bbb7c5724f2d493ec7485b671947910",
-        "conformance/fixtures/tools/execute_plan/execute_plan.json": "d81aa11b4f3155c2b70ae792a8ede0f24cbb0d2218ee467db810471b4cae26e3",
+        "conformance/fixtures/tools/execute_plan/execute_plan.json": "790f63e5027b5492fc4ed599a0b204d8ec4acf1fd369b3d87b2d5796c01ba4fb",
         "conformance/fixtures/tools/geocode_address/geocode_address.json": "444e48cd1e83ffca9d6d4eeec899a854e50bc850b71cb7c562a60f2d5a5e37b8",
         "conformance/fixtures/tools/geocode_addresses/geocode_addresses.json": "c1f67abc5a0d968d392b030db237bb0e4889c2c9db8468d41387e886b8e14736",
         "conformance/fixtures/tools/get_style/get_style.json": "68ad1fe50b2f5f872e6a987c96228cfc6ead014a97de1c31d1a9c61cc5b195e1",
@@ -123,13 +122,13 @@
         "conformance/fixtures/tools/ops_findings/ops_findings_get.json": "bb388f631b877e8e6d3f7e1a134a1135c57f42350f0dadaabf9c57939aa56aa8",
         "conformance/fixtures/tools/ops_findings/ops_findings_list.json": "1cc023244f3c2484adb7d6e16b3f1ea474d348e323baed1d38265d67e9e826a0",
         "conformance/fixtures/tools/ops_health/ops_health.json": "79c95be896a43fa06e00c8051f2ead68c3c497ea9333d3bf93ad133cdf32660e",
-        "conformance/fixtures/tools/plan_analysis/plan_analysis.json": "1b85ad947dc78e5cdd53e101d6b6c0510345473d7cdfd3727607217adbc6c472",
         "conformance/fixtures/tools/platform_release_status/platform_release_status.json": "d0850d74ce702ee9491d268b0ba43f1e72e4621bee6e112223972a9b36c3ea79",
         "conformance/fixtures/tools/platform_release_status/platform_release_status_result.json": "de54f4054aaf7ee39c13a6056c5cdeb0a19631d23fc3f2bd23ca9292b28ea82a",
         "conformance/fixtures/tools/platform_release_status/platform_release_status_result_null_execution.json": "5a56a5798c02d1e94c38637feec58b23f807fd2d76e4ffe0ae804b54b0f2eeec",
         "conformance/fixtures/tools/platform_release_status/platform_release_status_result_null_serving.json": "d729801681d3f120797ea53b212451cc6e1b4a615ee46f6a0dad9af79297aa87",
         "conformance/fixtures/tools/propose_rollback/propose_rollback.json": "15d53352b27c59f676b8f4c34d2c61f9095ad93e642c6c8547a11e3a5c8ab655",
         "conformance/fixtures/tools/publish_result/publish_result.json": "c13e9acf4bae1730c3ad6f81258651983d49d360c67e0141905b34b3d163b2bc",
+        "conformance/fixtures/tools/publish_service/publish_service.json": "15b3387040e4b264bc3ba30f8e7ca154bf406ce870ca24ad9f35edb9847ae9c9",
         "conformance/fixtures/tools/query_features/query_features.json": "35268bbf55fac82f4e1edbe490ababb06b60b76d62dcc8b1dcb48be36d8452fe",
         "conformance/fixtures/tools/query_features/query_features_geometry_precision.json": "de1bae2bb828827655ee71f5b6e664548d67f9e78257841ed8f86dafb21c6c2c",
         "conformance/fixtures/tools/query_features/query_features_paging.json": "d7632e8acd96dcba0a245ec84681a29bf3fc8d6ab0dfed5b43f32f8ba1bc8196",
@@ -137,22 +136,23 @@
         "conformance/fixtures/tools/render_map/render_map.json": "b6d1ae8957546d5c65e7cb8580be23bcaf4efddeacc0533af1960f5bc1b4977b",
         "conformance/fixtures/tools/render_map/render_map_inline_bytes.json": "fe81efa816843e2405203ad5b6d25ab0a5be7fcdc4f61d99347ba2dbbcf8f54b",
         "conformance/fixtures/tools/render_map/render_map_result.json": "e5fab53ba61a3bbf0d74265aa2ea79693bd234ea52ebf6f80ef9ad657cd00c4b",
+        "conformance/fixtures/tools/resolve_entity/resolve_entity.json": "dc17594892a4c76c1a5cd9abe92109eb33a8b26da24eca1ce959a3a07cf86a63",
         "conformance/fixtures/tools/resolve_entity/resolve_entity_result.json": "e62ca9bb77f3132225c7b3c49242693e2ebd6f631545938f3f1ff714e3d9838c",
-        "conformance/fixtures/tools/search_stac_catalog/search_stac_catalog.json": "314ebc8bc2e28a0f11938212b6678faee11b1aa9d8333cb58ec4692c149faf6f",
+        "conformance/fixtures/tools/search_stac_catalog/search_stac_catalog.json": "1893672db1c55f73ba38b04bcb9eb9cf50af57aa6e4afae153a49f07dc1ca584",
         "conformance/fixtures/tools/search_stac_catalog/search_stac_catalog_result.json": "f294bafa1184d43a99c07d271b200cac5b9da08f22b5036ca967b0985c0b409f",
         "conformance/fixtures/tools/solve_route/solve_route.json": "f4781a467b49d515de01d2e04616a44e5915768774c355f40517b8edc97a4457",
-        "conformance/fixtures/tools/start_process/start_process.json": "79d58c1b48f1da0045ba342280f93e8d3558a3edef81227a6911986fab303755",
+        "conformance/fixtures/tools/start_process/start_process.json": "51385b4ff1d1fb4493b95eac98ac99a9eddf82c53101f25027cf19331556bcf5",
         "conformance/fixtures/tools/start_process/start_process_proposal_result.json": "32dd79c11f88402e6409e29874759fb471405ff010d2857670b1a244ed2ca664",
         "conformance/fixtures/tools/start_process/start_process_result.json": "3d5e460bdd994a80eedc7aa375544108e3dc4a03eeddc97614a18f49800b0ead",
         "conformance/fixtures/tools/validate_plan/dry_run_plan_result.json": "1f244b94edeeee00e313302e6f616c9a245a4efb6c2522f97a3d3ce35c20eccd",
-        "conformance/fixtures/tools/validate_plan/validate_plan.json": "50e6530fb90f31f909edd5a915089459d2c6d7c7a849fa066495da15b1cc47dd",
+        "conformance/fixtures/tools/validate_plan/validate_plan.json": "1abb1d0acee81364e6d11b03bb7aaf33d49429863118cea0bbc0e9b94e3affe1",
         "conformance/fixtures/tools/validate_plan/validate_plan_empty.json": "0132b80a344c8326f6ad71bfd7aa94bcdc881f2be9240f3d2193e2b3e4a51475"
       }
     },
     {
       "id": "conformance-manifest",
       "sourceRepository": "honua-io/honua-server",
-      "pinnedAt": "2026-12-21",
+      "pinnedAt": "2026-12-24",
       "maxStalenessDays": 30,
       "scan": {
         "roots": [
@@ -164,13 +164,13 @@
         "recursive": true
       },
       "files": {
-        "conformance/manifests/honua.manifest.json": "c239775ee763a8e17e0ae1395e59011902aacbfdbbcfea373d44e8a859790d73"
+        "conformance/manifests/honua.manifest.json": "bd80956832af3a30a05f935d4cb4ef0e04934ae83295d84fe170b94524843067"
       }
     },
     {
       "id": "skills-contracts",
       "sourceRepository": "honua-io/geospatial-mcp",
-      "pinnedAt": "2026-12-21",
+      "pinnedAt": "2026-12-24",
       "maxStalenessDays": 30,
       "scan": {
         "roots": [
@@ -182,7 +182,7 @@
         "recursive": true
       },
       "files": {
-        "skills/contracts/live-surface.json": "656321aa3c7a8dfda082daed3b1010385721ad217dcb50ea85125af858996e6f"
+        "skills/contracts/live-surface.json": "372894779f88ae8db7d89656e68fbf329d30cd5330008f9494dd9282bcfb2d33"
       }
     },
     {

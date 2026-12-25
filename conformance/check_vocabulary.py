@@ -30,8 +30,8 @@ REPO = os.path.abspath(os.path.join(HERE, ".."))
 ALLOWLIST_PATH = os.path.join(HERE, "retired-terms-allowlist.json")
 SCANNED_SUFFIXES = (".md", ".json", ".py", ".mjs", ".yaml", ".yml")
 
-# Former standard tool names, renamed outright (see the CHANGELOG rename list); neither
-# spec/schemas/index.json nor the manifest checker accepts them.
+# Former names of removed tools; neither spec/schemas/index.json nor the manifest checker
+# accepts them.
 RETIRED_TOOL_NAMES = (
     "create_map_package", "refine_map_package", "preview_map_package",
     "create_app_package", "preview_app_package", "validate_package", "preview_package",
@@ -48,7 +48,7 @@ RULES = [
      "nothing: the reference server removed these tools (honua-server ADR-0081)"),
     ("retired-tool-name",
      r"(?<![A-Za-z0-9_])(?:" + "|".join(RETIRED_TOOL_NAMES) + r")(?![A-Za-z0-9_])",
-     "the current standard name (see the CHANGELOG rename list)"),
+     "nothing: the tool was removed (see the CHANGELOG)"),
     ("composition-document", r"(?i)\bcomposition documents?\b", "Map or App document"),
     ("composition-profile", r"(?i)\bcomposition profile\b", "nothing: the profile was removed"),
     ("composition-profile-name", r"`composition`|\*\*composition\*\*", "nothing: the profile was removed"),

@@ -1,4 +1,4 @@
-// Direct cancellation uses the original bootstrapped runtime before restart-sensitive lanes.
+// Direct cancellation needs the candidate that enforces the owned authorization declaration.
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";

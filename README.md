@@ -48,8 +48,8 @@ The standard covers the operator workflow families
 
 Conformance is scoped by **profile** ([details](CONFORMANCE.md#conformance-profiles)):
 
-- **`base`** — the read-only floor, including the full plan/validate/execute
-  analysis surface. The default.
+- **`base`** — the default: reading, planned analysis, and approval-gated tools that
+  publish, style, ingest and cancel. It never edits feature records.
 - **`eo-gpu`** — proposed: bounded async GPU geoprocessing and STAC discovery
   (`start_process`, `search_stac_catalog`).
 
@@ -104,10 +104,10 @@ python3 conformance/check_manifest.py --strict            # bundled reference ma
 python3 conformance/check_manifest.py path/to/your.manifest.json
 ```
 
-The checkers are pure-stdlib Python 3; the pinned deps enable full JSON Schema
-validation (`--strict` makes a missing dep a hard failure instead of a
-structural-only pass). CI ([`.github/workflows/docs.yml`](.github/workflows/docs.yml))
-runs the same commands plus markdownlint and a relative-link/anchor check
+The checkers are Python 3 scripts that need the pinned deps for JSON Schema
+validation. Without them `check_manifest.py` fails, and `validate.py` checks only
+the structure and says so (`--strict` makes that a failure too). CI
+([`.github/workflows/docs.yml`](.github/workflows/docs.yml)) runs the same commands plus markdownlint and a relative-link/anchor check
 ([`tools/check_links.py`](tools/check_links.py)).
 
 The Apache-2.0 [`skills` corpus](skills/catalog.json) adds portable operational

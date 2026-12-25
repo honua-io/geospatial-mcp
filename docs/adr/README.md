@@ -4,7 +4,7 @@ This directory records **standard-level** decisions for `geospatial-mcp` — how
 the vocabulary, conformance model, and profile boundaries evolve. It is distinct
 from the reference implementation's contributor ADRs, which live in
 [`honua-server`](https://github.com/honua-io/honua-server) under
-`docs/internal/contributor/adr/` and govern how Honua *builds* the reference,
+`docs/adr/` and govern how Honua *builds* the reference,
 not what the *standard* requires.
 
 Numbering aligns with the honua-server contributor ADR a decision adopts or

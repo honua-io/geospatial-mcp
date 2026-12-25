@@ -10,7 +10,7 @@
       "workflowFamilies": ["Analyze", "Publish Data"],
       "coverage": ["choosing-visualization", "anti-patterns"],
       "standardTools": [
-        "list_layers", "query_features", "plan_analysis",
+        "list_layers", "query_features",
         "apply_style_preset", "render_map", "publish_result"
       ]
     },
@@ -32,7 +32,7 @@
       "coverage": ["query-shaping", "anti-patterns"],
       "standardTools": [
         "list_layers", "query_features",
-        "plan_analysis", "validate_plan", "execute_plan"
+        "validate_plan", "execute_plan"
       ]
     },
     {

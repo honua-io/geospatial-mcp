@@ -25,7 +25,8 @@ test("actual canonical Inspector step selects cessation with the complete SDK-eq
   sameObserverAndFixture(inspector);
   assert.equal(inspector.HONUA_MCP_OBSERVER_PGSERVER_APP_NAME,
     "honua-mcp-cert-${{ github.run_id }}-${{ github.run_attempt }}");
-  assert.ok(workflow.includes("Application Name=honua-mcp-cert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"),
+  const startCandidate = await readFile(new URL("../start-candidate.sh", import.meta.url), "utf8");
+  assert.ok(startCandidate.includes("Application Name=honua-mcp-cert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"),
     "observer must select the exact server connection application name");
   const runner = await readFile(new URL("../run-inspector.mjs", import.meta.url), "utf8");
   assert.ok(runner.includes("if (inspectorCancellationRequested(process.env))"), "exercise the selection actually used by the runner");

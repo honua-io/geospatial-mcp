@@ -72,10 +72,10 @@ and a stable `$id` of the form
 
 ## Tool-name prefixing
 
-The standard names tools without a vendor prefix (`plan_analysis`,
-`ground_candidates`, …; see `taxonomy.md`). A conformant server MAY advertise
+The standard names tools without a vendor prefix (`ground_candidates`,
+`validate_plan`, …; see `taxonomy.md`). A conformant server MAY advertise
 the tools under a vendor-namespaced name — the reference implementation
-advertises e.g. `honua_plan_analysis`. The `index.json` lists both the bare
+advertises e.g. `honua_validate_plan`. The `index.json` lists both the bare
 standard name and the reference implementation's advertised name so a harness
 can resolve either. The schemas validate the **argument object**, which is
 prefix-independent.

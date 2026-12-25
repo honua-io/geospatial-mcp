@@ -38,9 +38,14 @@ software:
    Declare the active profiles you support (`base`, and `eo-gpu` if you offer
    Earth Observation async GPU packs). The unshipped `mutation` and `analysis`
    profiles have been withdrawn.
-2. Validate your tool inputs against the published
-   [JSON Schemas](spec/schemas/) with
-   [`conformance/fixtures/validate.py`](conformance/fixtures/validate.py).
+2. Write your tool inputs as [fixtures](conformance/fixtures/README.md#envelope) and
+   validate them against the published [JSON Schemas](spec/schemas/):
+
+   ```sh
+   pip install -r conformance/requirements.txt
+   python3 conformance/fixtures/validate.py --strict path/to/your/fixtures
+   ```
+
 3. Score your manifest with
    [`conformance/check_manifest.py`](conformance/check_manifest.py). Reaching
    **MAPPED** means you invent no vocabulary; **FULL** means you cover every

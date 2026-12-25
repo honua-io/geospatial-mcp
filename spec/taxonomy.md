@@ -20,7 +20,7 @@ Upstream references:
 - [AI Operator Contract](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/developer/AI_OPERATOR_CONTRACT.md)
 - [AI Operator Technical Plan](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_TECHNICAL_PLAN.md)
 - [AI-First Operator Architecture](https://github.com/honua-io/honua-server/blob/1862dfcec975fab720665957c501ab97f41a3738/docs/archive/contributor/AI_OPERATOR_ARCHITECTURE.md)
-- [ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/internal/contributor/adr/0028-ai-data-editing-not-allowed.md) — reconciled by the standard's [ADR-0028: Governed Feature Mutation](../docs/adr/0028-governed-feature-mutation.md)
+- [ADR-0028: AI-Driven Data Editing Is Not Allowed](https://github.com/honua-io/honua-server/blob/trunk/docs/adr/0028-ai-data-editing-not-allowed.md) — reconciled by the standard's [ADR-0028: Governed Feature Mutation](../docs/adr/0028-governed-feature-mutation.md)
 
 ## Standard Version
 
@@ -157,8 +157,8 @@ protocol-specific level.
 
 Geospatial tool families:
 
-- **Intent and planning** -- `plan_analysis`, `ground_candidates`,
-  `clarify_intent`, `validate_plan`
+- **Intent and planning** -- `ground_candidates`, `clarify_intent`,
+  `validate_plan`
 - **Execution** -- `execute_plan`
 - **Style inspection** -- `get_style` (read-only: resolves a canonical
   `StyleRef` — style_id / title / encodings — from the server OGC API – Styles
@@ -293,9 +293,9 @@ fixes, and propose edit plans for human review.
 conformance profile. Historical context remains in
 [docs/adr/0029-direct-geoprocessing-verbs.md](../docs/adr/0029-direct-geoprocessing-verbs.md).
 
-The Analyze family's surface is plan/execute orchestration:
-`plan_analysis` -> `validate_plan` -> `execute_plan`, where each operation is a
-`Geoprocess` plan step.
+The Analyze family's surface is plan/execute orchestration: the client agent
+writes the `AnalysisPlan` from the process catalog, then `validate_plan` ->
+`execute_plan`, where each operation is a `Geoprocess` plan step.
 
 ### Earth Observation Async GPU Packs (EO-GPU Profile)
 
@@ -458,7 +458,6 @@ not read `v1` in this matrix as "available in the reference".
 
 | Tool | Analyze | Publish Data | Build App |
 |---|---|---|---|
-| `plan_analysis` | v1 | -- | -- |
 | `ground_candidates` | v1 | v1 | -- |
 | `clarify_intent` | v1 | v1 | v1 |
 | `validate_plan` | v1 | deferred | deferred |

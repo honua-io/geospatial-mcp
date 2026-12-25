@@ -60,8 +60,8 @@ env:
   # Content-addressed corpus pins: git tree hashes of conformance/ and spec/.
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
-  CONFORMANCE_CORPUS_TREE: "dfe485df7ab37c434fc2ae01a3713b3d7e366319"
-  SPEC_TREE: "eb52e3209d8cafc7b96e4e5cd95f01bfacc623c0"
+  CONFORMANCE_CORPUS_TREE: "25971ddabac686ac3b8a2af405a91fbed2c47d0c"
+  SPEC_TREE: "e994be86b87884df495c3b94fbe7586cb1bf8122"
   PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
   PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
 
@@ -73,7 +73,7 @@ permissions:
 jobs:
   certify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     services:
       postgres:
         # honua-server's location fixture (tests/seed/sdk-protocol-v1) routes over pgRouting; the
@@ -98,6 +98,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_TIER: ${{ inputs.tier }}
+          NIGHTLY_DISPATCH_ID: ${{ inputs.nightly_dispatch_id }}
           INPUT_IMAGE: ${{ inputs.server_image }}
           INPUT_SOURCE_SHA: ${{ inputs.server_source_sha }}
           INPUT_SEED_REF: ${{ inputs.server_seed_ref }}
@@ -109,6 +110,10 @@ jobs:
           tier="${INPUT_TIER:-pr}"
           [[ "${EVENT_NAME}" == schedule ]] && tier=nightly
           [[ "${EVENT_NAME}" == pull_request || "${EVENT_NAME}" == push ]] && tier=pr
+          if [[ "${tier}" == pr && -n "${NIGHTLY_DISPATCH_ID}" ]]; then
+            echo '::error::A nightly dispatch must select the nightly or release tier: the pr tier certifies nothing.'
+            exit 1
+          fi
           image="${INPUT_IMAGE:-${PINNED_SERVER_IMAGE}}"
           source_sha="${INPUT_SOURCE_SHA:-${PINNED_SERVER_SOURCE_SHA}}"
           seed_ref="${INPUT_SEED_REF:-${source_sha}}"
@@ -363,11 +368,12 @@ jobs:
             fi
           done
 
-      - name: Derive declared skew and explicit owned authorization before candidate boot
+      - name: Write the options of both candidates before the first boot
         env:
           HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OPS_ENV_FILE: ${{ runner.temp }}/mcp-ops-declared-options.env
+          HONUA_MCP_OWNED_AUTHORIZATION_ENV_FILE: ${{ runner.temp }}/mcp-owned-authorization-options.env
           HONUA_NIGHTLY_DISPATCH_ID: ${{ inputs.nightly_dispatch_id || '' }}
         shell: bash
         run: |
@@ -375,14 +381,18 @@ jobs:
           node --input-type=module <<'JS'
           import { writeFileSync } from "node:fs";
           import { prepareOpsEventsConfiguration } from "./certification/ops-events-validation.mjs";
-          import { composeOwnedCandidateEnvironment } from "./certification/deployment-workspace-validation.mjs";
+          import { candidateEnvironments } from "./certification/deployment-workspace-validation.mjs";
           const declared = prepareOpsEventsConfiguration();
-          const composed = composeOwnedCandidateEnvironment(declared.environment);
-          writeFileSync(process.env.HONUA_MCP_OPS_ENV_FILE, composed.lines.join("\n") + "\n", { mode: 0o600, flag: "wx" });
-          writeFileSync("certification/artifacts/owned-authorization-declaration.json", JSON.stringify(composed.declaration, null, 2) + "\n");
+          const { installDefaults, ownedAuthorization, declaration } = candidateEnvironments(declared.environment);
+          writeFileSync(process.env.HONUA_MCP_OPS_ENV_FILE, installDefaults.join("\n") + "\n", { mode: 0o600, flag: "wx" });
+          writeFileSync(process.env.HONUA_MCP_OWNED_AUTHORIZATION_ENV_FILE, ownedAuthorization.join("\n") + "\n", { mode: 0o600, flag: "wx" });
+          writeFileSync("certification/artifacts/owned-authorization-declaration.json", JSON.stringify(declaration, null, 2) + "\n");
           writeFileSync("certification/artifacts/ops-events-declaration.json", JSON.stringify(declared, null, 2) + "\n");
           JS
-          echo "HONUA_MCP_OPS_ENV_FILE=${HONUA_MCP_OPS_ENV_FILE}" >> "${GITHUB_ENV}"
+          {
+            echo "HONUA_MCP_OPS_ENV_FILE=${HONUA_MCP_OPS_ENV_FILE}"
+            echo "HONUA_MCP_OWNED_AUTHORIZATION_ENV_FILE=${HONUA_MCP_OWNED_AUTHORIZATION_ENV_FILE}"
+          } >> "${GITHUB_ENV}"
 
       - name: Start exact Honua server image
         env:
@@ -392,30 +402,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          key="$(head -c 32 /dev/urandom | base64)"
-          salt="$(head -c 16 /dev/urandom | base64)"
           # Production durable operations wrap their key ring and saved connections with managed
           # keys. Use the candidate's own disposable KMS test service, fetched at its exact source.
           kms_script="${RUNNER_TEMP}/start-test-kms.sh"
           gh api -H 'Accept: application/vnd.github.raw+json' \
             "repos/honua-io/honua-server/contents/scripts/ci/start-test-kms.sh?ref=${SERVER_SOURCE_SHA}" > "${kms_script}"
-          kms_env="${RUNNER_TEMP}/honua-test-kms.env"
-          bash "${kms_script}" honua-test-kms > "${kms_env}"
+          export HONUA_CERT_KMS_ENV_FILE="${RUNNER_TEMP}/honua-test-kms.env"
+          bash "${kms_script}" honua-test-kms > "${HONUA_CERT_KMS_ENV_FILE}"
+          echo "HONUA_CERT_KMS_ENV_FILE=${HONUA_CERT_KMS_ENV_FILE}" >> "${GITHUB_ENV}"
           # Boot against the extension-only database so the server's own migrations own the
           # schema; the seed is applied afterwards (as honua-server's setup-honua-server does).
-          # The corpus proves anonymous handshake, empty anonymous catalog and per-call refusal, so
-          # run the documented open-discovery mode rather than the Production 401-at-initialize default.
-          docker run -d --name honua-server --network host             -e ASPNETCORE_ENVIRONMENT=Production             -e Licensing__Mode=Disabled             -e Mcp__RequireAuthForDiscovery=false             --env-file "${kms_env}"             -e Jobs__RequireDurableStore=true             -e ConnectionStrings__DefaultConnection="Host=localhost;Database=honua_test;Username=honua;Password=${HONUA_CERT_DB_PASSWORD};Application Name=honua-mcp-cert-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"             -e Security__ConnectionEncryption__MasterKey="${key}"             -e Security__ConnectionEncryption__Salt="${salt}"             -e HONUA_ADMIN_PASSWORD="Ci-Protocol-Api-Key-2026!"             -e Kestrel__Endpoints__Http__Url="http://+:8080"             -e Kestrel__Endpoints__Http__Protocols="Http1"             --env-file "${HONUA_MCP_OPS_ENV_FILE}" --env-file "${HONUA_MCP_LOCATION_ENV_FILE}" "${SERVER_IMAGE}"
-          for i in $(seq 1 60); do
-            [[ "$(curl -s --max-time 5 -o /dev/null -w '%{http_code}' http://localhost:8080/healthz/ready || true)" == 200 ]] && exit 0
-            if [[ "$(docker inspect -f '{{.State.Running}}' honua-server 2>/dev/null || true)" != true ]]; then
-              echo '::error::Honua server container exited before becoming ready.'
-              break
-            fi
-            sleep 3
-          done
-          docker logs honua-server || true
-          exit 1
+          certification/start-candidate.sh "${HONUA_MCP_OPS_ENV_FILE}"
 
       - name: Verify observed deployment mode and durable job substrate
         env:
@@ -545,18 +542,6 @@ jobs:
           HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
         run: node run-planning.mjs
 
-      - name: Cancel an actual Running owned job through both canonical clients
-        id: direct-cancel
-        if: always() && steps.render-bootstrap.outcome == 'success' && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
-        continue-on-error: true
-        working-directory: certification
-        env:
-          HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
-          HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
-          HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
-        run: node run-direct-cancel.mjs
-
       - name: Run grounded intent, clarification and declared status with both distributed clients
         id: grounding-status
         if: always() && steps.render-bootstrap.outcome == 'success' && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
@@ -637,12 +622,55 @@ jobs:
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node run-publish-results.mjs
 
-      - name: Run complete original deployment workspace two-client cohort
-        id: deployment-workspace
-        if: always() && steps.render-bootstrap.outcome == 'success' && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
+      - name: Replace the candidate with one that enforces the owned authorization declaration
+        id: owned-authorization-candidate
+        if: always() && steps.render-bootstrap.outcome == 'success'
+        continue-on-error: true
+        env:
+          SERVER_IMAGE: ${{ steps.identity.outputs.image }}
+          PGPASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker stop honua-server
+          docker rename honua-server honua-server-install-defaults
+          psql -h localhost -U honua -d postgres -v ON_ERROR_STOP=1 -c 'DROP DATABASE honua_test WITH (FORCE)' -c 'CREATE DATABASE honua_test'
+          psql -h localhost -U honua -d honua_test -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS postgis' -c 'CREATE EXTENSION IF NOT EXISTS postgis_raster'
+          certification/start-candidate.sh "${HONUA_MCP_OWNED_AUTHORIZATION_ENV_FILE}"
+          psql -h localhost -U honua -d honua_test -v ON_ERROR_STOP=1 -f .certification/base-schema.sql
+
+      - name: Provision the authored fixture on the owned authorization candidate
+        id: owned-authorization-bootstrap
+        if: always() && steps.owned-authorization-candidate.outcome == 'success'
+        continue-on-error: true
+        env:
+          HONUA_MCP_RENDER_BOOTSTRAP: ${{ github.workspace }}/certification/artifacts/owned-authorization-bootstrap.json
+          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
+          HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
+          HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
+        run: node --input-type=module -e 'import { bootstrapRender } from "./certification/render-validation.mjs"; bootstrapRender();'
+
+      - name: Cancel an actual Running owned job through both canonical clients
+        id: direct-cancel
+        if: always() && steps.owned-authorization-bootstrap.outcome == 'success' && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
         continue-on-error: true
         working-directory: certification
         env:
+          HONUA_MCP_OWNED_AUTHORIZATION_BOOTSTRAP: ${{ github.workspace }}/certification/artifacts/owned-authorization-bootstrap.json
+          HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
+          HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
+          HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
+          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+        run: node run-direct-cancel.mjs
+
+      - name: Run complete original deployment workspace two-client cohort
+        id: deployment-workspace
+        if: always() && steps.owned-authorization-bootstrap.outcome == 'success' && steps.sdk.outcome != 'skipped' && steps.inspector.outcome != 'skipped'
+        continue-on-error: true
+        working-directory: certification
+        env:
+          HONUA_MCP_OWNED_AUTHORIZATION_BOOTSTRAP: ${{ github.workspace }}/certification/artifacts/owned-authorization-bootstrap.json
           HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
@@ -653,15 +681,8 @@ jobs:
 
       - name: Refuse any public geocoder egress
         if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Certification must never send addresses to a public service. The candidate logs every
-          # outbound HttpClient request URI; any Nominatim/OpenStreetMap request fails the job.
-          if docker logs honua-server 2>&1 | grep -Eiq 'openstreetmap\.org|nominatim\.'; then
-            echo '::error::The candidate contacted a public geocoder during certification.'
-            exit 1
-          fi
+        # Certification must never send addresses to a public service.
+        run: certification/check-geocoder-egress.sh honua-server-install-defaults honua-server
 
       - name: Emit normalized digest-bound fragment
         # Both client lanes must have run; an earlier failure already fails the job.
@@ -673,6 +694,7 @@ jobs:
           CUT_AT: ${{ steps.identity.outputs.cut-at }}
           STARTED_AT: ${{ steps.identity.outputs.started-at }}
           RUNTIME_ENVIRONMENT: Production
+          HONUA_MCP_OWNED_AUTHORIZATION_BOOTSTRAP: ${{ github.workspace }}/certification/artifacts/owned-authorization-bootstrap.json
           HONUA_NIGHTLY_DISPATCH_ID: ${{ inputs.nightly_dispatch_id || '' }}
         shell: bash
         run: |
@@ -727,6 +749,7 @@ jobs:
             certification/artifacts/*.canonical-style.raw.json.setup.json
             certification/artifacts/*.installed-client-control.json
             certification/artifacts/render-bootstrap.json
+            certification/artifacts/owned-authorization-bootstrap.json
             certification/artifacts/deployment-prerequisites.json
             certification/.plan-validation/source-binding.json
             certification/.render-validation/source-binding.json
@@ -770,7 +793,23 @@ jobs:
       - name: Enforce MCP certification failure semantics
         if: always()
         run: |
-          if [[ "${{ steps.roster.outcome }}" != "success" || "${{ steps.roster.outputs.status }}" != "pass" || "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
+          if [[ "${{ steps.roster.outcome }}" != "success" || "${{ steps.roster.outputs.status }}" != "pass" || "${{ steps.deployment-workspace.outcome }}" != "success" || "${{ steps.cancellation-harness.outcome }}" != "success" || "${{ steps.render-bootstrap.outcome }}" != "success" || "${{ steps.owned-authorization-candidate.outcome }}" != "success" || "${{ steps.owned-authorization-bootstrap.outcome }}" != "success" || "${{ steps.sdk.outcome }}" != "success" || "${{ steps.inspector.outcome }}" != "success" || "${{ steps.planning.outcome }}" != "success" || "${{ steps.direct-cancel.outcome }}" != "success" || "${{ steps.ingest-publish.outcome }}" != "success" || "${{ steps.canonical-style.outcome }}" != "success" || "${{ steps.execute-plan.outcome }}" != "success" || "${{ steps.ops-events-setup.outcome }}" != "success" || "${{ steps.ops-events.outcome }}" != "success" || "${{ steps.grounding-status.outcome }}" != "success" || "${{ steps.publish-result.outcome }}" != "success" || "${{ steps.location-fixture.outcome }}" != "success" || "${{ steps.location-seed.outcome }}" != "success" ]]; then
             echo "MCP certification runner step(s) failed; downstream workflows must not pass this lane as green."
             exit 1
           fi
+
+      - name: Require a complete certificate
+        if: always()
+        env:
+          EXECUTED_TIER: ${{ steps.identity.outputs.tier }}
+        run: node certification/check-certificate.mjs artifacts/mcp/protocol-certification-fragment.json "${EXECUTED_TIER}"
+
+      - name: Require that receipts name the tested contract
+        # A pull request run issues no receipts.
+        if: always() && steps.identity.outputs.tier != 'pr'
+        shell: bash
+        run: |
+          set -euo pipefail
+          revision="$(node --input-type=module -e 'import { CORPUS_SHA } from "./certification/requirements.mjs"; process.stdout.write(CORPUS_SHA);')"
+          git fetch --no-tags --depth=1 origin "${revision}"
+          node certification/check-contract-revision.mjs

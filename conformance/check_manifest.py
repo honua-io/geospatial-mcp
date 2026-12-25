@@ -23,8 +23,8 @@ It then reports a conformance LEVEL:
                implementation must clear.
   * FULL     — MAPPED, and every standard tool family AND resource family
                marked `implemented` in the index is advertised by the manifest.
-               Resource families marked `known-gap` (e.g. Style, Theme, Map
-               template — not yet served by the reference) are reported as
+               Resource families marked `known-gap` (e.g. Result artifact, Map,
+               App — not served by the reference) are reported as
                informational notes and do not reduce the level, exactly as for
                known-gap tools.
 

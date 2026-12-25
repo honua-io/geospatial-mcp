@@ -31,7 +31,7 @@ export function verifiedDeploymentWorkspaceSource() {
   }
   return { directory, sourceSha: pins.sourceSha,
     sha256: Object.fromEntries(names.slice(1).map(name => [name, pins.sha256[prefix + name]])),
-    bootstrapPath: process.env.HONUA_MCP_RENDER_BOOTSTRAP ?? fileURLToPath(new URL("./artifacts/render-bootstrap.json", import.meta.url)) };
+    bootstrapPath: process.env.HONUA_MCP_OWNED_AUTHORIZATION_BOOTSTRAP ?? process.env.HONUA_MCP_RENDER_BOOTSTRAP ?? fileURLToPath(new URL("./artifacts/render-bootstrap.json", import.meta.url)) };
 }
 
 const initial = verifiedDeploymentWorkspaceSource();
@@ -59,13 +59,16 @@ export function prepareOwnedAuthorizationConfiguration() {
     nonDefaultOwnedFixture: true, candidateQualified: false };
 }
 
-export function composeOwnedCandidateEnvironment(controlPlaneEnvironment) {
+/** Certified rows run on `installDefaults`; only the journeys that need several tenants run on `ownedAuthorization`. */
+export function candidateEnvironments(controlPlaneEnvironment) {
   if (!controlPlaneEnvironment || typeof controlPlaneEnvironment !== "object" || Array.isArray(controlPlaneEnvironment)) throw new Error("safe ControlPlane environment required");
   const entries = Object.entries(controlPlaneEnvironment);
   if (!entries.length || entries.some(([key, value]) => !/^ControlPlane__[A-Za-z0-9_]+$/.test(key)
       || typeof value !== "string" || /[\r\n\0]/.test(value))) throw new Error("unsafe ControlPlane environment framing");
   const declaration = prepareOwnedAuthorizationConfiguration();
-  return { declaration, lines: [...entries, ...Object.entries(declaration.environment)].map(([key, value]) => `${key}=${value}`) };
+  const lines = (options) => options.map(([key, value]) => `${key}=${value}`);
+  return { declaration, installDefaults: lines(entries),
+    ownedAuthorization: lines([...entries, ...Object.entries(declaration.environment)]) };
 }
 
 export function deploymentWorkspaceCohortScenarios(records, clients, results) {

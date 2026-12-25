@@ -92,11 +92,6 @@
       "workflowFamily": "Results"
     },
     {
-      "standardName": "plan_analysis",
-      "advertisedName": "honua_plan_analysis",
-      "workflowFamily": "Planning"
-    },
-    {
       "standardName": "platform_release_status",
       "advertisedName": "honua_platform_release_status",
       "workflowFamily": "Results"
@@ -158,6 +153,10 @@
     {
       "family": "Published service",
       "uriForm": "honua://published-services/{published_service_id}"
+    },
+    {
+      "family": "Style",
+      "uriForm": "honua://styles/{style_id}"
     },
     {
       "family": "Workspace",

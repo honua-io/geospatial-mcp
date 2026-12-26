@@ -192,7 +192,7 @@ resource families and conformance profiles are renamed outright, with no
 deprecated aliases: `index.json` and the manifest checker accept only the
 current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
-The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacement.
+[retired-names registry](retired-names.md) lists each former name with its replacement or removal note.
 
 The reference implementation does not serve the Map and App review tools or the
 draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server

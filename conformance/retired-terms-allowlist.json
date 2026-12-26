@@ -140,6 +140,54 @@
       "rule": "map-app-identifier",
       "line": "(`bundleArtifactId` vs `bundleArtifactRef`, `mapPackageId` vs",
       "reason": "Quotes a historical upstream document's spelling verbatim."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "studio-package-prose",
+      "line": "| `Map package` | `Map` | resource family |",
+      "reason": "Retired-names registry: maps each former name to its replacement."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "studio-package-prose",
+      "line": "| `App package` | `App` | resource family |",
+      "reason": "Retired-names registry: maps each former name to its replacement."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "studio-package-prose",
+      "line": "| `resources/map-package.schema.json` | `resources/map.schema.json` | schema |",
+      "reason": "Retired-names registry: maps each former name to its replacement."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "studio-package-prose",
+      "line": "| `resources/app-package.schema.json` | `resources/app.schema.json` | schema |",
+      "reason": "Retired-names registry: maps each former name to its replacement."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "retired-tool-name",
+      "line": "- Former package-prefixed tool names: `create_map_package`,",
+      "reason": "Retired-names registry: lists removed former tool names."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "retired-tool-name",
+      "line": "`refine_map_package`, `preview_map_package`, `create_app_package`,",
+      "reason": "Retired-names registry: lists removed former tool names."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "retired-tool-name",
+      "line": "`preview_app_package`, `validate_package`, and `preview_package`.",
+      "reason": "Retired-names registry: lists removed former tool names."
+    },
+    {
+      "path": "spec/retired-names.md",
+      "rule": "composition-profile-name",
+      "line": "- The `interactivity` profile (formerly `composition`): `add_control`,",
+      "reason": "Retired-names registry: records removed profile name."
     }
   ]
 }

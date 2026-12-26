@@ -13,10 +13,13 @@ CONFORMANCE_STRICT=1) makes that an error, so CI never passes without validation
 Exit code 0 means that at least one fixture was checked and none failed.
 """
 import argparse
+from datetime import datetime
 import json
 import os
 from pathlib import Path
+import re
 import sys
+from urllib.parse import urlsplit
 
 FIXTURE_ROOT = Path(__file__).resolve().parent
 SCHEMA_ROOT = FIXTURE_ROOT.parents[1] / "spec" / "schemas"
@@ -25,11 +28,39 @@ ENVELOPE = ("id", "schemaRef", "inputs", "expected", "canonicalRefs")
 # spec/conformance.md §2.3
 EXPECTED_SHAPES = ("emit_plan", "plan_validation", "tool_result", "emit_clarification",
                    "resource_projection", "metadata_cache_state", "geoprocessing_error")
+RFC3339_DATE_TIME_RE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})$"
+)
+URI_SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*$")
+
+
+def _reject_json_constant(constant):
+    raise ValueError(f"non-standard JSON constant {constant!r} is not allowed")
 
 
 def load_json(path):
     with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return json.load(fh, parse_constant=_reject_json_constant)
+
+
+def _is_rfc3339_datetime(value):
+    if not isinstance(value, str) or not RFC3339_DATE_TIME_RE.match(value):
+        return False
+    normalized = value[:-1] + "+00:00" if value[-1] in ("Z", "z") else value
+    try:
+        datetime.fromisoformat(normalized)
+    except ValueError:
+        return False
+    return True
+
+
+def _is_valid_uri(value):
+    if not isinstance(value, str) or not value:
+        return False
+    if any(ch.isspace() or ord(ch) < 0x21 or ord(ch) == 0x7F for ch in value):
+        return False
+    parts = urlsplit(value)
+    return bool(parts.scheme and URI_SCHEME_RE.match(parts.scheme))
 
 
 def load_schemas():
@@ -38,8 +69,11 @@ def load_schemas():
     for path in sorted(SCHEMA_ROOT.rglob("*.schema.json")):
         try:
             schema = load_json(path)
-        except ValueError as exc:
+        except (OSError, ValueError) as exc:
             errors.append(f"schema {path}: invalid JSON: {exc}")
+            continue
+        if not isinstance(schema, dict):
+            errors.append(f"schema {path}: schema root must be a JSON object")
             continue
         schemas[path.relative_to(SCHEMA_ROOT).as_posix()] = schema
         if schema.get("$schema") != DIALECT:
@@ -53,7 +87,20 @@ def schema_registry(schema_root):
 
     schemas = map(load_json, Path(schema_root).rglob("*.schema.json"))
     return Registry().with_resources(
-        (schema["$id"], Resource.from_contents(schema)) for schema in schemas if "$id" in schema)
+        (schema["$id"], Resource.from_contents(schema))
+        for schema in schemas
+        if isinstance(schema, dict) and "$id" in schema
+    )
+
+
+def _format_checker():
+    from jsonschema import Draft202012Validator, FormatChecker
+
+    checker = FormatChecker()
+    checker.checkers.update(Draft202012Validator.FORMAT_CHECKER.checkers)
+    checker.checks("date-time")(_is_rfc3339_datetime)
+    checker.checks("uri")(_is_valid_uri)
+    return checker
 
 
 def input_validator(schemas):
@@ -61,7 +108,10 @@ def input_validator(schemas):
     from jsonschema import Draft202012Validator
 
     registry = schema_registry(SCHEMA_ROOT)
-    return lambda name, inputs: Draft202012Validator(schemas[name], registry=registry).validate(inputs)
+    checker = _format_checker()
+    return lambda name, inputs: Draft202012Validator(
+        schemas[name], registry=registry, format_checker=checker
+    ).validate(inputs)
 
 
 def misnamed_fixtures(folder):
@@ -105,7 +155,7 @@ def check_fixture(path, schemas, validate_inputs):
     """Returns the schema that the fixture names, and what is wrong with the fixture."""
     try:
         fixture = load_json(path)
-    except ValueError as exc:
+    except (OSError, ValueError) as exc:
         return None, [f"fixture {path}: invalid JSON: {exc}"]
     errors = envelope_errors(fixture, schemas)
     if not errors and validate_inputs:

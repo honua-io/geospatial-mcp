@@ -50,9 +50,20 @@ def _is_positive_int(value: object) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
+def _reject_json_constant(constant: str) -> None:
+    raise ValueError(f"non-standard JSON constant {constant!r} is not allowed")
+
+
+def _is_within_root(path: Path, repo_root: Path) -> bool:
+    return path.resolve().is_relative_to(repo_root.resolve())
+
+
 def _load_manifest(manifest_path: Path) -> tuple[dict[str, object] | None, list[str]]:
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8"),
+            parse_constant=_reject_json_constant,
+        )
     except OSError as exc:
         return None, [f"cannot read provenance manifest {manifest_path}: {exc}"]
     except ValueError as exc:
@@ -73,15 +84,23 @@ def _discover_group_files(repo_root: Path, group_id: str, scan: dict[str, object
     if not isinstance(recursive, bool):
         raise ValueError(f"group {group_id!r} scan.recursive must be a boolean")
 
+    repo_root_resolved = repo_root.resolve()
     discovered: set[str] = set()
     for root_rel in roots:
         if not _is_safe_relative(root_rel):
             raise ValueError(f"group {group_id!r} scan root is not a safe relative path: {root_rel!r}")
         root_path = repo_root / root_rel
+        if not _is_within_root(root_path, repo_root_resolved):
+            raise ValueError(f"group {group_id!r} scan root resolves outside repository root: {root_rel!r}")
         if not root_path.is_dir():
             raise ValueError(f"group {group_id!r} scan root does not exist: {root_rel}")
         iterator = root_path.rglob("*") if recursive else root_path.iterdir()
         for candidate in iterator:
+            if not _is_within_root(candidate, repo_root_resolved):
+                raise ValueError(
+                    f"group {group_id!r} scan entry resolves outside repository root: "
+                    f"{candidate.relative_to(repo_root).as_posix()!r}"
+                )
             if candidate.is_file() and any(candidate.name.endswith(suffix) for suffix in suffixes):
                 discovered.add(candidate.relative_to(repo_root).as_posix())
     return discovered
@@ -136,6 +155,9 @@ def _verify_group_files(repo_root: Path, group_id: str, files: object) -> tuple[
             continue
         manifested.add(rel_path)
         full_path = repo_root / rel_path
+        if not _is_within_root(full_path, repo_root.resolve()):
+            errors.append(f"group {group_id!r} file {rel_path!r} resolves outside repository root")
+            continue
         if not full_path.is_file():
             errors.append(f"group {group_id!r} missing file: {rel_path}")
             continue

@@ -23,14 +23,16 @@ Exit code 0 = every internal relative link (and anchor) resolves; 1 otherwise.
 import os
 import re
 import sys
+from urllib.parse import unquote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, ".."))
 
 # Markdown inline link target: the (...) part of [text](target).
 LINK_RE = re.compile(r"\]\(([^)]+)\)")
+INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.*?)(?<!`)\1")
 ATX_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE_RE = re.compile(r"^\s*(```+|~~~+)")
+FENCE_RE = re.compile(r"^ {0,3}(```+|~~~+)(.*)$")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 # Punctuation github-slugger strips outright: the two Unicode general/supplemental
 # punctuation blocks plus an explicit ASCII set. Space, hyphen, underscore and
@@ -77,18 +79,26 @@ def markdown_outside_fences(text):
     lines = []
     in_fence = False
     fence_marker = None
+    fence_len = 0
     for line in text.splitlines(keepends=True):
         fence = FENCE_RE.match(line)
         if fence:
-            marker = fence.group(1)[0]
+            run, info = fence.group(1), fence.group(2)
+            marker = run[0]
             if not in_fence:
-                in_fence, fence_marker = True, marker
-            elif marker == fence_marker:
-                in_fence, fence_marker = False, None
-            continue
+                in_fence, fence_marker, fence_len = True, marker, len(run)
+                continue
+            if marker == fence_marker and len(run) >= fence_len and info.strip() == "":
+                in_fence, fence_marker, fence_len = False, None, 0
+                continue
         if not in_fence:
             lines.append(line)
     return "".join(lines)
+
+
+def _strip_inline_code(text):
+    """Remove backtick-delimited inline code spans so doc examples aren't treated as links."""
+    return INLINE_CODE_RE.sub("", text)
 
 
 def iter_md_files(roots):
@@ -109,32 +119,43 @@ def check_links(roots, repo_root=REPO):
     broken = []
     checked = 0
 
+    real_repo_root = os.path.realpath(repo_root)
     for md in iter_md_files(roots):
         base_dir = os.path.dirname(md)
         with open(md, "r", encoding="utf-8") as fh:
             text = fh.read()
-        for raw in LINK_RE.findall(markdown_outside_fences(text)):
+        scannable = _strip_inline_code(markdown_outside_fences(text))
+        for raw in LINK_RE.findall(scannable):
             target = raw.strip()
             # Drop an optional link title:  [t](path "title")
             if not target.startswith("#") and " " in target:
                 target = target.split(" ", 1)[0]
-            if not target or target.startswith(SKIP_PREFIXES):
+            if not target or target.lower().startswith(SKIP_PREFIXES):
                 continue
 
             path_part, _, fragment = target.partition("#")
-            path_part = path_part.split("?", 1)[0]
+            path_part = unquote(path_part.split("?", 1)[0])
 
             if path_part == "":
                 resolved = md  # same-file anchor
             else:
                 resolved = os.path.normpath(os.path.join(base_dir, path_part))
+                real_resolved = os.path.realpath(resolved)
+                try:
+                    escapes = os.path.commonpath([real_repo_root, real_resolved]) != real_repo_root
+                except ValueError:
+                    escapes = True
+                if escapes:
+                    broken.append(
+                        f"{os.path.relpath(md, repo_root)} -> {target} (escapes repository root)")
+                    continue
                 if not os.path.exists(resolved):
                     broken.append(
                         f"{os.path.relpath(md, repo_root)} -> {target} (file not found)")
                     continue
 
             checked += 1
-            if fragment and resolved.endswith(".md"):
+            if fragment and resolved.lower().endswith(".md"):
                 if resolved not in anchor_cache:
                     anchor_cache[resolved] = heading_anchors(resolved)
                 if fragment not in anchor_cache[resolved]:

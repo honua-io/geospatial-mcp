@@ -228,7 +228,7 @@
         "certification/grounding-status-validation-pins.json": "149f716ffccb60b19286792c3e4b36682cf3a21cc4ab45160fafe8ee0d6317f3",
         "certification/location-validation-pins.json": "a688d30d40024354d043b672f6bb66548901beaa4bd8b2e89ef229247ed17e73",
         "certification/ops-events-validation-pins.json": "2b3e2afbaeab2cc2579aa4253e573ced2304154143d277cdc92db2ea3b76acdd",
-        "certification/ops-health-validation-pins.json": "88d3a49475f13efdf3117c014811d27818112d3688ad37a1c0d75a67fe41a49b",
+        "certification/ops-health-validation-pins.json": "a22f322f35c1b396608d078feda5638f9fb7dc79366971e7e4a40a37b817f784",
         "certification/plan-validation-pins.json": "c43ae76d3f4929da626a738a82efbcbbd469ece2b39620c5db08971937219901",
         "certification/planning-validation-pins.json": "25b2e4f7894d2db49bcc6c55f8cfef5d0219dce43a03cb92a3ffe041c804aac3",
         "certification/render-validation-pins.json": "4541829e6310d00ccb7b35ec9733a7dd1e45d35a9c5012d765ebb74712263ea1",

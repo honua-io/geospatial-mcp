@@ -1,0 +1,60 @@
+{
+  "id": "ops-health.snapshot.zero-error-rate",
+  "schemaRef": "resources/ops-health.schema.json",
+  "validates": "inputs",
+  "uri": "honua://ops/health",
+  "inputs": {
+    "generatedAt": "2026-07-07T09:10:00+00:00",
+    "overallStatus": "Healthy",
+    "health": {
+      "status": "Healthy",
+      "totalDurationMs": 15.1,
+      "entries": [
+        { "name": "database", "status": "Healthy", "durationMs": 6.0 }
+      ]
+    },
+    "servingLatency": {
+      "windowSeconds": 300,
+      "clusterReplicaCount": 2,
+      "protocols": [
+        { "protocol": "geoservices", "requestCount": 120, "errorCount": 0, "errorRate": 0.0, "p50Ms": 10.0, "p95Ms": 32.0, "p99Ms": 45.0, "maxMs": 80.0 }
+      ]
+    },
+    "geoprocessing": {
+      "totalActive": 0,
+      "available": true,
+      "buckets": []
+    },
+    "alertDispatch": {
+      "dispatcherRunning": true,
+      "dispatcherEnabled": true,
+      "storagePollFailing": false,
+      "pendingCount": 0,
+      "deadLetteredCount": 0
+    },
+    "deploy": {
+      "status": "ready",
+      "readyForCoordinatedDeploy": true,
+      "pendingMigrationsCount": 0,
+      "pendingContractScriptsCount": 0,
+      "platformRelease": {
+        "releaseVersion": "2026.07.01",
+        "releaseDeclared": true,
+        "isCoVersioned": true,
+        "skewedIds": []
+      }
+    },
+    "database": {
+      "connectionPoolUtilization": 0.25,
+      "hasConnectionPoolData": true,
+      "activeConnections": 8,
+      "connectionAcquisitionTimeouts": 0,
+      "connectionAcquisitionFailures": 0,
+      "cacheHitRatio": 0.95,
+      "cacheLookups": 120,
+      "errorRate": 0
+    }
+  },
+  "expected": "resource_projection",
+  "canonicalRefs": ["OpsHealthSnapshotResponse"]
+}

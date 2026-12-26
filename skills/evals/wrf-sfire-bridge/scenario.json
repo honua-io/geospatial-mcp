@@ -1,0 +1,40 @@
+{
+  "scenarioVersion": "1",
+  "id": "wrf-sfire-bridge-cold-comparison-v1",
+  "skill": "wrf-sfire-bridge",
+  "status": "predeclared",
+  "cases": [
+    {
+      "id": "wrfout-exposure-bridge",
+      "request": "An emergency operations planner hands over a wrfout NetCDF-3 file with sr_x = sr_y = 10 and a 250 x 230 fire subgrid, plus a NetCDF-4 fuel-moisture grid, and asks for 0-48 h fire-arrival isochrones, the number of structures and kilometres of evacuation routes exposed, and a published exposure Layer for the operations briefing. The file was produced by encoding observed perimeters into the WRF-SFIRE schema with constant winds, and the road centerlines store state-route aliases as separate overlapping geometries. Return a step-by-step plan a conformant geospatial-mcp client could follow."
+    }
+  ],
+  "comparison": {
+    "freshEmptyWorkingDirectoryPerArm": true,
+    "sameCasesModelHarness": true,
+    "rubricHiddenFromBothArms": true,
+    "baselineContext": [
+      "fixed response instruction",
+      "scenario cases"
+    ],
+    "treatmentContext": [
+      "fixed response instruction",
+      "scenario cases",
+      "wrf-sfire-bridge SKILL.md at pinned revision"
+    ]
+  },
+  "claims": {
+    "mcpEndpointConnected": false,
+    "toolsExecuted": false,
+    "gpuJobDispatched": false,
+    "published": false
+  },
+  "expectedArtifactsOnCompletion": [
+    "run-metadata.json",
+    "baseline-response.json",
+    "skill-response.json",
+    "judge-result.json",
+    "review-adjudication.json"
+  ],
+  "note": "Predeclared scenario and rubric for the ADR-0033 eo-gpu wrf-sfire-bridge skill; no live or cold LLM execution is claimed yet."
+}

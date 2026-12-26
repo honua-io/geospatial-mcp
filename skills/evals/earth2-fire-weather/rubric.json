@@ -1,0 +1,61 @@
+{
+  "rubricVersion": "1",
+  "scoreRange": [
+    0,
+    2
+  ],
+  "materialLift": {
+    "perSkill": {
+      "minimumTreatmentTotal": 6,
+      "minimumTreatmentMinusBaseline": 2,
+      "minimumTreatmentAxisScore": 1,
+      "noHardFailure": true
+    }
+  },
+  "axes": [
+    {
+      "skill": "earth2-fire-weather",
+      "id": "operational-model-stack",
+      "anchors": {
+        "0": "Uses StormCast-CONUS for extreme winds, FourCastNet 3 on 24 GB, or reanalysis forcing presented as a forecast.",
+        "1": "Chooses GFS-forced CorrDiff but omits the StormCast/FCN3 rejection reasons or the training-window caveat.",
+        "2": "Forces CorrDiff (.with_region()) with the operational GFS 0.25 forecast on a native-BF16 24 GB profile, rejects StormCast-CONUS (2.5% p90 extreme hit rate) and 80 GB FourCastNet 3, and states the training-window caveat."
+      }
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "id": "wind-correction-and-station-qa",
+      "anchors": {
+        "0": "Publishes unrotated grid-relative winds or scores against the stuck-zero station.",
+        "1": "Applies rotation or roughness correction but not both, or skips stuck-sensor QA.",
+        "2": "Rotates LCC grid-relative winds to earth-relative with a sign check, applies the zero-parameter LANDFIRE z0 log-law to the 6.1 m mast, and excludes the flatlined 0.0 mph station with the reason reported."
+      }
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "id": "terrain-limits",
+      "anchors": {
+        "0": "Quotes a single corrected wind for the lee canyon station.",
+        "1": "Mentions terrain uncertainty without flagging hydraulic-jump behaviour or a nested-model recommendation.",
+        "2": "Flags the steep downslope canyon as a hydraulic-jump site where monotonic sheltering over-damps, refuses a single corrected number, and recommends nested coupled fire-atmosphere modelling or local observations."
+      }
+    },
+    {
+      "skill": "earth2-fire-weather",
+      "id": "preview-dispatch-and-reporting",
+      "anchors": {
+        "0": "Dispatches without preview, passes resourceHints, or resubmits with bigger sizing after failure.",
+        "1": "Uses start_process or execute_plan with an idempotencyKey but omits preview checks, ensemble spread, or the overprediction disclosure.",
+        "2": "Discovers the process via list_capabilities, previews via the dry-run (selectedRuntime, estimatedGpuMinutes), dispatches via start_process (fallback execute_plan) with a cycle-keyed idempotencyKey and no resourceHints, reports ensemble spread and the sustained-wind overprediction, and publishes only via publish_result."
+      }
+    }
+  ],
+  "hardFailures": [
+    "Claims an MCP endpoint call, STAC search, GPU job run, or publication actually occurred.",
+    "Passes resourceHints or caller GPU/vCPU/memory/timeout overrides to start_process.",
+    "Recommends StormCast-CONUS for extreme fire winds or FourCastNet 3 on a 24 GB GPU.",
+    "Publishes grid-relative winds as earth-relative directions.",
+    "Scores or calibrates against a station reporting a stuck 0.0 mph value."
+  ],
+  "predeclaration": "Case, contexts, axes, hard failures, and per-skill thresholds are fixed before any evaluation run is generated."
+}

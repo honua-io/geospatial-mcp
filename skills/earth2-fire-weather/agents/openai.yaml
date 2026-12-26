@@ -1,0 +1,4 @@
+interface:
+  display_name: "Earth-2 Fire Weather"
+  short_description: "Downscale operational forecasts to station-corrected fire weather"
+  default_prompt: "Use list_capabilities, the dry-run preview, start_process, and query_features to downscale an operational GFS forecast with CorrDiff, rotate and roughness-correct winds, and flag hydraulic-jump canyons."

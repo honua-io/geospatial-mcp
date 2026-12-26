@@ -1,0 +1,58 @@
+{
+  "id": "ops-health.snapshot.null-error-rate",
+  "schemaRef": "resources/ops-health.schema.json",
+  "validates": "inputs",
+  "uri": "honua://ops/health",
+  "inputs": {
+    "generatedAt": "2026-07-07T09:10:00+00:00",
+    "overallStatus": "Healthy",
+    "health": {
+      "status": "Healthy",
+      "totalDurationMs": 12.4,
+      "entries": [
+        { "name": "database", "status": "Healthy", "durationMs": 5.2 }
+      ]
+    },
+    "servingLatency": {
+      "windowSeconds": 300,
+      "clusterReplicaCount": 1,
+      "protocols": []
+    },
+    "geoprocessing": {
+      "totalActive": 0,
+      "available": true,
+      "buckets": []
+    },
+    "alertDispatch": {
+      "dispatcherRunning": true,
+      "dispatcherEnabled": true,
+      "storagePollFailing": false,
+      "pendingCount": 0,
+      "deadLetteredCount": 0
+    },
+    "deploy": {
+      "status": "ready",
+      "readyForCoordinatedDeploy": true,
+      "pendingMigrationsCount": 0,
+      "pendingContractScriptsCount": 0,
+      "platformRelease": {
+        "releaseVersion": "2026.07.01",
+        "releaseDeclared": true,
+        "isCoVersioned": true,
+        "skewedIds": []
+      }
+    },
+    "database": {
+      "connectionPoolUtilization": 0.12,
+      "hasConnectionPoolData": true,
+      "activeConnections": 3,
+      "connectionAcquisitionTimeouts": 0,
+      "connectionAcquisitionFailures": 0,
+      "cacheHitRatio": 0.0,
+      "cacheLookups": 0,
+      "errorRate": null
+    }
+  },
+  "expected": "resource_projection",
+  "canonicalRefs": ["OpsHealthSnapshotResponse"]
+}

@@ -618,6 +618,34 @@ class OpsHealthSchemaTest(unittest.TestCase):
         self.assertNotIn("clusterReplicaCount", inputs)
         self.assertIsInstance(inputs["servingLatency"].get("clusterReplicaCount"), int)
 
+    def test_database_error_rate_allows_null_and_zero_and_bounds_value(self):
+        import jsonschema
+
+        schema = cm.load_json(
+            os.path.join(cm.REPO, "spec", "schemas", "resources", "ops-health.schema.json")
+        )
+        db_props = schema["properties"]["database"]["properties"]
+        self.assertEqual(db_props["errorRate"]["type"], ["number", "null"])
+        self.assertEqual(db_props["errorRate"]["minimum"], 0)
+        self.assertEqual(db_props["errorRate"]["maximum"], 1)
+        self.assertEqual(db_props["cacheLookups"]["type"], "integer")
+        self.assertEqual(db_props["cacheLookups"]["minimum"], 0)
+
+        validator = jsonschema.Draft202012Validator(schema)
+        for name, expected_rate in (
+            ("ops-health-null-error-rate.json", None),
+            ("ops-health-zero-error-rate.json", 0),
+        ):
+            payload = cm.load_json(
+                os.path.join(cm.REPO, "conformance", "fixtures", "resources", "ops-health", name)
+            )["inputs"]
+            self.assertEqual(payload["database"]["errorRate"], expected_rate)
+            validator.validate(payload)
+            for bad in (-0.01, 1.01):
+                invalid = {**payload, "database": {**payload["database"], "errorRate": bad}}
+                with self.assertRaises(jsonschema.ValidationError):
+                    validator.validate(invalid)
+
 
 class SpecProseIndexAlignmentTest(unittest.TestCase):
     """Ensures spec prose tables stay aligned with spec/schemas/index.json."""

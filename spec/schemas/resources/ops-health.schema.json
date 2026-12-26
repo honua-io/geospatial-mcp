@@ -131,7 +131,17 @@
         "connectionAcquisitionTimeouts": { "type": "integer" },
         "connectionAcquisitionFailures": { "type": "integer" },
         "cacheHitRatio": { "type": "number" },
-        "errorRate": { "type": "number" }
+        "cacheLookups": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of database cache lookups observed during the reporting window."
+        },
+        "errorRate": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Database error rate in [0, 1]. Null means not enough requests were measured; 0 means measured, no errors."
+        }
       }
     }
   }

@@ -618,7 +618,10 @@ response of the `ops_health` reference-shape tool
 - coordinated-deploy readiness and the platform-release skew summary
   (`platform_release` / `server_upgrade` vocabulary — distinct from the
   hosted-content `honua://deployments/{deployment_id}` family);
-- database connection-pool utilization and cache/error metrics.
+- database connection-pool utilization and cache/error metrics
+  (`database.cacheLookups` counts observed lookups; `database.errorRate` is
+  `null` when not enough requests were measured and `0` when measured with no
+  errors).
 
 Concrete field names are pinned by the honua-server response DTO and vendored
 see

@@ -36,6 +36,31 @@ class SpecSbomTests(unittest.TestCase):
                 spec_sbom.build(schemas / "index.json", repository="o/r", revision="a" * 40,
                                 version="v", repo_root=Path(directory))
 
+    def test_invalid_repository_or_revision_is_rejected(self) -> None:
+        index_path = ROOT / "spec/schemas/index.json"
+        for bad_repo in ("../evil", "https://evil.example/a/b", "owner/repo?x=1", "no-slash"):
+            with self.subTest(bad_repo=bad_repo):
+                with self.assertRaisesRegex(ValueError, "repository"):
+                    spec_sbom.build(index_path, repository=bad_repo, revision="a" * 40, version="v", repo_root=ROOT)
+        for bad_rev in ("../main", "abc?token=1", "abc#frag", "branch with space"):
+            with self.subTest(bad_rev=bad_rev):
+                with self.assertRaisesRegex(ValueError, "revision"):
+                    spec_sbom.build(index_path, repository="honua-io/geospatial-mcp", revision=bad_rev,
+                                    version="v", repo_root=ROOT)
+
+    def test_nonstandard_json_constant_in_index_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            schemas = Path(directory, "spec", "schemas")
+            schemas.mkdir(parents=True)
+            (schemas / "tools").mkdir()
+            (schemas / "tools" / "x.schema.json").write_text("{}", encoding="utf-8")
+            (schemas / "index.json").write_text(
+                '{"tools":{"x":{"schema":"tools/x.schema.json","bad":NaN}}}', encoding="utf-8"
+            )
+            with self.assertRaisesRegex(ValueError, "NaN|constant"):
+                spec_sbom.build(schemas / "index.json", repository="o/r", revision="a" * 40,
+                                version="v", repo_root=Path(directory))
+
 
 class AttestationWorkflowTests(unittest.TestCase):
     workflow = WORKFLOW.read_text(encoding="utf-8")

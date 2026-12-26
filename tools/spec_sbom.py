@@ -14,10 +14,29 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import uuid
 
 SPEC_VERSION = "1.6"
+REPOSITORY_RE = re.compile(r"^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$")
+REVISION_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+
+
+def _reject_json_constant(constant: str) -> None:
+    raise ValueError(f"non-standard JSON constant {constant!r} is not allowed")
+
+
+def _validate_coordinates(repository: str, revision: str) -> None:
+    if not REPOSITORY_RE.match(repository) or ".." in repository.split("/"):
+        raise ValueError(f"invalid repository identifier {repository!r}")
+    if (
+        not REVISION_RE.match(revision)
+        or revision.startswith("/")
+        or revision.endswith("/")
+        or ".." in revision.split("/")
+    ):
+        raise ValueError(f"invalid revision identifier {revision!r}")
 
 
 def referenced_schemas(index: object) -> set[str]:
@@ -56,9 +75,10 @@ def _file_component(root: Path, relative: str, repository: str, revision: str, r
 
 def build(index_path: Path, *, repository: str, revision: str, version: str,
           repo_root: Path = Path(".")) -> dict:
+    _validate_coordinates(repository, revision)
     root = index_path.parent
-    index = json.loads(index_path.read_text(encoding="utf-8"))
-    schemas = sorted(referenced_schemas(index))
+    index = json.loads(index_path.read_text(encoding="utf-8"), parse_constant=_reject_json_constant)
+    schemas = sorted(referenced_schemas(index) - {index_path.name})
     if not schemas:
         raise ValueError(f"{index_path} maps no schema documents")
     subject = _file_component(root, index_path.name, repository, revision, repo_root)

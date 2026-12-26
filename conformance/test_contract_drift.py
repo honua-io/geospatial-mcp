@@ -135,6 +135,77 @@ class ContractDriftTests(unittest.TestCase):
             _, empty_errors = check_contract_drift.verify_manifest(empty, root)
             self.assertTrue(any("non-empty 'groups'" in item for item in empty_errors))
 
+    def test_symlink_escaping_repo_root_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as outer_dir, tempfile.TemporaryDirectory() as repo_dir:
+            outside_file = Path(outer_dir) / "secret.json"
+            outside_payload = b'{"outside":true}\n'
+            outside_file.write_bytes(outside_payload)
+            root = Path(repo_dir)
+            contracts = root / "contracts"
+            contracts.mkdir()
+            (contracts / "link.json").symlink_to(outside_file)
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "format": check_contract_drift.MANIFEST_FORMAT,
+                        "defaultMaxStalenessDays": 30,
+                        "groups": [
+                            {
+                                "id": "sym",
+                                "sourceRepository": "honua-io/geospatial-mcp",
+                                "pinnedAt": "2026-12-15",
+                                "scan": {"roots": ["contracts"], "suffixes": [".json"], "recursive": True},
+                                "files": {"contracts/link.json": _sha(outside_payload)},
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            _, errors = check_contract_drift.verify_manifest(manifest, root)
+            self.assertTrue(any("symlink" in item.lower() or "outside" in item.lower() for item in errors), errors)
+
+    def test_symlink_scan_root_escaping_repo_root_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as outer_dir, tempfile.TemporaryDirectory() as repo_dir:
+            outside_dir = Path(outer_dir) / "external"
+            outside_dir.mkdir()
+            (outside_dir / "leak.json").write_bytes(b"{}\n")
+            root = Path(repo_dir)
+            (root / "contracts").symlink_to(outside_dir)
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                json.dumps(
+                    {
+                        "format": check_contract_drift.MANIFEST_FORMAT,
+                        "defaultMaxStalenessDays": 30,
+                        "groups": [
+                            {
+                                "id": "symroot",
+                                "sourceRepository": "honua-io/geospatial-mcp",
+                                "pinnedAt": "2026-12-15",
+                                "scan": {"roots": ["contracts"], "suffixes": [".json"], "recursive": True},
+                                "files": {"contracts/leak.json": _sha(b"{}\n")},
+                            }
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            _, errors = check_contract_drift.verify_manifest(manifest, root)
+            self.assertTrue(any("outside" in item.lower() or "symlink" in item.lower() for item in errors), errors)
+
+    def test_nonstandard_json_constant_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            manifest = root / "manifest.json"
+            manifest.write_text(
+                '{"format":"honua.contract-provenance-manifest/v1","defaultMaxStalenessDays":NaN,"groups":[]}',
+                encoding="utf-8",
+            )
+            _, errors = check_contract_drift.verify_manifest(manifest, root)
+            self.assertTrue(any("not valid JSON" in item for item in errors), errors)
+
 
 class ContractDriftWorkflowTests(unittest.TestCase):
     def test_workflow_runs_pr_drift_and_scheduled_staleness_fail_closed(self) -> None:

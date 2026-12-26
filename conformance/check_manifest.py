@@ -61,9 +61,13 @@ MANIFEST_SCHEMA = os.path.join(REPO, "spec", "schemas", "conformance", "manifest
 MANIFEST_DIR = os.path.join(HERE, "manifests")
 
 
+def _reject_json_constant(constant):
+    raise ValueError(f"non-standard JSON constant {constant!r} is not allowed")
+
+
 def load_json(path):
     with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return json.load(fh, parse_constant=_reject_json_constant)
 
 
 def maybe_schema_validate(manifest, errors, label):
@@ -93,10 +97,21 @@ def _tool_profile(entry):
 
 def _collect_advertised_tools(manifest, index_tools, label):
     advertised = set()
+    seen_advertised = set()
     errors = []
-    for tool in manifest.get("tools", []):
+    tools = manifest.get("tools", [])
+    if not isinstance(tools, list):
+        return advertised, [f"{label}: 'tools' must be a list"]
+    for idx, tool in enumerate(tools):
+        if not isinstance(tool, dict):
+            errors.append(f"{label}: tools[{idx}] must be an object")
+            continue
         std = tool.get("standardName")
         adv = tool.get("advertisedName")
+        if adv in seen_advertised:
+            errors.append(f"{label}: duplicate advertised tool name '{adv}'")
+        elif isinstance(adv, str):
+            seen_advertised.add(adv)
         if std not in index_tools:
             errors.append(f"{label}: tool '{adv}' maps to unknown standardName '{std}' "
                           f"(not in spec/schemas/index.json)")
@@ -108,12 +123,20 @@ def _collect_advertised_tools(manifest, index_tools, label):
 def _collect_advertised_resources(manifest, index_resources, label):
     advertised = set()
     errors = []
-    for res in manifest.get("resources", []):
+    resources = manifest.get("resources", [])
+    if not isinstance(resources, list):
+        return advertised, [f"{label}: 'resources' must be a list"]
+    for idx, res in enumerate(resources):
+        if not isinstance(res, dict):
+            errors.append(f"{label}: resources[{idx}] must be an object")
+            continue
         fam = res.get("family")
         if fam not in index_resources:
             errors.append(f"{label}: resource family '{fam}' is not a standard family "
                           f"(not in spec/schemas/index.json)")
             continue
+        if fam in advertised:
+            errors.append(f"{label}: duplicate resource family '{fam}'")
         advertised.add(fam)
         idx_uri = index_resources[fam].get("uriForm")
         if idx_uri and res.get("uriForm") != idx_uri:
@@ -190,8 +213,35 @@ def check_manifest(path, index, strict=False):
     warnings = []
     label = os.path.relpath(path, REPO)
 
-    manifest = load_json(path)
+    try:
+        manifest = load_json(path)
+    except (OSError, ValueError) as exc:
+        errors.append(f"{label}: cannot load manifest JSON: {exc}")
+        return "FAIL", errors, warnings, {
+            "schemaChecked": False,
+            "tools": 0,
+            "resources": 0,
+            "coveredStandardTools": 0,
+            "coveredStandardFamilies": 0,
+            "knownGaps": 0,
+            "isReference": False,
+            "profiles": ["base"],
+        }
+
     schema_checked = maybe_schema_validate(manifest, errors, label)
+
+    if not isinstance(manifest, dict):
+        errors.append(f"{label}: manifest root must be a JSON object")
+        return "FAIL", errors, warnings, {
+            "schemaChecked": schema_checked,
+            "tools": 0,
+            "resources": 0,
+            "coveredStandardTools": 0,
+            "coveredStandardFamilies": 0,
+            "knownGaps": 0,
+            "isReference": False,
+            "profiles": ["base"],
+        }
 
     index_tools = {t["standardName"]: t for t in index.get("tools", [])}
     index_resources = {r["family"]: r for r in index.get("resources", [])}
@@ -202,7 +252,15 @@ def check_manifest(path, index, strict=False):
     errors.extend(resource_errors)
 
     impl = manifest.get("implementation", {})
-    declared_profiles = set(impl.get("profiles", ["base"])) | {"base"}
+    if not isinstance(impl, dict):
+        errors.append(f"{label}: 'implementation' must be an object")
+        impl = {}
+    raw_profiles = impl.get("profiles", ["base"])
+    if isinstance(raw_profiles, list) and all(isinstance(p, str) for p in raw_profiles):
+        declared_profiles = set(raw_profiles) | {"base"}
+    else:
+        errors.append(f"{label}: 'implementation.profiles' must be a list of strings")
+        declared_profiles = {"base"}
     is_reference = bool(impl.get("isReferenceImplementation"))
     context = {"label": label, "profiles": declared_profiles}
 
@@ -216,11 +274,13 @@ def check_manifest(path, index, strict=False):
     warnings.extend(tool_notes)
     warnings.extend(family_notes)
 
+    raw_tools = manifest.get("tools", [])
+    raw_resources = manifest.get("resources", [])
     level = "FAIL" if errors else ("FULL" if not coverage_gaps else "MAPPED")
     return level, errors, warnings, {
         "schemaChecked": schema_checked,
-        "tools": len(manifest.get("tools", [])),
-        "resources": len(manifest.get("resources", [])),
+        "tools": len(raw_tools) if isinstance(raw_tools, list) else 0,
+        "resources": len(raw_resources) if isinstance(raw_resources, list) else 0,
         "coveredStandardTools": len(advertised_std_tools),
         "coveredStandardFamilies": len(advertised_families),
         "knownGaps": tool_gaps + family_gaps,

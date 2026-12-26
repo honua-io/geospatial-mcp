@@ -80,6 +80,43 @@ class GivenPathsTest(unittest.TestCase):
         for reference in ("../../package.json", "/etc/hostname", "tools/absent.schema.json", "tools", 7):
             self.assert_refused("schemaRef not found", self.write("route.json", {**SOLVE_ROUTE, "schemaRef": reference}))
 
+    def test_nonstandard_json_constants_are_refused(self):
+        raw = json.dumps({**SOLVE_ROUTE, "inputs": {**SOLVE_ROUTE["inputs"], "bad": "__NAN__"}}).replace('"__NAN__"', "NaN", 1)
+        self.assert_refused("invalid JSON", self.write("nan.json", raw))
+
+    def test_date_time_and_uri_formats_are_validated(self):
+        ops_health_base = json.loads(
+            (REPO / "conformance/fixtures/resources/ops-health/ops-health.json").read_text(encoding="utf-8")
+        )
+        for bad_dt in ("not-a-timestamp", "2026-08-12 10:00:00Z", "2026-08-12T10:00:00", "2026-13-40T00:00:00Z"):
+            with self.subTest(bad_dt=bad_dt):
+                fx = copy.deepcopy(ops_health_base)
+                fx["inputs"]["generatedAt"] = bad_dt
+                self.assert_refused("inputs failed validation", self.write("dt.json", fx))
+
+        stac_base = json.loads(
+            (REPO / "conformance/fixtures/tools/search_stac_catalog/search_stac_catalog_result.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for bad_uri in ("not a uri", "://missing-scheme", "https://example.com/has space"):
+            with self.subTest(bad_uri=bad_uri):
+                fx = copy.deepcopy(stac_base)
+                fx["inputs"]["items"][0]["selfHref"] = bad_uri
+                self.assert_refused("inputs failed validation", self.write("uri.json", fx))
+
+    def test_non_dict_schema_is_reported_cleanly(self):
+        import importlib.util
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("fixture_validator_mod", VALIDATOR)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        bad_schema = self.write("bad.schema.json", "[]")
+        with mock.patch.object(mod, "SCHEMA_ROOT", self.folder):
+            _schemas, errors = mod.load_schemas()
+        self.assertTrue(any(str(bad_schema) in err and "object" in err for err in errors), errors)
+
 
 class BundledCorpusTest(unittest.TestCase):
     def test_every_implemented_tool_has_an_input_fixture(self):

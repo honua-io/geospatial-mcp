@@ -541,7 +541,10 @@ endpoints and are kept in sync with the vendored schema copy.
     is the [`honua://ops/findings`](resources.md#honuaopsfindings) resource
     projection.
   - `alert_events` — alert-event history (filters: source `gis`|`ops`, severity,
-    rule, lifecycle state, time range).
+    rule, lifecycle state, time range). An `ops` notice carries its title, body,
+    next step and what it is about (`jobId`, `findingId`, `proposalId`,
+    `attributes`), and has no `layerId`, `objectId` or `triggerType`.
+    `deliveries` lists each channel with its status.
   - `operate_events` — fused Operate timeline (filters: kind, `correlationId`,
     `operationId`, `releaseId`, time range).
   - `platform_release_status` — declared release, co-versioning, and skew

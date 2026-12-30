@@ -22,7 +22,7 @@ def is_valid(event):
 
 
 def event_from(source):
-    return copy.deepcopy(next(item for item in FIXTURE["items"] if item["source"] == source))
+    return copy.deepcopy(next(item for item in FIXTURE["inputs"]["items"] if item["source"] == source))
 
 
 class AlertEventsTests(unittest.TestCase):

@@ -31,7 +31,7 @@
         "spec/schemas/resources/published-service.schema.json": "14ce96c32fc00848fdeee6d80eff7df58e175aa9dcd63c664cbb3bae9c2076aa",
         "spec/schemas/resources/style.schema.json": "d3f7b1e949458b9cf5c21d6c6ca613007ad42c2df6a3507e90869138868b4305",
         "spec/schemas/resources/workspace.schema.json": "83ef4ad4d36d44898fb3406d25a7179e72dadf6199cbaff320a930037687e7f2",
-        "spec/schemas/tools/alert_events.result.schema.json": "955675de0e299ab0c4c2cfa3cd401203a0545cdea702a1602d7d5d50c6457b1e",
+        "spec/schemas/tools/alert_events.result.schema.json": "c8c544eb82acc6bfcde98564364870f37901e593fc47ff9d155f3198f5ae2484",
         "spec/schemas/tools/alert_events.schema.json": "22862b4d1d030679be335e03e378a63c9f76e9b33c91f979317dee8ac4bc580b",
         "spec/schemas/tools/apply_style_preset.result.schema.json": "700ca41538be526965c464c9a67246cdc0119acbc92b213b87d410facd27dc94",
         "spec/schemas/tools/apply_style_preset.schema.json": "bb9412fed90b68970d5b9870da0b9197d9956ec74f56bd76716c45deca956c4d",

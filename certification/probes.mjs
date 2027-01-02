@@ -79,6 +79,9 @@ export function inspectorServerToolError({ exitCode, stdout, stderr }) {
   return { rejected: true, code: "invalid_argument", tool: INSPECTOR_SERVER_ERROR_TOOL, serverOrigin: true };
 }
 
+const MAX_CORRELATION_ID_LENGTH = 256;
+const isCorrelationId = (value) => typeof value === "string" && value.length > 0 && value.length <= MAX_CORRELATION_ID_LENGTH;
+
 export async function authenticationDenial(client) {
   const result = await client.callTool({ name: "honua_list_layers", arguments: {} });
   const output = toolOutput(result);
@@ -88,13 +91,14 @@ export async function authenticationDenial(client) {
   }
   // Certify the refusal envelope, including the secondary content channel. A
   // correct status must not hide returned records in an unexamined field.
-  const publicFields = new Set(["status", "code", "message", "requiresReauthentication", "error", "nextAction"]);
+  const publicFields = new Set(["status", "code", "message", "requiresReauthentication", "error", "nextAction", "correlationId"]);
   const optionalNullFields = new Set(["approvalRequired", "policyRef", "studioAuthorizationCode", "proposalId", "resourceUri",
     "conflictingJobId", "currentGeneration", "retryable", "missingDependency", "missingEntitlement", "capability",
     "remediation", "remediationRef", "violations"]);
   if (Object.entries(output).some(([key, value]) => !publicFields.has(key) && !(optionalNullFields.has(key) && value === null))
       || (output.message !== undefined && typeof output.message !== "string")
-      || (output.nextAction !== undefined && (typeof output.nextAction !== "string" || !output.nextAction.trim()))) {
+      || (output.nextAction !== undefined && (typeof output.nextAction !== "string" || !output.nextAction.trim()))
+      || (output.correlationId !== undefined && !isCorrelationId(output.correlationId))) {
     throw new Error("anonymous refusal returned unexpected fields or data");
   }
   if (output.error != null && (typeof output.error !== "object" || Array.isArray(output.error)

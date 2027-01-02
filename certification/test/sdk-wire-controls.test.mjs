@@ -14,6 +14,12 @@ import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, ListResources
 const manifest = JSON.parse(await readFile(new URL("../../conformance/manifests/honua.manifest.json", import.meta.url), "utf8"));
 
 const LAYOUTS = { framed: frameToolResult, "fixed-notice": noticeToolResult };
+const withCorrelationId = (correlationId) => (result) => {
+  if (result.isError !== true) return result;
+  const output = { ...result.structuredContent, correlationId };
+  return { ...result, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+};
+const ERROR_IDS = { "error-id": withCorrelationId("0HNA1B2C3D4E5:00000001"), "oversized-error-id": withCorrelationId("c".repeat(257)) };
 
 function unknownTool(mode, name) {
   const text = `Unknown MCP tool '${name}'.`;
@@ -116,7 +122,7 @@ async function execute(mode, runner = "sdk") {
     };
     server.setRequestHandler(CallToolRequestSchema, async (value) => {
       const result = await callTool(value);
-      return LAYOUTS[mode]?.(result) ?? result;
+      return (LAYOUTS[mode] ?? ERROR_IDS[mode])?.(result) ?? result;
     });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     response.on("close", () => { void transport.close(); void server.close(); });
@@ -259,5 +265,18 @@ for (const [runner, layout] of ["sdk", "inspector"].flatMap((name) => Object.key
     assert.ok(rawEntity.every((row) => row.result.structuredContent.dataTrust === "untrusted_external_data"), "raw marked responses are retained");
     if (layout === "framed") assert.ok(rawEntity.every((row) => row.result._meta?.dataTrust === "untrusted_external_data"), "raw frame metadata is retained");
     assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
+  });
+}
+
+for (const runner of ["sdk", "inspector"]) {
+  test(`real ${runner} accepts a bounded correlationId on every tool error and refuses an oversized one`, async () => {
+    for (const [mode, expectedAuth] of [["error-id", "pass"], ["oversized-error-id", "fail"]]) {
+      const { result } = await execute(mode, runner);
+      assert.equal(result.checks["behavior/auth"].result, expectedAuth, JSON.stringify(result.checks["behavior/auth"]));
+      for (const name of ["behavior/error", "tools/call:list_capabilities", "tools/call:list_layers",
+        "tools/call:query_features", "tools/call:resolve_entity"]) {
+        assert.equal(result.checks[name].result, "pass", JSON.stringify(result.checks[name]));
+      }
+    }
   });
 }

@@ -245,7 +245,18 @@ jobs:
       - name: Verify server-owned installed-client and PostGIS observer controls
         if: steps.cancellation-harness.outcome == 'success'
         working-directory: certification
+        env:
+          SERVER_IMAGE: ${{ steps.identity.outputs.image }}
+          PGPASSWORD: honua
+          HONUA_MCP_OBSERVER_PGTEMPLATE: mcp_observer_template
         run: |
+          # The observer controls clone a database that the candidate's own migrations built.
+          psql -h localhost -U honua -d postgres -v ON_ERROR_STOP=1 -c "CREATE DATABASE ${HONUA_MCP_OBSERVER_PGTEMPLATE}"
+          psql -h localhost -U honua -d "${HONUA_MCP_OBSERVER_PGTEMPLATE}" -v ON_ERROR_STOP=1 \
+            -c 'CREATE EXTENSION postgis' -c 'CREATE EXTENSION postgis_raster'
+          docker run --rm --network host -e ASPNETCORE_ENVIRONMENT=Test -e HONUA_MIGRATE_ONLY=true \
+            -e ConnectionStrings__DefaultConnection="Host=localhost;Database=${HONUA_MCP_OBSERVER_PGTEMPLATE};Username=honua;Password=honua" \
+            "${SERVER_IMAGE}"
           ln -s "${GITHUB_WORKSPACE}/certification/node_modules" .candidate-server/node_modules
           mkdir -p artifacts/inspector-browser-controls
           npm ci --ignore-scripts --prefix .candidate-server/browser

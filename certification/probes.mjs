@@ -102,12 +102,11 @@ export async function authenticationDenial(client) {
         ["kind", "message"].includes(key) ? typeof value !== "string" : !["stepId", "violations"].includes(key) || value !== null))) {
     throw new Error("anonymous refusal returned unexpected nested error data");
   }
-  const { framed, serverNotice, content, parse } = unframeToolResult(result);
+  const { framed, metadataKeys, serverNotice, content, parse } = unframeToolResult(result);
   // The notice line is the one framed text no other assertion reads, so the refusal admits only the reference wording.
   if (framed && !serverNotice) throw new Error("anonymous refusal carries an unrecognised notice");
-  const frameMetadata = framed ? ["dataTrust", "boundary"] : [];
   if (Object.keys(result).some((key) => !["isError", "structuredContent", "content", "_meta"].includes(key))
-      || (result._meta != null && (typeof result._meta !== "object" || Object.keys(result._meta).some((key) => !frameMetadata.includes(key))))
+      || (result._meta != null && (typeof result._meta !== "object" || Object.keys(result._meta).some((key) => !metadataKeys.includes(key))))
       || (content !== undefined && (!Array.isArray(content) || content.length > 1
         || content.some((item) => item.type !== "text" || Object.keys(item).some((key) => !["type", "text"].includes(key))
           || !isDeepStrictEqual(parse(item.text), output))))) {

@@ -48,6 +48,24 @@ class IndexTest(unittest.TestCase):
             self.assertNotIn(name, self.tools)
             self.assertNotIn(name, served)
 
+    def test_retired_names_registry_replacements_exist_in_index(self):
+        registry = read("spec/retired-names.md")
+        renamed = registry.split("## Renamed", 1)[1].split("## Removed", 1)[0]
+        families = {r["family"] for r in self.index["resources"]}
+        schemas = {
+            path.relative_to(REPO / "spec" / "schemas").as_posix()
+            for path in (REPO / "spec" / "schemas").rglob("*.schema.json")
+        }
+        rows = re.findall(r"^\| `[^`]+` \| `([^`]+)` \| (tool|resource family|schema) \|$", renamed, flags=re.MULTILINE)
+        self.assertTrue(rows, "expected rename rows in spec/retired-names.md")
+        for current, kind in rows:
+            if kind == "tool":
+                self.assertIn(current, self.tools, f"tool replacement missing from index: {current}")
+            elif kind == "resource family":
+                self.assertIn(current, families, f"resource family replacement missing from index: {current}")
+            elif kind == "schema":
+                self.assertIn(current, schemas, f"schema replacement missing from spec/schemas: {current}")
+
     def test_the_reference_manifest_serves_styles(self):
         self.assertIn({"family": "Style", "uriForm": "honua://styles/{style_id}"}, self.manifest["resources"])
         served, known_gaps = re.search(

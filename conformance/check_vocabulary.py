@@ -9,7 +9,7 @@ replacement.
 
 The reference implementation serves the Map and App names too, so their
 former resource URIs, identifiers, tool names and draft formats are findings
-everywhere. Renamed names are retired outright, with no aliases. The CHANGELOG rename list and historical records are declared in
+everywhere. Renamed names are retired outright, with no aliases. The retired-names registry (`spec/retired-names.md`) and historical records are declared in
 ``conformance/retired-terms-allowlist.json`` with a reason; an exception names
 the literal path, rule id and exact (stripped) line, so changing the line
 invalidates it.
@@ -48,7 +48,7 @@ RULES = [
      "nothing: the reference server removed these tools (honua-server ADR-0081)"),
     ("retired-tool-name",
      r"(?<![A-Za-z0-9_])(?:" + "|".join(RETIRED_TOOL_NAMES) + r")(?![A-Za-z0-9_])",
-     "nothing: the tool was removed (see the CHANGELOG)"),
+     "nothing: the tool was removed (see spec/retired-names.md)"),
     ("composition-document", r"(?i)\bcomposition documents?\b", "Map or App document"),
     ("composition-profile", r"(?i)\bcomposition profile\b", "nothing: the profile was removed"),
     ("composition-profile-name", r"`composition`|\*\*composition\*\*", "nothing: the profile was removed"),

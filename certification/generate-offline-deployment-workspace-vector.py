@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("deployment-workspace_source", ROOT / "fetch-deployment-workspace-validation.py")
 SOURCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SOURCE)
-SUPPORT = ('mcp_deployment_workspace_full_controls.py', 'mcp_deployment_workspace_validation_controls.py', 'mcp_deployment_identity_role_controls.py', 'mcp_managed_identity_fixture_controls.py', 'mcp_map_package_validation_controls.py', 'mcp_render_validation_controls.py', 'mcp_render_bootstrap.py', 'regression.py', 'oracles.py')
+SUPPORT = ('mcp_deployment_workspace_full_controls.py', 'mcp_deployment_workspace_validation_controls.py', 'mcp_deployment_identity_role_controls.py', 'mcp_managed_identity_fixture_controls.py', 'mcp_map_package_validation_controls.py', 'mcp_render_validation_controls.py', 'mcp_render_bootstrap.py', 'regression.py', 'oracles.py', 'mcp_result_frame_fixture.py', 'mcp_result_frame_vectors.py')
 
 
 def verified_sources(pins, directory, *, get=SOURCE.SOURCE.api):

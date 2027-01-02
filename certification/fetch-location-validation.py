@@ -23,6 +23,7 @@ PATHS = tuple("certification/installed-clients/" + name for name in (
     'mcp_fixed_client_launcher.mjs',
     'mcp_fixed_sdk_runner.mjs',
     'mcp_fixed_client_manifest.v1.json',
+    'mcp_result_frame.py', 'mcp_result_frame.mjs',
 ))
 SCHEMA = "honua.mcp-location-source/v1"
 

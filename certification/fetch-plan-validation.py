@@ -13,7 +13,8 @@ SPEC = importlib.util.spec_from_file_location("protected_release_source", ROOT /
 SOURCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SOURCE)
 PATHS = ("certification/installed-clients/mcp_plan_validation.py", "certification/installed-clients/fixture.v1.json",
-         "certification/installed-clients/mcp_plan_validation.mjs")
+         "certification/installed-clients/mcp_plan_validation.mjs",
+         "certification/installed-clients/mcp_result_frame.py")
 SCHEMA = "honua.mcp-plan-validation-source/v1"
 
 

@@ -31,7 +31,7 @@ python3 generate-offline-grounding-status-vector.py
 npm test
 ```
 
-`prepare:location` independently authenticates the complete ten-file location
+`prepare:location` independently authenticates the complete twelve-file location
 bundle from protected release source. Shared fixture bytes match the live render
 pin. Retained execute proof 39284007212 remains unchanged and cannot qualify on
 the current helper. The release-owned geocode, batch-geocode and
@@ -45,8 +45,8 @@ non-pass; provisioning is tracked by server #6405/#6407 and country semantics
 by server #6409. The vector generator authenticates protected source and creates
 explicitly synthetic offline controls only. It never supplies candidate proof.
 
-`prepare:plan` fetches the exact protected-history release module, Python oracle
-and authored fixture declared in `plan-validation-pins.json`, and verifies all
+`prepare:plan` fetches the exact protected-history release module, Python oracle,
+authored fixture and result-frame helper declared in `plan-validation-pins.json`, and verifies all
 Git and SHA256 identities. It must finish before the Node suite or either client
 adapter imports the verified module. Missing authentication, unavailable source,
 unreviewed ancestry or altered bytes fail closed; no cached or mutable fallback
@@ -55,7 +55,7 @@ never execute their dummy bytes. The workflow separately exercises this real
 protected-source provisioning before the complete installed-client controls.
 
 `prepare:render` applies that same protected-history and byte verification to the
-complete 27-file shared scenario, PNG oracle and fixture setup dependency set
+complete 29-file shared scenario, PNG oracle and fixture setup dependency set
 declared in `render-validation-pins.json`. That pin stays on the same
 honua-release commit as `requirements-pins.json`, so the shared fixture hash
 matches every journey oracle. Every dependency is checked again
@@ -95,7 +95,7 @@ requires one matching governed row for every declared operation/client/version,
 including its maturity, tier, facets, and fixture/contract/auth policy revisions.
 Receipt v2 records that producer-owned context. Missing, duplicate, stale-version,
 or incompatible context fails closed. The default catalog is the one that
-`requirements-pins.json` names, revision `2026-10-26-complete.26`. It pins SDK `1.32.1` and Inspector `2.10.1`, matching
+`requirements-pins.json` names, revision `2026-10-26-complete.29`. It pins SDK `1.32.1` and Inspector `2.10.1`, matching
 the installed package lock.
 Candidate source/image, the original governed manifest, tier and runtime still
 require independent agreement; matching client versions does not qualify the
@@ -104,10 +104,20 @@ Raw SDK and Inspector result JSON remains retained when context or fragment
 construction refuses, so blocked/failing checks stay inspectable.
 
 The real SDK runner checks the implemented manifest against the live tool roster,
-sends a missing-tool call with the authenticated API key, and separately invokes
+sends a missing-tool call with the agent key, and separately invokes
 a protected tool without credentials to require the typed reauthentication
 refusal with no data. Negative controls drive the actual official SDK over a
 controlled HTTP server, including deliberately broken success responses.
+
+Two credentials drive a run. `HONUA_MCP_API_KEY` is the admin credential and serves
+REST setup only. `HONUA_MCP_AGENT_KEY` is the credential for `/mcp`: `agent-key.mjs`
+creates it through `POST /api/v1/admin/api-keys` as an agent key with a two-hour
+lifetime, masks it in the log, and revokes it after the last step that uses it, also
+when a step failed. The runners and journeys refuse a missing agent key, the admin
+credential and any other value that is not a managed key before their first request.
+The planning, grounding, findings, cancellation and deployment journeys are
+release-owned: each receives the admin credential, creates its own restricted agent
+keys for `/mcp` and revokes them.
 
 Full-roster parity explicitly selects `honua.io/workflow-view=full` in request
 metadata through the official SDK and Inspector's public `--metadata` option.
@@ -181,8 +191,7 @@ The producer certifies 35 operations per client, 70 rows in total. The retired
 the governed catalog. honua-server ADR-0081 removed the Map and App composition
 tools and draft resources: the standard dropped `create_map` and `create_app`, and
 `validate_content`, `preview_content` and the `Map` and `App` resources are known
-gaps, so the producer has no rows for any of them. The governed catalog must drop the same twelve rows before a live
-run can join it. Tests construct their expected catalog independently from the
+gaps, so neither the producer nor the governed catalog has rows for any of them. Tests construct their expected catalog independently from the
 published vocabulary, so a stale producer entry cannot validate itself.
 Most tool/resource workflows still
 need executable semantic scenarios and candidate evidence under [geospatial-mcp#284](https://github.com/honua-io/geospatial-mcp/issues/284)
@@ -217,15 +226,12 @@ fixture. Harness controls never emit candidate certification rows and do not
 substitute for the SDK-to-Honua scenario. A positive candidate run requires an
 immutable attested server image containing honua-server#6325; the existing default
 image is the nightly candidate at source
-`45d2e6e741a94d1091edd6ebb9bd62b872c00792`, the attested multi-arch AOT index
-`sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db`, which
+`4b5ae4f18805e24e0d6c09eace1f87bade7fa128`, the attested multi-arch AOT index
+`sha256:6b5ff661bed99fe461f5b2c25177c0eb2dbb7939517c0478154300f0f9063a7d`, which
 contains that runtime change, this server-owned harness and the `serviceLayerIndex`
-layer selector, with its job, workflow and key stores in PostgreSQL. Previous defaults
-`de512e8123bdfbfbe20f692b236e37853b4f8294`, `532565bc7215d4b9ce9657bc110cbd0366076e31` and
-`8628668794df9f0c22a490e59cedaee409cc1bdd` preceded this candidate. Earlier defaults
-`a4bde4b8c5ee8cc3dec05ad8b3d4f84470c1ea6e`,
-`8cb074f77d01c0a00617ebe426460aa24c7d890b` and
-`3ecd214c1ce20e96ad4911b6f8447055dee9089d` predated the runtime change and the harness. Pinning an image changes
+layer selector, with its job, workflow and key stores in PostgreSQL. It is
+the server that the platform manifest names at the pinned honua-release commit: the run refuses any other
+default, so the image and the release pins move together. Pinning an image changes
 no capability baseline or governed qualification state. Request cancellation is a
 behavior of the already-required `ai.mcp-discovery` query surface; the server's
 authoritative capability catalog declares no separate cancellation capability.
@@ -243,7 +249,7 @@ returned tool list matching the wire. The pure fragment consumer then rechecks t
 candidate source, actual installed Inspector version, method, view,
 authentication, completion and bounded counts/hashes. A v1 `resources/list` proof
 is refused, so this passes only for a pinned candidate containing the v2 observer,
-and certify must supply `HONUA_MCP_API_KEY`. Missing/tampered helpers stay nonpassing; there is no local copy.
+and certify must supply `HONUA_MCP_AGENT_KEY`. Missing/tampered helpers stay nonpassing; there is no local copy.
 The owning server controls run the actual installed 2.10.1 CLI and web UI. They
 do not qualify governed 2.3.0 or clear the
 remaining Inspector initial-ping and unknown-tool addressability gaps. Browser
@@ -254,7 +260,7 @@ lane green.
 The `validate_plan` semantic pair uses the release-owned pure helper and authored
 metric buffer fixture, retained through `fetch-plan-validation.py` at the exact
 reviewed `plan-validation-pins.json` source. Protected-trunk ancestry and all
-three Git blobs are verified before execution; the default requirement-catalog
+four Git blobs are verified before execution; the default requirement-catalog
 pins remain independent. The release-owned `mcp_plan_validation.mjs` executes
 through the existing installed-client callbacks; this repository retains only
 the verified bridge and evidence consumer. The actual installed SDK and
@@ -371,7 +377,7 @@ geometry oracles, and restart mechanics remain in honua-release. Both actual
 installed clients consume the real result/artifact, publish it, and retain fresh
 public-resource/query and restart readback evidence. Partial setup and raw wire
 receipts are uploaded on failure. No locally copied oracle or fabricated result
-is accepted; all27 source bytes are verified before import/setup/calls/rejudging.
+is accepted; all29 source bytes are verified before import/setup/calls/rejudging.
 The protected source pin is adopted only after normal release producer landing.
 
 This source adapter does not qualify the historical selected image, current
@@ -424,14 +430,14 @@ remains rejected by the current oracle. No historical helper fallback is loaded.
 
 ### Execute-plan source bundle
 
-`npm run prepare:app` fetches the complete 14-file protected release bundle that the
+`npm run prepare:app` fetches the complete 16-file protected release bundle that the
 offline execute-plan controls need. Its source commit matches the live render pin.
 `python3 generate-offline-execute-plan-vector.py` authenticates the same reviewed
 source and records every source blob and the original bootstrap bytes. Offline
 oracle vectors and source controls grant no installed-client or candidate
 qualification.
 
-The Ops health consumer uses a separate complete 18-file protected bundle through
+The Ops health consumer uses a separate complete 20-file protected bundle through
 `npm run prepare:ops-health`. Both original operations run through the installed
 SDK and Inspector, retaining independent owned Postgres observations,
 fresh authenticated and anonymous sessions, typed refusals, and same-container
@@ -446,7 +452,7 @@ qualification and preserve all 70 original rows and existing admission gates.
 
 ## Findings and durable event reads
 
-The separate findings/event consumer uses a complete 22-file protected release
+The separate findings/event consumer uses a complete 24-file protected release
 bundle, including its configuration, single-use SQL setup, managed-caller
 fixture and independent observer/oracle dependencies. Its four primary keys are
 `tools/call:ops_findings`, `tools/call:alert_events`, `tools/call:operate_events`

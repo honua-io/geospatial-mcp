@@ -1,9 +1,10 @@
 {
   "repository": "honua-io/honua-release",
-  "sourceSha": "b473464603b6e200632d131d673409a5cec9d5d9",
+  "sourceSha": "4e376101ff06d5e354166704ac88477b6a686427",
   "sha256": {
-    "certification/installed-clients/mcp_plan_validation.py": "facc6fbda42cad2997aeedb4e6d30dd6ef2a99ea6fd3cdbf2b2ef6a149d0c36c",
-    "certification/installed-clients/fixture.v1.json": "cbdefc21e20315e46648339f1ec35cc1fa13565d7ff0dce7324317f225d6e6ff",
-    "certification/installed-clients/mcp_plan_validation.mjs": "66649cefd289c7c9969a722f7089869f406f1c3d483a48420c893f751ad06ef8"
+    "certification/installed-clients/mcp_plan_validation.py": "e1333a074f721537b9a5b6d3326412862b54600eafc8a929eebaaef1846f1d31",
+    "certification/installed-clients/fixture.v1.json": "81edfbb859704fb46dd4ed3b760ca0c75092dbec1b2b4af100107bcee34025fc",
+    "certification/installed-clients/mcp_plan_validation.mjs": "8cfd4d98f14a5bc349c8582213629c41a57c2f3601c126ba8c41b040f2bdd85b",
+    "certification/installed-clients/mcp_result_frame.py": "90ac7b3913e8450b4931bfa960020f24e7bfa8b75ddaae537fceec4807df05fe"
   }
 }

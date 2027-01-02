@@ -7,7 +7,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const helperPath = "certification/installed-clients/mcp_plan_validation.py";
 const fixturePath = "certification/installed-clients/fixture.v1.json";
 const modulePath = "certification/installed-clients/mcp_plan_validation.mjs";
-const paths = [helperPath, fixturePath, modulePath];
+const framePath = "certification/installed-clients/mcp_result_frame.py";
+const paths = [helperPath, fixturePath, modulePath, framePath];
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 function sharedSource() {
@@ -31,7 +32,8 @@ function sharedSource() {
         || binding.files[path]?.sha256 !== pins.sha256[path]) throw new Error("shared plan scenario bytes differ from reviewed pins");
   }
   return { directory, sourceSha: pins.sourceSha,
-    helperSha256: pins.sha256[helperPath], fixtureSha256: pins.sha256[fixturePath] };
+    helperSha256: pins.sha256[helperPath], fixtureSha256: pins.sha256[fixturePath],
+    frameSha256: pins.sha256[framePath] };
 }
 
 const verified = sharedSource();

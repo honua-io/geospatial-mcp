@@ -60,10 +60,10 @@ env:
   # Content-addressed corpus pins: git tree hashes of conformance/ and spec/.
   # A change to either directory must update these in the same PR
   # (certification/test/corpus-trees.test.mjs recomputes them).
-  CONFORMANCE_CORPUS_TREE: "a20d4807aca51f8a555891095e607c2991159fdd"
+  CONFORMANCE_CORPUS_TREE: "4fcb971fd66c6fb6cf9d50e2fd604b066a39d200"
   SPEC_TREE: "4f675ef647b0accf126af51b3ab3a1d3ac209236"
-  PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:834d2eda858b78b4130bb3a7ffef2dba056093ac35040ff69cf755106633c1db"
-  PINNED_SERVER_SOURCE_SHA: "45d2e6e741a94d1091edd6ebb9bd62b872c00792"
+  PINNED_SERVER_IMAGE: "ghcr.io/honua-io/honua-server@sha256:6b5ff661bed99fe461f5b2c25177c0eb2dbb7939517c0478154300f0f9063a7d"
+  PINNED_SERVER_SOURCE_SHA: "4b5ae4f18805e24e0d6c09eace1f87bade7fa128"
 
 permissions:
   attestations: read
@@ -486,6 +486,14 @@ jobs:
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node --input-type=module -e 'import { provisionOpsEvents } from "./certification/ops-events-validation.mjs"; provisionOpsEvents();'
 
+      - name: Create the run's short-lived agent key
+        id: agent-key
+        env:
+          HONUA_BASE_URL: http://localhost:8080
+          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          AGENT_KEY_NAME: mcp-certification-${{ github.run_id }}-${{ github.run_attempt }}
+        run: node certification/agent-key.mjs create
+
       - name: Exercise MCP through the real official SDK
         id: sdk
         continue-on-error: true
@@ -493,7 +501,7 @@ jobs:
         env:
           HONUA_MCP_URL: http://localhost:8080/mcp
           CERT_RESULTS: artifacts/sdk-results.json
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_MCP_SEED_SQL: ${{ github.workspace }}/.certification/base-schema.sql
           HONUA_MCP_FIXTURE_IDS: ${{ github.workspace }}/.certification/fixture-row-ids.json
           HONUA_MCP_SEED_SOURCE_SHA: ${{ steps.identity.outputs.seed-ref }}
@@ -515,7 +523,7 @@ jobs:
         env:
           HONUA_MCP_URL: http://localhost:8080/mcp
           CERT_RESULTS: artifacts/inspector-results.json
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_MCP_SEED_SQL: ${{ github.workspace }}/.certification/base-schema.sql
           HONUA_MCP_FIXTURE_IDS: ${{ github.workspace }}/.certification/fixture-row-ids.json
           HONUA_MCP_SEED_SOURCE_SHA: ${{ steps.identity.outputs.seed-ref }}
@@ -565,7 +573,7 @@ jobs:
           HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node run-ingest-publish.mjs
 
@@ -579,6 +587,7 @@ jobs:
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
           HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node run-canonical-styles.mjs
 
@@ -605,7 +614,7 @@ jobs:
           HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node run-execute-plans.mjs
 
@@ -618,9 +627,17 @@ jobs:
           HONUA_MCP_SERVER_SOURCE_SHA: ${{ steps.identity.outputs.source-sha }}
           HONUA_MCP_SERVER_IMAGE: ${{ steps.identity.outputs.image }}
           HONUA_MCP_OWNED_DISPOSABLE_CANDIDATE: "1"
-          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          HONUA_MCP_AGENT_KEY: ${{ steps.agent-key.outputs.key }}
           HONUA_CERT_DB_PASSWORD: ${{ env.HONUA_CERT_DB_PASSWORD }}
         run: node run-publish-results.mjs
+
+      - name: Revoke the run's agent key
+        if: always() && steps.agent-key.outputs.id != ''
+        env:
+          HONUA_BASE_URL: http://localhost:8080
+          HONUA_MCP_API_KEY: Ci-Protocol-Api-Key-2026!
+          AGENT_KEY_ID: ${{ steps.agent-key.outputs.id }}
+        run: node certification/agent-key.mjs revoke
 
       - name: Replace the candidate with one that enforces the owned authorization declaration
         id: owned-authorization-candidate

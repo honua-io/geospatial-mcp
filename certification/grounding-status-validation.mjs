@@ -15,6 +15,7 @@ const names = [
   "render_png.py", "fixture.v1.json", "mcp_candidate_wire.mjs",
   "mcp_fixed_client_launcher.mjs", "mcp_fixed_sdk_runner.mjs",
   "mcp_fixed_client_manifest.v1.json",
+  "mcp_result_frame.py", "mcp_result_frame.mjs",
 ];
 const prefix = "certification/installed-clients/";
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");

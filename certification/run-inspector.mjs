@@ -1,3 +1,4 @@
+import { mcpAgentKey } from "./agent-key.mjs";
 import { locationScenarios } from "./location-validation.mjs";
 import { planScenarios } from "./plan-validation.mjs";
 import { renderScenarios } from "./render-validation.mjs";
@@ -14,6 +15,7 @@ import { CLIENTS } from "./requirements.mjs";
 import { certificationFailed, INSPECTOR_PING_SKIP_REASON } from "./semantic-verdict.mjs";
 
 const requestUrl = process.env.HONUA_MCP_URL ?? "http://localhost:8080/mcp";
+const agentKey = mcpAgentKey();
 const binary = new URL("./node_modules/.bin/mcp-inspector", import.meta.url).pathname;
 const checks = {};
 
@@ -26,7 +28,7 @@ const findProtocolVersion = (value) => {
 async function invoke(operation, method, extra = [], expectedCode = 0, authenticated = true, endpoint = requestUrl) {
   const startedAt = new Date().toISOString();
   const args = ["--cli", endpoint, "--transport", "http", "--method", method, "--format", "json", ...extra];
-  if (authenticated && process.env.HONUA_MCP_API_KEY) args.push("--header", `X-API-Key: ${process.env.HONUA_MCP_API_KEY}`);
+  if (authenticated) args.push("--header", `X-API-Key: ${agentKey}`);
   const result = await new Promise((resolve) => {
     const child = spawn(binary, args, { env: { ...process.env, MCP_AUTO_OPEN_ENABLED: "false" } });
     let stdout = "";
@@ -165,7 +167,7 @@ if (inspectorCancellationRequested(process.env)) {
       sourceSha: fixture.sourceSha, fixture, observer,
       openUi: (endpoint) => harness.openInspectorPublicUi({ endpoint, chromium, toolLabel: tool.title ?? tool.name,
         inspectorEntry: new URL("./node_modules/@modelcontextprotocol/inspector/clients/launcher/build/index.js", import.meta.url).pathname,
-        headers: process.env.HONUA_MCP_API_KEY ? { "X-API-Key": process.env.HONUA_MCP_API_KEY } : {} }),
+        headers: { "X-API-Key": agentKey } }),
       verifyRecovery: (result) => verifyQuery(toolOutput(result), fixture) });
     if (!verifyInspectorCancellationProof(proof, fixture.sourceSha, CLIENTS.inspector.version, checks.protocolVersion)) throw new Error("incomplete Inspector proof");
     checks["behavior/cancellation"] = { result: "pass", value: proof, startedAt: cancellationStarted, completedAt: new Date().toISOString() };

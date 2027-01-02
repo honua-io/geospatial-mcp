@@ -307,10 +307,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SEED_REF: ${{ steps.identity.outputs.seed-ref }}
           PGPASSWORD: honua
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p .certification
+          # The cancellation observer finds the blocked query by its table name, which the default
+          # 1 kB of recorded statement text cuts off. The size is read only when PostgreSQL starts.
+          psql -h localhost -U honua -d honua_test -v ON_ERROR_STOP=1 -c "ALTER SYSTEM SET track_activity_query_size = '16kB'"
+          docker restart "${POSTGRES_CONTAINER}"
+          timeout 60 bash -c 'until pg_isready -q -h localhost -U honua -d honua_test; do sleep 1; done'
           gh api "repos/honua-io/honua-server/contents/tests/seed/base-schema.sql?ref=${SEED_REF}" -H "Accept: application/vnd.github.raw" > .certification/base-schema.sql
           psql -h localhost -U honua -d honua_test -v ON_ERROR_STOP=1             -c "CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS postgis_raster;"
           # A Production server refuses credential literals that ship in honua-server's harness

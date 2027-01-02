@@ -192,7 +192,7 @@ resource families and conformance profiles are renamed outright, with no
 deprecated aliases: `index.json` and the manifest checker accept only the
 current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
-[retired-names registry](retired-names.md) lists each former name with its replacement or removal note.
+The [retired-names registry](retired-names.md) lists each former name with its replacement or removal note.
 
 The reference implementation does not serve the Map and App review tools or the
 draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server
@@ -541,7 +541,11 @@ endpoints and are kept in sync with the vendored schema copy.
     is the [`honua://ops/findings`](resources.md#honuaopsfindings) resource
     projection.
   - `alert_events` — alert-event history (filters: source `gis`|`ops`, severity,
-    rule, lifecycle state, time range).
+    rule, lifecycle state, time range). A `gis` event always names its
+    `layerId`, `objectId` and `triggerType`; an `ops` notice never has them. It
+    carries, when available, its title, body, next step and what it is about
+    (`jobId`, `findingId`, `proposalId`, `attributes`).
+    `deliveries` lists each channel with its status.
   - `operate_events` — fused Operate timeline (filters: kind, `correlationId`,
     `operationId`, `releaseId`, time range).
   - `platform_release_status` — declared release, co-versioning, and skew

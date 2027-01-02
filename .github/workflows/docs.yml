@@ -57,7 +57,7 @@ jobs:
       - name: Run conformance checker regression tests
         run: python3 conformance/test_check_manifest.py
       - name: Check service-scoped layer selector contracts
-        run: python3 -m unittest conformance.test_service_layer_index
+        run: python3 -m unittest conformance.test_service_layer_index conformance.test_alert_events
       - name: Validate portable agent skills
         run: python3 tools/validate_skills.py
       - name: Run skills validator regression tests

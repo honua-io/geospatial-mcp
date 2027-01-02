@@ -105,6 +105,81 @@ class CheckLinksParityTests(unittest.TestCase):
         self.assertEqual(code, 0, msg=err.getvalue())
         self.assertIn("All internal relative links resolve", out.getvalue())
 
+    def test_path_traversal_outside_repo_root_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as outer, tempfile.TemporaryDirectory() as repo_dir:
+            outside = Path(outer) / "outside.md"
+            outside.write_text("# Outside\n", encoding="utf-8")
+            root = Path(repo_dir)
+            rel = Path("..") / Path(outer).name / "outside.md"
+            _write(root, "index.md", f"[escape]({rel.as_posix()})\n")
+            _, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual(len(broken), 1)
+            self.assertIn("escapes", broken[0].lower())
+
+    def test_uppercase_external_schemes_are_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "[a](HTTPS://example.invalid/x) [b](Mailto:x@y.invalid)\n")
+            checked, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual((checked, broken), (0, []))
+
+    def test_nested_fence_length_and_closing_info_string(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(
+                root,
+                "index.md",
+                "````md\n```md\n[fake](missing.md)\n```\n````\n",
+            )
+            checked, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual((checked, broken), (0, []))
+
+    def test_inline_code_link_syntax_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "Write `[label](missing.md)` for docs.\n")
+            checked, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual((checked, broken), (0, []))
+
+    def test_broken_links_near_fences_and_backticks_are_reported(self) -> None:
+        for text in ("- item\n\n  ```md\n  example\n    ```\n\n[broken](missing.md)\n",
+                     "\\`[broken](missing.md)\\`\n", "``[broken](missing.md)`\n"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                _write(root, "index.md", text)
+                _, broken = check_links.check_links([str(root)], repo_root=root)
+                self.assertEqual(len(broken), 1)
+
+    def test_a_link_example_in_a_nested_list_fence_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "- a\n  - b\n\n    ```md\n    [example](missing.md)\n    ```\n")
+            self.assertEqual(check_links.check_links([str(root)], repo_root=root), (0, []))
+
+    def test_a_null_byte_in_a_path_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "[x](a%00.md)\n")
+            _, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual(len(broken), 1)
+
+    def test_a_root_outside_the_repository_keeps_its_own_links(self) -> None:
+        with tempfile.TemporaryDirectory() as repository, tempfile.TemporaryDirectory() as other:
+            root = Path(other)
+            _write(root, "target.md", "# Target\n")
+            _write(root, "index.md", "[ok](target.md)\n")
+            self.assertEqual(check_links.check_links([other], repo_root=Path(repository)), (1, []))
+
+    def test_url_encoded_path_and_uppercase_md_anchor(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "my doc.MD", "# Heading\n\n## Real\n")
+            _write(root, "index.md", "[ok](my%20doc.MD#real) [bad](my%20doc.MD#missing)\n")
+            checked, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual(checked, 2)
+            self.assertEqual(len(broken), 1)
+            self.assertIn("anchor '#missing'", broken[0])
+
 
 if __name__ == "__main__":
     unittest.main()

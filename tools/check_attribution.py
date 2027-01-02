@@ -67,14 +67,17 @@ def scan(label, text, violations):
 
 def commit_messages(rev_range):
     """Yield (sha, message) for each commit in rev_range."""
+    if not rev_range or rev_range.startswith("-"):
+        print(f"check_attribution: invalid commit range '{rev_range}'", file=sys.stderr)
+        sys.exit(2)
     sep = "\x1e"
     fmt = "%H%x1f%B"
     try:
         out = subprocess.check_output(
-            ["git", "log", f"--format={fmt}{sep}", rev_range],
-            text=True, encoding="utf-8",
+            ["git", "log", f"--format={fmt}{sep}", rev_range, "--"],
+            text=True, encoding="utf-8", errors="replace", timeout=30,
         )
-    except subprocess.CalledProcessError as exc:
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
         print(f"check_attribution: git log failed for range '{rev_range}': {exc}",
               file=sys.stderr)
         sys.exit(2)

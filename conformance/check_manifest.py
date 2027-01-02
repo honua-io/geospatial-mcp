@@ -61,9 +61,13 @@ MANIFEST_SCHEMA = os.path.join(REPO, "spec", "schemas", "conformance", "manifest
 MANIFEST_DIR = os.path.join(HERE, "manifests")
 
 
+def _reject_json_constant(constant):
+    raise ValueError(f"non-standard JSON constant {constant!r} is not allowed")
+
+
 def load_json(path):
     with open(path, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+        return json.load(fh, parse_constant=_reject_json_constant)
 
 
 def maybe_schema_validate(manifest, errors, label):
@@ -93,10 +97,23 @@ def _tool_profile(entry):
 
 def _collect_advertised_tools(manifest, index_tools, label):
     advertised = set()
+    seen_advertised = set()
     errors = []
-    for tool in manifest.get("tools", []):
+    tools = manifest.get("tools", [])
+    if not isinstance(tools, list):
+        return advertised, [f"{label}: 'tools' must be a list"]
+    for idx, tool in enumerate(tools):
+        if not isinstance(tool, dict):
+            errors.append(f"{label}: tools[{idx}] must be an object")
+            continue
         std = tool.get("standardName")
         adv = tool.get("advertisedName")
+        if not isinstance(std, str) or not isinstance(adv, str):
+            errors.append(f"{label}: tools[{idx}] must have string 'standardName' and 'advertisedName'")
+            continue
+        if adv in seen_advertised:
+            errors.append(f"{label}: duplicate advertised tool name '{adv}'")
+        seen_advertised.add(adv)
         if std not in index_tools:
             errors.append(f"{label}: tool '{adv}' maps to unknown standardName '{std}' "
                           f"(not in spec/schemas/index.json)")
@@ -108,12 +125,23 @@ def _collect_advertised_tools(manifest, index_tools, label):
 def _collect_advertised_resources(manifest, index_resources, label):
     advertised = set()
     errors = []
-    for res in manifest.get("resources", []):
+    resources = manifest.get("resources", [])
+    if not isinstance(resources, list):
+        return advertised, [f"{label}: 'resources' must be a list"]
+    for idx, res in enumerate(resources):
+        if not isinstance(res, dict):
+            errors.append(f"{label}: resources[{idx}] must be an object")
+            continue
         fam = res.get("family")
+        if not isinstance(fam, str):
+            errors.append(f"{label}: resources[{idx}] must have a string 'family'")
+            continue
         if fam not in index_resources:
             errors.append(f"{label}: resource family '{fam}' is not a standard family "
                           f"(not in spec/schemas/index.json)")
             continue
+        if fam in advertised:
+            errors.append(f"{label}: duplicate resource family '{fam}'")
         advertised.add(fam)
         idx_uri = index_resources[fam].get("uriForm")
         if idx_uri and res.get("uriForm") != idx_uri:
@@ -179,6 +207,36 @@ def _evaluate_resource_coverage(index_resources, advertised, label):
     return missing, len(known_gaps), notes
 
 
+def _unscored_stats(schema_checked):
+    return {
+        "schemaChecked": schema_checked,
+        "tools": 0,
+        "resources": 0,
+        "coveredStandardTools": 0,
+        "coveredStandardFamilies": 0,
+        "knownGaps": 0,
+        "isReference": False,
+        "profiles": ["base"],
+    }
+
+
+def _read_implementation(manifest, label):
+    """Return (is_reference, declared_profiles, errors) from the manifest's implementation block."""
+    implementation = manifest.get("implementation", {})
+    if not isinstance(implementation, dict):
+        return False, {"base"}, [f"{label}: 'implementation' must be an object"]
+    is_reference = bool(implementation.get("isReferenceImplementation"))
+    profiles = implementation.get("profiles", ["base"])
+    if not isinstance(profiles, list) or not all(isinstance(profile, str) for profile in profiles):
+        return is_reference, {"base"}, [f"{label}: 'implementation.profiles' must be a list of strings"]
+    return is_reference, set(profiles) | {"base"}, []
+
+
+def _entry_count(manifest, field):
+    entries = manifest.get(field, [])
+    return len(entries) if isinstance(entries, list) else 0
+
+
 def check_manifest(path, index, strict=False):
     """Return (level, errors, warnings, stats) for one manifest.
 
@@ -190,8 +248,17 @@ def check_manifest(path, index, strict=False):
     warnings = []
     label = os.path.relpath(path, REPO)
 
-    manifest = load_json(path)
+    try:
+        manifest = load_json(path)
+    except (OSError, ValueError) as exc:
+        errors.append(f"{label}: cannot load manifest JSON: {exc}")
+        return "FAIL", errors, warnings, _unscored_stats(schema_checked=False)
+
     schema_checked = maybe_schema_validate(manifest, errors, label)
+
+    if not isinstance(manifest, dict):
+        errors.append(f"{label}: manifest root must be a JSON object")
+        return "FAIL", errors, warnings, _unscored_stats(schema_checked)
 
     index_tools = {t["standardName"]: t for t in index.get("tools", [])}
     index_resources = {r["family"]: r for r in index.get("resources", [])}
@@ -201,9 +268,8 @@ def check_manifest(path, index, strict=False):
     errors.extend(tool_errors)
     errors.extend(resource_errors)
 
-    impl = manifest.get("implementation", {})
-    declared_profiles = set(impl.get("profiles", ["base"])) | {"base"}
-    is_reference = bool(impl.get("isReferenceImplementation"))
+    is_reference, declared_profiles, implementation_errors = _read_implementation(manifest, label)
+    errors.extend(implementation_errors)
     context = {"label": label, "profiles": declared_profiles}
 
     missing_tools, tool_gaps, tool_notes = _evaluate_tool_coverage(index_tools, advertised_std_tools, context)
@@ -219,8 +285,8 @@ def check_manifest(path, index, strict=False):
     level = "FAIL" if errors else ("FULL" if not coverage_gaps else "MAPPED")
     return level, errors, warnings, {
         "schemaChecked": schema_checked,
-        "tools": len(manifest.get("tools", [])),
-        "resources": len(manifest.get("resources", [])),
+        "tools": _entry_count(manifest, "tools"),
+        "resources": _entry_count(manifest, "resources"),
         "coveredStandardTools": len(advertised_std_tools),
         "coveredStandardFamilies": len(advertised_families),
         "knownGaps": tool_gaps + family_gaps,

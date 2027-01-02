@@ -598,6 +598,19 @@ class ManifestCheckerFailClosedTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as empty_dir, mock.patch.object(cm, "MANIFEST_DIR", empty_dir):
             self.assertEqual(cm.main([]), 2)
 
+    def test_malformed_json_and_non_dict_manifest_fail_without_crash(self):
+        for raw in ("{bad json", "[]", "null", '{"implementation": "bad", "tools": "x", "resources": 1}'):
+            with self.subTest(raw=raw):
+                fd, path = tempfile.mkstemp(suffix=".manifest.json")
+                try:
+                    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                        fh.write(raw)
+                    level, errors, _warnings, _stats = cm.check_manifest(path, self.index, strict=True)
+                finally:
+                    os.remove(path)
+                self.assertEqual(level, "FAIL")
+                self.assertTrue(errors)
+
 
 class OpsHealthSchemaTest(unittest.TestCase):
     """Pins clusterReplicaCount under servingLatency to match OpsServingLatencyView."""

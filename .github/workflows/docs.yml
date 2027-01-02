@@ -57,7 +57,9 @@ jobs:
         # manifest.schema.json.
         run: python3 conformance/check_manifest.py --strict conformance/manifests/honua.manifest.json
       - name: Run conformance checker regression tests
-        run: python3 conformance/test_check_manifest.py
+        run: |
+          python3 conformance/test_check_manifest.py
+          python3 -m unittest conformance.test_manifest_input
       - name: Check service-scoped layer selector contracts
         run: python3 -m unittest conformance.test_service_layer_index conformance.test_alert_events
       - name: Validate portable agent skills

@@ -49,7 +49,7 @@ for (const path of Object.keys(pins.sha256)) test(`ops-events bridge rejects alt
 });
 
 test("ops-events bridge requires exact source/Git blob/directory binding and rejects stale helper identities", async () => {
-  assert.equal(Object.keys(pins.sha256).length, 22);
+  assert.equal(Object.keys(pins.sha256).length, 24);
   const legacy = JSON.parse(readFileSync(new URL("../render-validation-pins.json", import.meta.url)));
   const requirements = JSON.parse(readFileSync(new URL("../requirements-pins.json", import.meta.url)));
   assert.notEqual("4194df4368c0b78274fdac12315eaadbdd620c04", pins.sourceSha);

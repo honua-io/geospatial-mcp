@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("planning_source", ROOT / "fetch-planning-validation.py")
 SOURCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SOURCE)
-SUPPORT = ('mcp_map_package_validation_controls.py', 'mcp_ops_events_config.py', 'mcp_ops_events_config_controls.py', 'mcp_ops_events_data_read.py', 'mcp_ops_events_journey_controls.py', 'mcp_ops_events_setup.py', 'mcp_ops_events_setup_controls.py', 'mcp_ops_events_state.py', 'mcp_ops_events_state_controls.py', 'mcp_ops_events_validation.py', 'mcp_ops_events_validation_controls.py', 'mcp_planning_disclosure_controls.py', 'mcp_render_bootstrap.py', 'mcp_render_validation_controls.py', 'oracles.py', 'regression.py')
+SUPPORT = ('mcp_map_package_validation_controls.py', 'mcp_ops_events_config.py', 'mcp_ops_events_config_controls.py', 'mcp_ops_events_data_read.py', 'mcp_ops_events_journey_controls.py', 'mcp_ops_events_setup.py', 'mcp_ops_events_setup_controls.py', 'mcp_ops_events_state.py', 'mcp_ops_events_state_controls.py', 'mcp_ops_events_validation.py', 'mcp_ops_events_validation_controls.py', 'mcp_planning_disclosure_controls.py', 'mcp_render_bootstrap.py', 'mcp_render_validation_controls.py', 'oracles.py', 'regression.py', 'mcp_result_frame_fixture.py', 'mcp_result_frame_vectors.py')
 
 
 def main():

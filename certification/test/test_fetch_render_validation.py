@@ -84,7 +84,7 @@ class RenderSourceTests(unittest.TestCase):
         self.assertEqual(pins["sha256"]["certification/installed-clients/mcp_publish_result_validation.py"],
                          "728d3b81e5087921eb13cbb9a30fb4e7cf5a2250d92f0c27975f7c3aafeaf702")
         self.assertEqual(pins["sha256"]["certification/installed-clients/mcp_fixed_client_launcher.mjs"],
-                         "26a363ae3b533e17a2071a47a7695569ee63ddb572818140f7116c1dfc3e05b3")
+                         "889405bfc29f65cff6c71bc55ecaf2085efdc382a1ee73697dad96747e8c4b87")
 
 
 if __name__ == "__main__":

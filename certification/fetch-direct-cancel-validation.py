@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("protected_direct_cancel_source", ROOT / "fetch-certification-requirements.py")
 SOURCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SOURCE)
-PATHS = tuple("certification/installed-clients/" + name for name in ('mcp_direct_cancel_validation.mjs', 'mcp_direct_cancel_validation.py', 'mcp_direct_cancel_state.py', 'mcp_direct_cancel_config.py', 'mcp_deployment_identity_configuration.py', 'mcp_managed_identity_fixture.py', 'mcp_execute_plan_state.py', 'mcp_execute_plan_validation.py', 'mcp_plan_validation.py', 'mcp_style_validation.py', 'mcp_style_state.py', 'mcp_ingest_publish_validation.py', 'mcp_ingest_publish_state.py', 'mcp_map_package_validation.py', 'mcp_render_validation.py', 'render_png.py', 'fixture.v1.json', 'mcp_candidate_wire.mjs', 'mcp_fixed_client_launcher.mjs', 'mcp_fixed_sdk_runner.mjs', 'mcp_fixed_client_manifest.v1.json'))
+PATHS = tuple("certification/installed-clients/" + name for name in ('mcp_direct_cancel_validation.mjs', 'mcp_direct_cancel_validation.py', 'mcp_direct_cancel_state.py', 'mcp_direct_cancel_config.py', 'mcp_deployment_identity_configuration.py', 'mcp_managed_identity_fixture.py', 'mcp_execute_plan_state.py', 'mcp_execute_plan_validation.py', 'mcp_plan_validation.py', 'mcp_style_validation.py', 'mcp_style_state.py', 'mcp_ingest_publish_validation.py', 'mcp_ingest_publish_state.py', 'mcp_map_package_validation.py', 'mcp_render_validation.py', 'render_png.py', 'fixture.v1.json', 'mcp_candidate_wire.mjs', 'mcp_fixed_client_launcher.mjs', 'mcp_fixed_sdk_runner.mjs', 'mcp_fixed_client_manifest.v1.json',
+    'mcp_result_frame.py', 'mcp_result_frame.mjs'))
 SCHEMA = "honua.mcp-direct-cancel-source/v1"
 
 

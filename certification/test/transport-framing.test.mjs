@@ -9,7 +9,7 @@ import test from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-const CREDENTIAL = "framing-secret-canary-key";
+const CREDENTIAL = `hnua_${"framing-secret-canary-key".padEnd(43, "0")}`;
 
 const MALFORMED_CASES = [
   {
@@ -142,7 +142,7 @@ async function runMalformed(runner, framingCase) {
       HONUA_MCP_SEED_SOURCE_SHA: "a".repeat(40),
       HONUA_MCP_SERVER_SOURCE_SHA: "a".repeat(40),
       HONUA_MCP_URL: `http://127.0.0.1:${listener.address().port}/mcp`,
-      HONUA_MCP_API_KEY: CREDENTIAL,
+      HONUA_MCP_AGENT_KEY: CREDENTIAL,
       CERT_RESULTS: destination,
     };
     const processOutcome = await runRunnerChild(runner, env);

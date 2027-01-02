@@ -209,8 +209,8 @@
     {
       "id": "certification-pins",
       "sourceRepository": "honua-io/honua-release",
-      "sourceSha": "b473464603b6e200632d131d673409a5cec9d5d9",
-      "pinnedAt": "2026-12-11",
+      "sourceSha": "4e376101ff06d5e354166704ac88477b6a686427",
+      "pinnedAt": "2027-01-01",
       "maxStalenessDays": 30,
       "scan": {
         "roots": [
@@ -222,17 +222,17 @@
         "recursive": false
       },
       "files": {
-        "certification/app-validation-pins.json": "cc2a4888f75151d8229716934137477426d654c41c561fdbddb002ed5cbb163a",
-        "certification/deployment-workspace-validation-pins.json": "b4c239c48e6ad35d6bd53a20167878fbb74e639f7bc05104dddefab9bd88caf9",
-        "certification/direct-cancel-validation-pins.json": "2ef2b376aad8b4d8a01b2a4efbd76115f5508cba633b029d67ef0a585cf88d4d",
-        "certification/grounding-status-validation-pins.json": "149f716ffccb60b19286792c3e4b36682cf3a21cc4ab45160fafe8ee0d6317f3",
-        "certification/location-validation-pins.json": "a688d30d40024354d043b672f6bb66548901beaa4bd8b2e89ef229247ed17e73",
-        "certification/ops-events-validation-pins.json": "2b3e2afbaeab2cc2579aa4253e573ced2304154143d277cdc92db2ea3b76acdd",
-        "certification/ops-health-validation-pins.json": "a22f322f35c1b396608d078feda5638f9fb7dc79366971e7e4a40a37b817f784",
-        "certification/plan-validation-pins.json": "c43ae76d3f4929da626a738a82efbcbbd469ece2b39620c5db08971937219901",
-        "certification/planning-validation-pins.json": "25b2e4f7894d2db49bcc6c55f8cfef5d0219dce43a03cb92a3ffe041c804aac3",
-        "certification/render-validation-pins.json": "4541829e6310d00ccb7b35ec9733a7dd1e45d35a9c5012d765ebb74712263ea1",
-        "certification/requirements-pins.json": "5e03301ecf6190ba997c942d6528f55a0255039141ccca875ed734f672521410"
+        "certification/app-validation-pins.json": "e80224685a56d12d5072e4d925f3375de4d133477edf58a3028f3c68460f251d",
+        "certification/deployment-workspace-validation-pins.json": "1d9c4f0c7f9c6f43731dbf968fa9430d9348ca698aa1dd1058b50c785ba33fe4",
+        "certification/direct-cancel-validation-pins.json": "f4ba1f8d5c51ca977000b896ee73b7fe550268fb994db77acfb71661682a169b",
+        "certification/grounding-status-validation-pins.json": "9e4615ba57d3d958cc85d0f974bdc0004dbb09265a2811246ed3178288086bff",
+        "certification/location-validation-pins.json": "0f8ac54082f5ad4244e3944f4d1a3590a9835c148aafcb37f52b23e6d54df7e0",
+        "certification/ops-events-validation-pins.json": "090a2a163e5f3d9bec7c4c6425a04d718748fdbe0ef9c89bada7ebe602fe4a3e",
+        "certification/ops-health-validation-pins.json": "ce235c45286731a27a40d0f52f9547c3a668de99257df0cb340a10cfaa2a1244",
+        "certification/plan-validation-pins.json": "5c13a03ca1d177d51ebc6d868ad15054fffd73cfc47c213cd9cc86b47e45df43",
+        "certification/planning-validation-pins.json": "ee61609832e1a66708ab15a2416bab48deacd98a203d83c1135fadd78859ca0e",
+        "certification/render-validation-pins.json": "ccc333fcfcc5ff5ff857a65c5a6962477b2b044419f06ee1d044d794f5552913",
+        "certification/requirements-pins.json": "aa88d718d17e56adab02ebebfc5e426806f0faeeec9cd619f41492ea2edef7d8"
       }
     }
   ]

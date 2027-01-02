@@ -13,7 +13,8 @@ SOURCE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(SOURCE)
 SUPPORT = ("mcp_execute_plan_validation_controls.py", "mcp_map_package_validation_controls.py",
            "mcp_render_validation_controls.py", "mcp_render_bootstrap.py", "mcp_execute_plan_state.py",
-           "mcp_style_state.py", "regression.py", "oracles.py")
+           "mcp_style_state.py", "regression.py", "oracles.py",
+           "mcp_result_frame_fixture.py", "mcp_result_frame_vectors.py")
 
 
 def main():

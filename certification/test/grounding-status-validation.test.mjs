@@ -74,7 +74,7 @@ for (const path of Object.keys(pins.sha256)) test(`grounding bridge refuses alte
 });
 
 test("grounding bridge requires protected source, original manifest and coherent caller proof", async () => {
-  assert.equal(Object.keys(pins.sha256).length, 20);
+  assert.equal(Object.keys(pins.sha256).length, 22);
   const control = await isolated();
   try {
     assert.equal(control.verify(operations[0]), true);

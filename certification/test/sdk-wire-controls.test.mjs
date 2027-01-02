@@ -13,6 +13,7 @@ import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, ListResources
 
 const manifest = JSON.parse(await readFile(new URL("../../conformance/manifests/honua.manifest.json", import.meta.url), "utf8"));
 
+const AGENT_KEY = `hnua_${"c".repeat(43)}`;
 const LAYOUTS = { framed: frameToolResult, "fixed-notice": noticeToolResult };
 const withCorrelationId = (correlationId) => (result) => {
   if (result.isError !== true) return result;
@@ -41,7 +42,7 @@ async function execute(mode, runner = "sdk") {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    calls.push({ method: body.method, name: body.params?.name, authenticated: request.headers["x-api-key"] === "control-key",
+    calls.push({ method: body.method, name: body.params?.name, authenticated: request.headers["x-api-key"] === AGENT_KEY,
       view: body.params?._meta?.["honua.io/workflow-view"], cursor: body.params?.cursor, arguments: body.params?.arguments });
     const server = new Server({ name: "deliberately-controlled-test-server", version: "1.0.0" }, {
       capabilities: { tools: {}, resources: {} },
@@ -52,7 +53,7 @@ async function execute(mode, runner = "sdk") {
         if (value.params?.cursor) throw new McpError(ErrorCode.InvalidParams, "Full catalog cursor requires the full view");
         return { tools: tools.filter(({ name }) => ["honua_list_capabilities", "honua_list_layers", "honua_query_features", "honua_resolve_entity", "honua_validate_plan"].includes(name)) };
       }
-      if (request.headers["x-api-key"] !== "control-key") {
+      if (request.headers["x-api-key"] !== AGENT_KEY) {
         throw new McpError(ErrorCode.InvalidRequest, "Full catalog requires authentication");
       }
       const catalog = mode === "missing-catalog-tool" ? tools.slice(0, -1) : tools;
@@ -64,7 +65,7 @@ async function execute(mode, runner = "sdk") {
     server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [] }));
     server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => ({ resourceTemplates: [] }));
     const callTool = async (value) => {
-      if (request.headers["x-api-key"] !== "control-key") {
+      if (request.headers["x-api-key"] !== AGENT_KEY) {
         return mode === "auth-success" ? { structuredContent: { layers: [{ name: "leaked" }] }, content: [] }
           : { isError: true, structuredContent: { status: "error", code: "unauthenticated", requiresReauthentication: true }, content: [] };
       }
@@ -136,7 +137,7 @@ async function execute(mode, runner = "sdk") {
       env: { PATH: process.env.PATH, MCP_AUTO_OPEN_ENABLED: "false", MCP_STORAGE_DIR: directory,
         MCP_CATALOG_PATH: join(directory, "catalog.json"), MCP_INSPECTOR_SECRET_STORE: "file",
         MCP_INSPECTOR_SECRET_FILE: join(directory, "secrets.json"), HONUA_MCP_SEED_SQL: seedPath,
-        HONUA_MCP_FIXTURE_IDS: idsPath, HONUA_MCP_SEED_SOURCE_SHA: "a".repeat(40), HONUA_MCP_SERVER_SOURCE_SHA: "a".repeat(40), HONUA_MCP_URL: `http://127.0.0.1:${listener.address().port}/mcp`, HONUA_MCP_API_KEY: "control-key", CERT_RESULTS: destination },
+        HONUA_MCP_FIXTURE_IDS: idsPath, HONUA_MCP_SEED_SOURCE_SHA: "a".repeat(40), HONUA_MCP_SERVER_SOURCE_SHA: "a".repeat(40), HONUA_MCP_URL: `http://127.0.0.1:${listener.address().port}/mcp`, HONUA_MCP_AGENT_KEY: AGENT_KEY, CERT_RESULTS: destination },
       stdio: ["ignore", "ignore", "pipe"],
     });
     let errors = "";
@@ -169,7 +170,7 @@ test("real official SDK runner does not certify successful unknown tools or anon
     }
     assert.ok(calls.some((call) => call.name === "__certification_missing_tool__" && call.authenticated));
     assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
-    assert.equal(JSON.stringify(result).includes("control-key"), false);
+    assert.equal(JSON.stringify(result).includes(AGENT_KEY), false);
   }
 });
 
@@ -186,7 +187,7 @@ test("real Inspector anonymous tool invocation distinguishes denial from leaked 
     assert.ok(calls.some((call) => call.name === "honua_list_layers" && !call.authenticated));
     assert.equal(calls.some((call) => call.name === "__certification_missing_tool__"), false);
     for (const name of ["list_capabilities", "list_layers", "query_features", "resolve_entity"]) assert.equal(result.checks[`tools/call:${name}`].result, "pass", JSON.stringify(result.checks[`tools/call:${name}`]));
-    assert.equal(JSON.stringify(result).includes("control-key"), false);
+    assert.equal(JSON.stringify(result).includes(AGENT_KEY), false);
   }
 });
 
@@ -223,7 +224,7 @@ for (const runner of ["sdk", "inspector"]) {
       assert.equal(point.readDoubleLE(5), 10);
       assert.equal(point.readDoubleLE(13), 20);
       assert.equal(valid.steps[0].processId, "geometry.buffer");
-      assert.equal(valid.steps[0].inputs.srid, "3857");
+      assert.equal(valid.steps[0].inputs.srid, "32604");
       assert.equal(valid.steps[0].inputs.distance, "500.0");
       const invalid = structuredClone(plans[1].arguments.plan);
       assert.equal(invalid.steps[0].inputs.wkb, "not-base64");

@@ -15,7 +15,7 @@ function isolateBridge(name, moduleFile) {
   const directory = mkdtempSync(join(tmpdir(), `mcp-${name}-bridge-`));
   const bundle = join(directory, ".render-validation");
   mkdirSync(bundle);
-  for (const file of [moduleFile, "render-validation.mjs", "render-validation-pins.json"]) {
+  for (const file of [moduleFile, "agent-key.mjs", "render-validation.mjs", "render-validation-pins.json"]) {
     copyFileSync(new URL(`../${file}`, import.meta.url), join(directory, file));
   }
   for (const path of Object.keys(pins.sha256)) {

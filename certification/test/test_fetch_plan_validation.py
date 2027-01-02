@@ -27,13 +27,14 @@ def fixtures():
     for entry in tree["tree"]:
         if entry["path"] in mapping:
             entry["path"] = mapping[entry["path"]]
-    module_bytes = b"// controlled fixture module; never executed\n"
-    blob = hashlib.sha1(b"blob " + str(len(module_bytes)).encode() + b"\0" + module_bytes).hexdigest()
-    pins["sha256"][MODULE.PATHS[2]] = hashlib.sha256(module_bytes).hexdigest()
-    tree["tree"].append({"path": MODULE.PATHS[2], "type": "blob", "sha": blob})
-    responses[f'repos/{pins["repository"]}/git/blobs/{blob}'] = {
-        "sha": blob, "encoding": "base64", "size": len(module_bytes),
-        "content": base64.b64encode(module_bytes).decode()}
+    for path in MODULE.PATHS[2:]:
+        content = f"controlled fixture for {path}; never executed\n".encode()
+        blob = hashlib.sha1(b"blob " + str(len(content)).encode() + b"\0" + content).hexdigest()
+        pins["sha256"][path] = hashlib.sha256(content).hexdigest()
+        tree["tree"].append({"path": path, "type": "blob", "sha": blob})
+        responses[f'repos/{pins["repository"]}/git/blobs/{blob}'] = {
+            "sha": blob, "encoding": "base64", "size": len(content),
+            "content": base64.b64encode(content).decode()}
     return pins, responses
 
 
@@ -44,7 +45,7 @@ class PlanSourceTests(unittest.TestCase):
             binding = MODULE.fetch(pins, Path(directory), get=responses.__getitem__)
             self.assertEqual(pins["sourceSha"], binding["sourceSha"])
             self.assertEqual(set(MODULE.PATHS), set(binding["files"]))
-            self.assertEqual(4, len(list(Path(directory).iterdir())))
+            self.assertEqual(len(MODULE.PATHS) + 1, len(list(Path(directory).iterdir())))
 
     def test_unreviewed_branch_wrong_repository_and_incomplete_readback_refuse(self):
         pins, responses = fixtures()

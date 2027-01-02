@@ -1,3 +1,4 @@
+import { mcpAgentKey } from "./agent-key.mjs";
 import { locationScenarios } from "./location-validation.mjs";
 import { CLIENTS } from "./requirements.mjs";
 import { certificationFailed } from "./semantic-verdict.mjs";
@@ -12,9 +13,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const url = new URL(process.env.HONUA_MCP_URL ?? "http://localhost:8080/mcp");
-const headers = process.env.HONUA_MCP_API_KEY
-  ? { "X-API-Key": process.env.HONUA_MCP_API_KEY }
-  : undefined;
+const headers = { "X-API-Key": mcpAgentKey() };
 const client = new Client({ name: "geospatial-mcp-certification", version: "1.0.0" });
 const transport = new StreamableHTTPClientTransport(url, { requestInit: { headers } });
 const checks = {};

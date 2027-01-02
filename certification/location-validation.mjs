@@ -3,10 +3,12 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { mcpAgentKey } from "./agent-key.mjs";
 
 const names = ["mcp_location_validation.mjs", "mcp_location_validation.py", "mcp_map_package_validation.py",
   "mcp_render_validation.py", "render_png.py", "fixture.v1.json", "mcp_candidate_wire.mjs",
-  "mcp_fixed_client_launcher.mjs", "mcp_fixed_sdk_runner.mjs", "mcp_fixed_client_manifest.v1.json"];
+  "mcp_fixed_client_launcher.mjs", "mcp_fixed_sdk_runner.mjs", "mcp_fixed_client_manifest.v1.json",
+  "mcp_result_frame.py", "mcp_result_frame.mjs"];
 const prefix = "certification/installed-clients/";
 const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 
@@ -42,7 +44,7 @@ export function locationScenarios(record, canonicalClient, clientVersion, result
   return owned.createLocationValidation(verifiedLocationSource()).locationScenarios(record, {
     candidateSourceSha: process.env.HONUA_MCP_SERVER_SOURCE_SHA, candidateImage: process.env.HONUA_MCP_SERVER_IMAGE,
     canonicalClient, clientVersion, installationRoot: fileURLToPath(new URL("./node_modules/", import.meta.url)),
-    credential: process.env.HONUA_MCP_API_KEY, results,
+    credential: mcpAgentKey(), results,
   });
 }
 

@@ -40,7 +40,7 @@ for (const path of Object.keys(pins.sha256)) test(`direct-cancel bridge rejects 
 });
 
 test("direct-cancel bridge requires exact source/Git blob/directory binding and rejects stale helper identities", async () => {
-  assert.equal(Object.keys(pins.sha256).length, 21);
+  assert.equal(Object.keys(pins.sha256).length, 23);
   const legacy = JSON.parse(readFileSync(new URL("../render-validation-pins.json", import.meta.url)));
   const requirements = JSON.parse(readFileSync(new URL("../requirements-pins.json", import.meta.url)));
   assert.notEqual("4194df4368c0b78274fdac12315eaadbdd620c04", pins.sourceSha);

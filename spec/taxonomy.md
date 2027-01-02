@@ -76,7 +76,7 @@ and `serviceLayerIndex`. The `query_features`, `render_map`,
 name. Clients must use the index returned by discovery together with its
 `serviceId`; an internal storage layer id cannot substitute for that index. A
 `layerId` selector is rejected on these tools (see the
-[changelog](../docs/CHANGELOG.md)).
+[retired-names registry](retired-names.md)).
 
 ## MCP Role in the Architecture
 
@@ -192,7 +192,7 @@ resource families and conformance profiles are renamed outright, with no
 deprecated aliases: `index.json` and the manifest checker accept only the
 current names. A manifest that maps a tool or resource onto a former name
 fails as unknown, and a former profile name claims no profile.
-The [CHANGELOG](../docs/CHANGELOG.md) lists each former name with its replacement.
+The [retired-names registry](retired-names.md) lists each former name with its replacement or removal note.
 
 The reference implementation does not serve the Map and App review tools or the
 draft resources (`honua://maps/{mapId}`, `honua://apps/{appId}`): honua-server

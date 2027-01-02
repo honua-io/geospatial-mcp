@@ -23,6 +23,17 @@ def section(path, start, end):
     return read(path).split(start, 1)[1].split(end, 1)[0]
 
 
+def property_names(schema):
+    """Every property name that a schema declares, at any depth."""
+    if isinstance(schema, list):
+        return {name for item in schema for name in property_names(item)}
+    if not isinstance(schema, dict):
+        return set()
+    declared = schema.get("properties")
+    names = set(declared) if isinstance(declared, dict) else set()
+    return names.union(*(property_names(value) for value in schema.values()))
+
+
 class IndexTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -47,6 +58,41 @@ class IndexTest(unittest.TestCase):
         for name in ("plan_analysis", "create_map", "create_app", "preview_content", "edit_features", "buffer_features"):
             self.assertNotIn(name, self.tools)
             self.assertNotIn(name, served)
+
+    def published_names(self):
+        """Current names by the kind that the third column of a rename table gives them."""
+        root = REPO / "spec" / "schemas"
+        schemas = {path.relative_to(root).as_posix(): path.read_text(encoding="utf-8") for path in root.rglob("*.schema.json")}
+        fields = {name for text in schemas.values() for name in property_names(json.loads(text))}
+        return {"tool": self.tools, "resource family": {r["family"] for r in self.index["resources"]},
+                "schema": set(schemas), "field": fields}
+
+    def assert_renames_are_published(self, renamed):
+        rows = [line for line in renamed.splitlines() if line.startswith("|") and not line.startswith("|---")]
+        published = self.published_names()
+        kind_column = None
+        for row in rows:
+            former, current, last = (cell.strip() for cell in row.strip("|").split("|"))
+            if former == "Former name":
+                kind_column = last
+                continue
+            kind = last if kind_column == "Kind" else "field"
+            self.assertIn(kind, published, f"unknown kind: {row}")
+            self.assertRegex(current, r"^`[^`]+`$", f"replacement is not a quoted name: {row}")
+            self.assertIn(current.strip("`"), published[kind], f"replacement is not published: {row}")
+        self.assertTrue(rows, "the registry has no rename rows")
+
+    def test_every_rename_in_the_registry_points_to_a_published_name(self):
+        self.assert_renames_are_published(section("spec/retired-names.md", "## Renamed", "## Removed"))
+
+    def test_a_wrong_rename_row_is_refused(self):
+        kinds = "| Former name | Current name | Kind |\n|---|---|---|\n"
+        places = "| Former name | Current name | Where |\n|---|---|---|\n"
+        for table in (kinds + "| `old` | `create_map` | tool |", kinds + "| `old` | `query_features` | tools |",
+                      kinds + "| `old` | query_features | tool |", kinds + "| `old` | `interactivity` | conformance profile |",
+                      places + "| `layerId` | `noSuchField` | `query_features` input |"):
+            with self.subTest(table=table), self.assertRaises(AssertionError):
+                self.assert_renames_are_published(table)
 
     def test_the_reference_manifest_serves_styles(self):
         self.assertIn({"family": "Style", "uriForm": "honua://styles/{style_id}"}, self.manifest["resources"])

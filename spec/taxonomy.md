@@ -76,7 +76,7 @@ and `serviceLayerIndex`. The `query_features`, `render_map`,
 name. Clients must use the index returned by discovery together with its
 `serviceId`; an internal storage layer id cannot substitute for that index. A
 `layerId` selector is rejected on these tools (see the
-[changelog](../docs/CHANGELOG.md)).
+[retired-names registry](retired-names.md)).
 
 ## MCP Role in the Architecture
 

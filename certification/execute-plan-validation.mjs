@@ -4,7 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { verifiedFixtureSource } from "./render-validation.mjs";
 import { mcpAgentKey } from "./agent-key.mjs";
 
-const names = ["mcp_execute_plan_validation.py", "mcp_execute_plan_state.py", "mcp_plan_validation.py", "mcp_style_validation.py", "mcp_style_state.py", "mcp_ingest_publish_validation.py", "mcp_map_package_validation.py",
+const names = ["mcp_execute_plan_validation.py", "mcp_execute_plan_state.py", "mcp_plan_validation.py", "mcp_style_validation.py", "mcp_style_state.py", "mcp_ingest_publish_validation.py", "mcp_ingest_publish_state.py", "mcp_map_package_validation.py",
   "mcp_render_validation.py", "render_png.py", "fixture.v1.json", "mcp_candidate_wire.mjs", "mcp_fixed_client_launcher.mjs",
   "mcp_fixed_sdk_runner.mjs", "mcp_fixed_client_manifest.v1.json",
   "mcp_result_frame.py", "mcp_result_frame.mjs"];

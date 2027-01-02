@@ -13,6 +13,7 @@ async function isolated() {
   const source = verifiedLocationSource(), directory = mkdtempSync(join(tmpdir(), "mcp-location-bridge-"));
   const bundle = join(directory, ".location-validation"); mkdirSync(bundle);
   copyFileSync(new URL("../location-validation.mjs", import.meta.url), join(directory, "location-validation.mjs"));
+  copyFileSync(new URL("../agent-key.mjs", import.meta.url), join(directory, "agent-key.mjs"));
   copyFileSync(new URL("../location-validation-pins.json", import.meta.url), join(directory, "location-validation-pins.json"));
   for (const path of Object.keys(pins.sha256)) copyFileSync(join(source.directory, path.split("/").at(-1)), join(bundle, path.split("/").at(-1)));
   copyFileSync(join(source.directory, "source-binding.json"), join(bundle, "source-binding.json"));
@@ -40,7 +41,7 @@ for (const path of Object.keys(pins.sha256)) test(`location bridge rejects alter
 });
 
 test("location bridge requires exact source/Git blob/directory binding and rejects stale helper identities", async () => {
-  assert.equal(Object.keys(pins.sha256).length, 10);
+  assert.equal(Object.keys(pins.sha256).length, 12);
   const legacy = JSON.parse(readFileSync(new URL("../render-validation-pins.json", import.meta.url)));
   const requirements = JSON.parse(readFileSync(new URL("../requirements-pins.json", import.meta.url)));
   assert.notEqual("4194df4368c0b78274fdac12315eaadbdd620c04", pins.sourceSha);

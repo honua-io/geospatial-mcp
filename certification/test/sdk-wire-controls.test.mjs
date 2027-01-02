@@ -224,7 +224,7 @@ for (const runner of ["sdk", "inspector"]) {
       assert.equal(point.readDoubleLE(5), 10);
       assert.equal(point.readDoubleLE(13), 20);
       assert.equal(valid.steps[0].processId, "geometry.buffer");
-      assert.equal(valid.steps[0].inputs.srid, "3857");
+      assert.equal(valid.steps[0].inputs.srid, "32604");
       assert.equal(valid.steps[0].inputs.distance, "500.0");
       const invalid = structuredClone(plans[1].arguments.plan);
       assert.equal(invalid.steps[0].inputs.wkb, "not-base64");

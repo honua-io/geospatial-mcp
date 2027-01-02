@@ -157,3 +157,24 @@ test("source controls upload step fails closed on missing files and rejects weak
 test("broken close-external-prs workflow is removed", () => {
   assert.equal(existsSync(join(REPO_ROOT, ".github/workflows/close-external-prs.yml")), false);
 });
+
+function triggerPaths(workflow, event) {
+  const block = workflow.match(new RegExp(`^  ${event}:\\n((?:    .*\\n)+)`, "m"))?.[1] ?? "";
+  return [...block.matchAll(/^ {6}- "?([^"\n]+)"?$/gm)].map(([, path]) => path);
+}
+
+test("source controls run for every file their controls read", () => {
+  for (const event of ["pull_request", "push"]) {
+    const paths = triggerPaths(SOURCE_CONTROLS_WORKFLOW, event);
+    for (const required of ["certification/**", "conformance/**", "spec/**", ".github/workflows/protocol-certification.yml", ".github/workflows/docs.yml",
+      ".github/workflows/mcp-producer-source-controls.yml", ".github/requirements/mcp-ops.lock"]) {
+      assert.ok(paths.includes(required), `${event} does not run for ${required}`);
+    }
+  }
+});
+
+test("the always-run conformance job checks the content tree pins", () => {
+  const docs = readFileSync(join(REPO_ROOT, ".github/workflows/docs.yml"), "utf8");
+  assert.deepEqual(triggerPaths(docs, "pull_request"), []);
+  assert.match(extractStepBlock(docs, "Check content tree pins"), /node --test certification\/test\/corpus-trees\.test\.mjs/);
+});

@@ -108,10 +108,12 @@ def _collect_advertised_tools(manifest, index_tools, label):
             continue
         std = tool.get("standardName")
         adv = tool.get("advertisedName")
+        if not isinstance(std, str) or not isinstance(adv, str):
+            errors.append(f"{label}: tools[{idx}] must have string 'standardName' and 'advertisedName'")
+            continue
         if adv in seen_advertised:
             errors.append(f"{label}: duplicate advertised tool name '{adv}'")
-        elif isinstance(adv, str):
-            seen_advertised.add(adv)
+        seen_advertised.add(adv)
         if std not in index_tools:
             errors.append(f"{label}: tool '{adv}' maps to unknown standardName '{std}' "
                           f"(not in spec/schemas/index.json)")
@@ -131,6 +133,9 @@ def _collect_advertised_resources(manifest, index_resources, label):
             errors.append(f"{label}: resources[{idx}] must be an object")
             continue
         fam = res.get("family")
+        if not isinstance(fam, str):
+            errors.append(f"{label}: resources[{idx}] must have a string 'family'")
+            continue
         if fam not in index_resources:
             errors.append(f"{label}: resource family '{fam}' is not a standard family "
                           f"(not in spec/schemas/index.json)")

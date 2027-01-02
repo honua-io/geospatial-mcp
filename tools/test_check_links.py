@@ -141,6 +141,35 @@ class CheckLinksParityTests(unittest.TestCase):
             checked, broken = check_links.check_links([str(root)], repo_root=root)
             self.assertEqual((checked, broken), (0, []))
 
+    def test_broken_links_near_fences_and_backticks_are_reported(self) -> None:
+        for text in ("- item\n\n  ```md\n  example\n    ```\n\n[broken](missing.md)\n",
+                     "\\`[broken](missing.md)\\`\n", "``[broken](missing.md)`\n"):
+            with self.subTest(text=text), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                _write(root, "index.md", text)
+                _, broken = check_links.check_links([str(root)], repo_root=root)
+                self.assertEqual(len(broken), 1)
+
+    def test_a_link_example_in_a_nested_list_fence_is_ignored(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "- a\n  - b\n\n    ```md\n    [example](missing.md)\n    ```\n")
+            self.assertEqual(check_links.check_links([str(root)], repo_root=root), (0, []))
+
+    def test_a_null_byte_in_a_path_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            _write(root, "index.md", "[x](a%00.md)\n")
+            _, broken = check_links.check_links([str(root)], repo_root=root)
+            self.assertEqual(len(broken), 1)
+
+    def test_a_root_outside_the_repository_keeps_its_own_links(self) -> None:
+        with tempfile.TemporaryDirectory() as repository, tempfile.TemporaryDirectory() as other:
+            root = Path(other)
+            _write(root, "target.md", "# Target\n")
+            _write(root, "index.md", "[ok](target.md)\n")
+            self.assertEqual(check_links.check_links([other], repo_root=Path(repository)), (1, []))
+
     def test_url_encoded_path_and_uppercase_md_anchor(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -55,7 +55,10 @@ def _reject_json_constant(constant: str) -> None:
 
 
 def _is_within_root(path: Path, repo_root: Path) -> bool:
-    return path.resolve().is_relative_to(repo_root.resolve())
+    try:
+        return path.resolve().is_relative_to(repo_root.resolve())
+    except (OSError, RuntimeError):
+        return False
 
 
 def _load_manifest(manifest_path: Path) -> tuple[dict[str, object] | None, list[str]]:

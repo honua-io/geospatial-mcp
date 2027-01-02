@@ -626,7 +626,17 @@ class ManifestCheckerFailClosedTest(unittest.TestCase):
         manifest["implementation"]["profiles"] = "eo-gpu"
         level, errors, _warnings = _check(manifest, self.index, strict=True)
         self.assertEqual(level, "FAIL")
-        self.assertTrue(errors)
+        self.assertTrue(any("must be a list of strings" in err for err in errors), errors)
+
+    def test_a_name_that_is_not_a_string_is_a_finding(self):
+        for collection, field in (("tools", "standardName"), ("tools", "advertisedName"), ("resources", "family")):
+            for wrong in ([], {}):
+                with self.subTest(field=field, wrong=wrong):
+                    manifest = copy.deepcopy(self.reference)
+                    manifest[collection][0][field] = wrong
+                    level, errors, _warnings = _check(manifest, self.index, strict=True)
+                    self.assertEqual(level, "FAIL")
+                    self.assertTrue(any(f"{collection}[0] must have" in err for err in errors), errors)
 
     def test_duplicate_resource_family_and_advertised_tool_name_fail(self):
         dup_res = copy.deepcopy(self.reference)

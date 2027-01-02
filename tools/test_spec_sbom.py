@@ -38,11 +38,11 @@ class SpecSbomTests(unittest.TestCase):
 
     def test_invalid_repository_or_revision_is_rejected(self) -> None:
         index_path = ROOT / "spec/schemas/index.json"
-        for bad_repo in ("../evil", "https://evil.example/a/b", "owner/repo?x=1", "no-slash"):
+        for bad_repo in ("../evil", "https://evil.example/a/b", "owner/repo?x=1", "no-slash", "owner/repo\n"):
             with self.subTest(bad_repo=bad_repo):
                 with self.assertRaisesRegex(ValueError, "repository"):
                     spec_sbom.build(index_path, repository=bad_repo, revision="a" * 40, version="v", repo_root=ROOT)
-        for bad_rev in ("../main", "abc?token=1", "abc#frag", "branch with space"):
+        for bad_rev in ("../main", "abc?token=1", "abc#frag", "branch with space", "main\n"):
             with self.subTest(bad_rev=bad_rev):
                 with self.assertRaisesRegex(ValueError, "revision"):
                     spec_sbom.build(index_path, repository="honua-io/geospatial-mcp", revision=bad_rev,

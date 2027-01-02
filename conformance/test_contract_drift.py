@@ -9,6 +9,7 @@ from pathlib import Path
 from contextlib import redirect_stderr, redirect_stdout
 import tempfile
 import unittest
+from unittest import mock
 
 from conformance import check_contract_drift
 
@@ -165,6 +166,13 @@ class ContractDriftTests(unittest.TestCase):
             )
             _, errors = check_contract_drift.verify_manifest(manifest, root)
             self.assertTrue(any("symlink" in item.lower() or "outside" in item.lower() for item in errors), errors)
+
+    def test_a_symlink_loop_is_not_within_the_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            loop = Path(directory) / "loop.json"
+            loop.symlink_to(loop)
+            with mock.patch.object(Path, "resolve", side_effect=RuntimeError("Symlink loop")):
+                self.assertFalse(check_contract_drift._is_within_root(loop, Path(directory)))
 
     def test_symlink_scan_root_escaping_repo_root_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as outer_dir, tempfile.TemporaryDirectory() as repo_dir:

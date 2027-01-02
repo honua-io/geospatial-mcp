@@ -30,9 +30,9 @@ REPO = os.path.abspath(os.path.join(HERE, ".."))
 
 # Markdown inline link target: the (...) part of [text](target).
 LINK_RE = re.compile(r"\]\(([^)]+)\)")
-INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.*?)(?<!`)\1")
+INLINE_CODE_RE = re.compile(r"(?<![\\`])(`+)(?!`)(.*?)(?<!`)\1(?!`)")
 ATX_HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
-FENCE_RE = re.compile(r"^ {0,3}(```+|~~~+)(.*)$")
+FENCE_RE = re.compile(r"^\s*(```+|~~~+)(.*)$")
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 # Punctuation github-slugger strips outright: the two Unicode general/supplemental
 # punctuation blocks plus an explicit ASCII set. Space, hyphen, underscore and
@@ -113,13 +113,20 @@ def iter_md_files(roots):
                     yield os.path.join(dirpath, name)
 
 
+def _is_within(path, root):
+    real_root = os.path.realpath(root)
+    try:
+        return os.path.commonpath([real_root, os.path.realpath(path)]) == real_root
+    except ValueError:
+        return False
+
+
 def check_links(roots, repo_root=REPO):
     """Return (checked_count, broken_list) for internal relative links."""
     anchor_cache = {}
     broken = []
     checked = 0
 
-    real_repo_root = os.path.realpath(repo_root)
     for md in iter_md_files(roots):
         base_dir = os.path.dirname(md)
         with open(md, "r", encoding="utf-8") as fh:
@@ -140,12 +147,7 @@ def check_links(roots, repo_root=REPO):
                 resolved = md  # same-file anchor
             else:
                 resolved = os.path.normpath(os.path.join(base_dir, path_part))
-                real_resolved = os.path.realpath(resolved)
-                try:
-                    escapes = os.path.commonpath([real_repo_root, real_resolved]) != real_repo_root
-                except ValueError:
-                    escapes = True
-                if escapes:
+                if _is_within(md, repo_root) and not _is_within(resolved, repo_root):
                     broken.append(
                         f"{os.path.relpath(md, repo_root)} -> {target} (escapes repository root)")
                     continue

@@ -28,10 +28,10 @@ def _reject_json_constant(constant: str) -> None:
 
 
 def _validate_coordinates(repository: str, revision: str) -> None:
-    if not REPOSITORY_RE.match(repository) or ".." in repository.split("/"):
+    if not REPOSITORY_RE.fullmatch(repository) or ".." in repository.split("/"):
         raise ValueError(f"invalid repository identifier {repository!r}")
     if (
-        not REVISION_RE.match(revision)
+        not REVISION_RE.fullmatch(revision)
         or revision.startswith("/")
         or revision.endswith("/")
         or ".." in revision.split("/")

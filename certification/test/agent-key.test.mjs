@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -119,11 +120,16 @@ test("the workflow keeps the admin credential away from every step that calls /m
   assert.match(credentialProblems(WORKFLOW.replace("\nenv:\n", `\nenv:\n  HONUA_MCP_API_KEY: ${literal}\n`)).join(), /every step holds/);
 });
 
-test("every journey that takes the run's key reads it through the check", () => {
+// Each of these bridges hands the admin credential to a release-owned journey that creates its own agent keys.
+const ADMIN_CREDENTIAL_READERS = ["agent-key.mjs", "deployment-workspace-validation.mjs", "direct-cancel-validation.mjs",
+  "grounding-status-validation.mjs", "ops-events-validation.mjs", "planning-validation.mjs"];
+
+test("only the listed bridges read the admin credential, and every other caller of /mcp reads the run's key through the check", () => {
   const directory = new URL("../", import.meta.url);
-  const readers = readdirSync(directory).filter((name) => name.endsWith(".mjs") && name !== "agent-key.mjs")
-    .filter((name) => readFileSync(new URL(name, directory), "utf8").includes("HONUA_MCP_AGENT_KEY"));
-  assert.deepEqual(readers, []);
+  const readersOf = (variable) => readdirSync(directory).filter((name) => name.endsWith(".mjs")
+    && readFileSync(new URL(name, directory), "utf8").includes(variable)).sort();
+  assert.deepEqual(readersOf("HONUA_MCP_API_KEY"), ADMIN_CREDENTIAL_READERS);
+  assert.deepEqual(readersOf("HONUA_MCP_AGENT_KEY"), ["agent-key.mjs"]);
 });
 
 test("the workflow revokes the key also after a failure, while the server that issued it still runs", () => {
@@ -135,7 +141,35 @@ test("the workflow revokes the key also after a failure, while the server that i
   assert.doesNotMatch(step, /continue-on-error/);
 });
 
-test("the command masks the key before it hands it to later steps", async () => {
-  const source = readFileSync(new URL("../agent-key.mjs", import.meta.url), "utf8");
-  assert.ok(source.indexOf("::add-mask::") < source.indexOf("appendFileSync(process.env.GITHUB_OUTPUT"));
+async function runCommand(command, server, env, script = new URL("../agent-key.mjs", import.meta.url).pathname) {
+  const child = spawn(process.execPath, [script, command], { stdio: ["ignore", "pipe", "inherit"],
+    env: { PATH: process.env.PATH, HONUA_BASE_URL: server.baseUrl, HONUA_MCP_API_KEY: ADMIN_CREDENTIAL, ...env } });
+  let stdout = "";
+  child.stdout.on("data", (chunk) => { stdout += chunk; });
+  const [status] = await once(child, "close");
+  return { status, stdout };
+}
+
+test("the command prints the key only as a mask and hands it to later steps", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "mcp-agent-key-"));
+  const output = join(directory, "output");
+  try {
+    await withServer({ status: 201, data: { apiKey: { id: KEY_ID, kind: "agent" }, key: AGENT_KEY } }, async (server) => {
+      assert.deepEqual(await runCommand("create", server, { AGENT_KEY_NAME: "run-1", GITHUB_OUTPUT: output }),
+        { status: 0, stdout: `::add-mask::${AGENT_KEY}\n` });
+      assert.equal(readFileSync(output, "utf8"), `id=${KEY_ID}\nkey=${AGENT_KEY}\n`);
+    });
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("the command revokes the key, also when it is started through a link", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "mcp-agent-key-"));
+  const link = join(directory, "agent-key.mjs");
+  symlinkSync(new URL("../agent-key.mjs", import.meta.url).pathname, link);
+  try {
+    await withServer({ data: { id: KEY_ID, status: "revoked" } }, async (server, requests) => {
+      assert.equal((await runCommand("revoke", server, { AGENT_KEY_ID: KEY_ID }, link)).status, 0);
+      assert.deepEqual(requests.map(({ path }) => path), [`/api/v1/admin/api-keys/${KEY_ID}/revoke`]);
+    });
+  } finally { rmSync(directory, { recursive: true, force: true }); }
 });

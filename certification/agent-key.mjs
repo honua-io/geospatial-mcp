@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The one agent key of a certification run. The admin credential creates and revokes it; only the key reaches /mcp.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const KEY_ROUTE = "/api/v1/admin/api-keys";
 const AGENT_GRANTS = ["agent", "admin:read", "admin:write", "read:*"];
@@ -56,4 +57,4 @@ async function main([command]) {
   }
 }
 
-if (import.meta.url === new URL(`file://${process.argv[1]}`).href) await main(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

@@ -486,7 +486,7 @@ qualify a candidate. Refs #128 and honua-io/honua-release#727.
 
 ## Grounding, clarification and declared status
 
-The grounding/status consumer fetches all 20 producer dependencies from one
+The grounding/status consumer fetches all 22 producer dependencies from one
 protected release commit and verifies both SHA-256 and Git blob identities.
 It reuses the original governed platform manifest and the authenticated render
 bootstrap. The release-owned producer, not this thin adapter, performs the

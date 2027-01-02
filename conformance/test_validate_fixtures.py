@@ -99,7 +99,7 @@ class GivenPathsTest(unittest.TestCase):
                 encoding="utf-8"
             )
         )
-        for bad_uri in ("not a uri", "://missing-scheme", "https://example.com/has space"):
+        for bad_uri in ("not a uri", "://missing-scheme", "https://example.com/has space", "http://[unclosed"):
             with self.subTest(bad_uri=bad_uri):
                 fx = copy.deepcopy(stac_base)
                 fx["inputs"]["items"][0]["selfHref"] = bad_uri

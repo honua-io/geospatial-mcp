@@ -99,7 +99,7 @@ def _format_checker():
     checker = FormatChecker()
     checker.checkers.update(Draft202012Validator.FORMAT_CHECKER.checkers)
     checker.checks("date-time")(_is_rfc3339_datetime)
-    checker.checks("uri")(_is_valid_uri)
+    checker.checks("uri", raises=ValueError)(_is_valid_uri)
     return checker
 
 

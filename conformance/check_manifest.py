@@ -202,6 +202,36 @@ def _evaluate_resource_coverage(index_resources, advertised, label):
     return missing, len(known_gaps), notes
 
 
+def _unscored_stats(schema_checked):
+    return {
+        "schemaChecked": schema_checked,
+        "tools": 0,
+        "resources": 0,
+        "coveredStandardTools": 0,
+        "coveredStandardFamilies": 0,
+        "knownGaps": 0,
+        "isReference": False,
+        "profiles": ["base"],
+    }
+
+
+def _read_implementation(manifest, label):
+    """Return (is_reference, declared_profiles, errors) from the manifest's implementation block."""
+    implementation = manifest.get("implementation", {})
+    if not isinstance(implementation, dict):
+        return False, {"base"}, [f"{label}: 'implementation' must be an object"]
+    is_reference = bool(implementation.get("isReferenceImplementation"))
+    profiles = implementation.get("profiles", ["base"])
+    if not isinstance(profiles, list) or not all(isinstance(profile, str) for profile in profiles):
+        return is_reference, {"base"}, [f"{label}: 'implementation.profiles' must be a list of strings"]
+    return is_reference, set(profiles) | {"base"}, []
+
+
+def _entry_count(manifest, field):
+    entries = manifest.get(field, [])
+    return len(entries) if isinstance(entries, list) else 0
+
+
 def check_manifest(path, index, strict=False):
     """Return (level, errors, warnings, stats) for one manifest.
 
@@ -217,31 +247,13 @@ def check_manifest(path, index, strict=False):
         manifest = load_json(path)
     except (OSError, ValueError) as exc:
         errors.append(f"{label}: cannot load manifest JSON: {exc}")
-        return "FAIL", errors, warnings, {
-            "schemaChecked": False,
-            "tools": 0,
-            "resources": 0,
-            "coveredStandardTools": 0,
-            "coveredStandardFamilies": 0,
-            "knownGaps": 0,
-            "isReference": False,
-            "profiles": ["base"],
-        }
+        return "FAIL", errors, warnings, _unscored_stats(schema_checked=False)
 
     schema_checked = maybe_schema_validate(manifest, errors, label)
 
     if not isinstance(manifest, dict):
         errors.append(f"{label}: manifest root must be a JSON object")
-        return "FAIL", errors, warnings, {
-            "schemaChecked": schema_checked,
-            "tools": 0,
-            "resources": 0,
-            "coveredStandardTools": 0,
-            "coveredStandardFamilies": 0,
-            "knownGaps": 0,
-            "isReference": False,
-            "profiles": ["base"],
-        }
+        return "FAIL", errors, warnings, _unscored_stats(schema_checked)
 
     index_tools = {t["standardName"]: t for t in index.get("tools", [])}
     index_resources = {r["family"]: r for r in index.get("resources", [])}
@@ -251,17 +263,8 @@ def check_manifest(path, index, strict=False):
     errors.extend(tool_errors)
     errors.extend(resource_errors)
 
-    impl = manifest.get("implementation", {})
-    if not isinstance(impl, dict):
-        errors.append(f"{label}: 'implementation' must be an object")
-        impl = {}
-    raw_profiles = impl.get("profiles", ["base"])
-    if isinstance(raw_profiles, list) and all(isinstance(p, str) for p in raw_profiles):
-        declared_profiles = set(raw_profiles) | {"base"}
-    else:
-        errors.append(f"{label}: 'implementation.profiles' must be a list of strings")
-        declared_profiles = {"base"}
-    is_reference = bool(impl.get("isReferenceImplementation"))
+    is_reference, declared_profiles, implementation_errors = _read_implementation(manifest, label)
+    errors.extend(implementation_errors)
     context = {"label": label, "profiles": declared_profiles}
 
     missing_tools, tool_gaps, tool_notes = _evaluate_tool_coverage(index_tools, advertised_std_tools, context)
@@ -274,13 +277,11 @@ def check_manifest(path, index, strict=False):
     warnings.extend(tool_notes)
     warnings.extend(family_notes)
 
-    raw_tools = manifest.get("tools", [])
-    raw_resources = manifest.get("resources", [])
     level = "FAIL" if errors else ("FULL" if not coverage_gaps else "MAPPED")
     return level, errors, warnings, {
         "schemaChecked": schema_checked,
-        "tools": len(raw_tools) if isinstance(raw_tools, list) else 0,
-        "resources": len(raw_resources) if isinstance(raw_resources, list) else 0,
+        "tools": _entry_count(manifest, "tools"),
+        "resources": _entry_count(manifest, "resources"),
         "coveredStandardTools": len(advertised_std_tools),
         "coveredStandardFamilies": len(advertised_families),
         "knownGaps": tool_gaps + family_gaps,

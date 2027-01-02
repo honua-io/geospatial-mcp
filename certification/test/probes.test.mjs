@@ -133,6 +133,32 @@ test("auth refusal accepts one non-empty nextAction string and rejects invalid v
   }
 });
 
+test("auth refusal accepts an optional correlationId of 1 to 256 characters and no other new field", async () => {
+  const base = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true };
+  const channels = (extra) => {
+    const output = { ...base, ...extra };
+    const plain = { isError: true, structuredContent: output, content: [{ type: "text", text: JSON.stringify(output) }] };
+    return [plain, frameToolResult(plain, BOUNDARY)];
+  };
+  for (const extra of [{}, { correlationId: "c" }, { correlationId: "c".repeat(256) }]) {
+    for (const refusal of channels(extra)) {
+      assert.deepEqual(await authenticationDenial(call(refusal)), { rejected: true, code: "unauthenticated", requiresReauthentication: true });
+    }
+  }
+  for (const extra of [{ correlationId: "" }, { correlationId: "c".repeat(257) }, { correlationId: null }, { correlationId: 123 },
+    { correlationId: ["c"] }, { correlationId: { layers: [1] } }, { correlationId: "c", requestId: "c" }]) {
+    for (const refusal of channels(extra)) {
+      await assert.rejects(authenticationDenial(call(refusal)), /unexpected fields or data/);
+    }
+  }
+});
+
+test("auth refusal requires the same correlationId in both content channels", async () => {
+  const output = { status: "error", code: "unauthenticated", requiresReauthentication: true, correlationId: "first" };
+  const text = JSON.stringify({ ...output, correlationId: "second" });
+  await assert.rejects(authenticationDenial(call({ isError: true, structuredContent: output, content: [{ type: "text", text }] })), /secondary/);
+});
+
 test("framed auth refusal is accepted and still cannot conceal data", async () => {
   const output = { status: "error", code: "unauthenticated", message: "Authentication required", requiresReauthentication: true,
     resourceUri: null, error: { kind: "unauthenticated", message: "Authentication required", stepId: null, violations: null } };
